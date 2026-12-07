@@ -1,0 +1,2 @@
+Unzip tuyeni-lens-models.zip into the same folder as tuyeni-sites-bundle.zip.
+The WASM and .tflite / .task files should appear in this directory and in wasm/.

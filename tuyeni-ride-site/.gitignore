@@ -1,0 +1,12 @@
+node_modules
+dist
+.output
+.nitro
+.tanstack
+artifacts
+screenshots
+.grok/skills
+.grok/references
+*.log
+.env
+.env.*

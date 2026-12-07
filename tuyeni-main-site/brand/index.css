@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tuyeni - Integrated Transportation</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+
+      <style type="text/tailwindcss">
+    /* Base page background color */
+    html {
+      background-color: #FFFFFF; /* Light mode default */
+    }
+    html.dark {
+      background-color: #000000; /* Dark mode default */
+    }
+
+    /* Theme variables for components */
+    :root {
+      /* Light Mode Palette is perfect */
+      --color-background: #FFFFFF;
+      --color-background-section: #F8F9FA;
+      --color-text-primary: #1F2937;
+      --color-text-secondary: #4B5563;
+      --color-border: #E5E7EB;
+      --color-card-bg: #FFFFFF;
+      --color-input-bg: #F3F4F6;
+    }
+    html.dark {
+      /* Dark Mode Palette */
+      --color-background: #000000;             /* Main page background is pure black */
+      --color-background-section: #111111; /* Section background is the new amazing charcoal */
+      --color-text-primary: #F1F5F9;
+      --color-text-secondary: #CBD5E1;
+      --color-border: #222222;
+      --color-card-bg: linear-gradient(145deg, #1A1A1A, #0F0F0F);
+      --color-input-bg: #27272A;
+    }
+  </style>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'tuyeni-deep': '#0083B0',
+            'tuyeni-bright': '#00B4DB',
+            'background': 'var(--color-background)',
+            'background-section': 'var(--color-background-section)',
+            'text-primary': 'var(--color-text-primary)',
+            'text-secondary': 'var(--color-text-secondary)',
+            'border-color': 'var(--color-border)',
+            'card-bg': 'var(--color-card-bg)',
+            'input-bg': 'var(--color-input-bg)',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/index.css">
+  <script type="module" crossorigin src="/assets/index-D2y3nmza.js"></script>
+</head>
+<body class="font-sans">
+  <div id="root"></div>
+</body>
+</html>
