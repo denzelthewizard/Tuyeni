@@ -50,6 +50,9 @@ export default function LensImage({ className = '' }) {
             loading="eager"
             decoding="sync"
             className="absolute inset-0 h-full w-full object-cover"
+            data-credit={LENS_CREDIT.credit}
+            data-licence={LENS_CREDIT.licence}
+            data-source={LENS_CREDIT.source}
           />
         </picture>
         <picture className={`lens-layer ${play ? 'is-playing' : ''}`}>
@@ -62,7 +65,6 @@ export default function LensImage({ className = '' }) {
       </div>
       <figcaption className="mt-3 flex items-center justify-between text-[10.5px] tracking-[0.04em] text-white/40">
         <span className="hidden sm:inline">Tuyeni Lens. Illustration.</span>
-        <a href={LENS_CREDIT.source} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-white/70">Photo: {LENS_CREDIT.credit}, {LENS_CREDIT.licence}</a>
       </figcaption>
     </figure>
   );

@@ -5,7 +5,7 @@ import { LAB_URL } from '../lab.js';
 import HeroBackdrop from '../components/HeroBackdrop.jsx';
 import Reveal from '../components/Reveal.jsx';
 import ClosingBand from '../components/ClosingBand.jsx';
-import Photo, { Credit } from '../components/Photo.jsx';
+import Photo from '../components/Photo.jsx';
 
 const commit = [
   ['Safety Above All', 'From rigorous driver screening and vehicle inspections to in-app safety features like trip sharing, your peace of mind is our top priority. Every journey with Tuyeni is a journey you can trust.'],
@@ -36,7 +36,6 @@ export default function About() {
         <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(180deg, #0A0E16 0%, rgba(10,14,22,0.2) 30%, rgba(10,14,22,0.3) 70%, #0E1420 100%)' }} />
         <div className="wrap relative flex min-h-[56vh] flex-col justify-end pb-10">
           <Reveal><p className="max-w-3xl font-display text-[30px] font-medium leading-[1.15] tracking-[-0.02em] text-white sm:text-[48px]">Four parts, one company: operations systems, e-hailing, Tuyeni Lens, and custom software.</p></Reveal>
-          <Credit photo="road" className="mt-10 self-end" />
         </div>
       </section>
 

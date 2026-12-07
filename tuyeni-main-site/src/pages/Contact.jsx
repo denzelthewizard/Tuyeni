@@ -1,7 +1,7 @@
 import usePageTitle from '../components/usePageTitle.js';
 import Icon from '../components/Icons.jsx';
 import HeroBackdrop from '../components/HeroBackdrop.jsx';
-import Photo, { Credit } from '../components/Photo.jsx';
+import Photo from '../components/Photo.jsx';
 
 const rows = [
   ['General Inquiries', 'info@tuyeni.com', 'mailto:info@tuyeni.com'],
@@ -23,7 +23,7 @@ export default function Contact() {
           </div>
           <figure className="lg:col-span-4 lg:col-start-9">
             <div className="relative aspect-[4/3] overflow-hidden rounded-[4px] border border-line shadow-[0_40px_80px_-40px_rgba(0,0,0,0.9)] lg:aspect-[4/5]"><Photo photo="aerial" strength={0.05} position="40% 50%" /></div>
-            <figcaption className="mt-3 flex justify-between text-[11px] text-muted"><span>Windhoek, Namibia</span><Credit photo="aerial" /></figcaption>
+            <figcaption className="mt-3 flex justify-between text-[11px] text-muted"><span>Windhoek, Namibia</span></figcaption>
           </figure>
         </div>
       </section>

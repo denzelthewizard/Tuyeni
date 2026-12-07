@@ -5,7 +5,7 @@ import { LAB_URL } from '../lab.js';
 import { EHAILING_URL } from '../config.js';
 import Reveal from '../components/Reveal.jsx';
 import ClosingBand from '../components/ClosingBand.jsx';
-import Photo, { Credit } from '../components/Photo.jsx';
+import Photo from '../components/Photo.jsx';
 import Parts from '../components/Parts.jsx';
 
 const doors = [
@@ -99,7 +99,6 @@ export default function Home() {
             {doors.map((d) => <Door key={d.n} d={d} />)}
           </nav>
         </div>
-        <Credit photo="dusk" className="absolute bottom-2 right-4 z-10 hidden sm:block" />
       </section>
 
       {/* The name */}
@@ -172,7 +171,6 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
-          <Credit photo="road" className="mt-10 self-end" />
         </div>
       </section>
 

@@ -4,7 +4,7 @@ import HeroBackdrop from '../components/HeroBackdrop.jsx';
 import Reveal from '../components/Reveal.jsx';
 import ClosingBand from '../components/ClosingBand.jsx';
 import SiteBookDashboard from '../mocks/SiteBookDashboard.jsx';
-import Photo, { Credit } from '../components/Photo.jsx';
+import Photo from '../components/Photo.jsx';
 import useParallax from '../components/useParallax.js';
 
 const MAIL = 'mailto:info@tuyeni.com?subject=SiteBook%20enquiry';
@@ -62,7 +62,6 @@ function DashboardStage() {
         <div ref={ref} style={{ transform: 'translate3d(0, var(--p, 0px), 0)' }}>
           <Reveal><SiteBookDashboard className="mx-auto max-w-[1120px]" /></Reveal>
         </div>
-        <Credit photo="aerial" className="mt-8 block text-right" />
       </div>
     </section>
   );

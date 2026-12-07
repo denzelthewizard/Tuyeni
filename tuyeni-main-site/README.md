@@ -59,7 +59,7 @@ All photos are from Wikimedia Commons (Unsplash and Pexels refused automated fet
 | photo-windhoek-aerial.jpg | Operations dashboard stage, Contact | Hp.Baumeler | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Windhoek_Luftaufnahme.jpg |
 | photo-windhoek-night.jpg | E-hailing hero | Hp.Baumeler | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Windhoek_at_night.jpg |
 
-Commercial use is allowed under all of these licences with attribution. Every photo carries a visible credit line linking to its source page. The CC BY-SA images are adaptations (graded), so the graded files are themselves under CC BY-SA 4.0. If that is unwanted, swap in Unsplash/Pexels photos chosen by hand in a browser before launch.
+Commercial use is allowed under all of these licences with attribution. Credits are not shown on the pages: they are in the HTML only, as a comment in `index.html` and as `data-credit`, `data-licence` and `data-source` attributes on each photo's `<img>`. The CC BY-SA images are adaptations (graded), so the graded files are themselves under CC BY-SA 4.0. If that is unwanted, swap in Unsplash/Pexels photos chosen by hand in a browser before launch.
 
 ## The name (Tuyeni)
 
@@ -72,7 +72,7 @@ Note: the source is Oshikwanyama, a dialect of Oshiwambo. The three parts are sh
 
 - Fourth part on Home (hero door 04 → /#lens, panel 04 "Tuyeni Lens" / "Seeing work more clearly." / "Coming soon"), nav item "Lens" → /#lens, footer column "Tuyeni Lens" → Coming soon. No inner page.
 - Picture: `src/components/LensImage.jsx`, assets `src/assets/lens-base-{1200,2400}.{avif,webp}` (graded photo), `lens-layer-{1200,2400}.{avif,webp}` (traced layer, transparent), `lens-{1200,2400}.jpg` (pre-composited fallback). The layer wipes in once on scroll; it is visible by default and static under reduced motion.
-- Photo: "Dam construction.jpg" by Shahir Chundra, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Dam_construction.jpg (credited under the picture). The rendered picture is an adaptation, so it is CC BY-SA 4.0 too.
+- Photo: "Dam construction.jpg" by Shahir Chundra, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Dam_construction.jpg (credited in the HTML only). The rendered picture is an adaptation, so it is CC BY-SA 4.0 too.
 - How the picture was made (scripts, raw output, settings): `/workspace/tuyeni-parent-site-notes/lens/README.md`, kept outside this repo on purpose.
 
 ## E-hailing site URL
