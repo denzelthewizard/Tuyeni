@@ -5,7 +5,7 @@ import Photo from '../components/Photo.jsx';
 
 const rows = [
   ['General Inquiries', 'info@tuyeni.com', 'mailto:info@tuyeni.com'],
-  ['Operations systems (SiteBook)', 'info@tuyeni.com', 'mailto:info@tuyeni.com?subject=SiteBook%20enquiry'],
+  ['Operations systems', 'info@tuyeni.com', 'mailto:info@tuyeni.com?subject=Operations%20systems%20enquiry'],
   ['Driver Support', 'drivers@tuyeni.com', 'mailto:drivers@tuyeni.com'],
 ];
 

@@ -23,7 +23,7 @@ export default function About() {
           <p className="label">About Tuyeni</p>
           <h1 className="display mt-6 text-[48px] text-white sm:text-[88px] lg:text-[112px]">Born in Namibia,<br /><span className="text-white/50">for Namibia.</span></h1>
           <p className="mt-12 max-w-2xl font-display text-[24px] font-medium leading-[1.2] tracking-[-0.02em] text-white sm:text-[30px]">
-            Tuyeni is Oshiwambo for “let’s go”, said to a group: an invitation for all of us to move together.
+            Tuyeni means “let’s go”.
           </p>
           <p className="lede mt-8 max-w-2xl">
             Tuyeni is a Namibian company, based in Windhoek. We build and run practical services and tools for Namibia, across more than one field. Each area has its own focus and its own place; together they are one company.
@@ -47,9 +47,9 @@ export default function About() {
           </div>
           <div className="lg:col-span-7 lg:col-start-6">
             <p className="text-[19px] leading-[1.65] text-white">
-              An owner should be able to see what went wrong, where money is leaking, and whether the numbers can be trusted. SiteBook is our first project, made for construction.
+              An owner should be able to see what went wrong, where money is leaking, and whether the numbers can be trusted. We build systems that show exactly that.
             </p>
-            <Link to="/operations" className="mt-10 inline-flex items-center gap-3 text-[14px] text-white"><span className="border-b border-white/30 pb-1">See SiteBook</span><Icon name="arrow" /></Link>
+            <Link to="/operations" className="mt-10 inline-flex items-center gap-3 text-[14px] text-white"><span className="border-b border-white/30 pb-1">See operations systems</span><Icon name="arrow" /></Link>
           </div>
         </Reveal>
       </section>

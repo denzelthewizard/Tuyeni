@@ -9,10 +9,15 @@ import Photo from '../components/Photo.jsx';
 import Parts from '../components/Parts.jsx';
 
 const doors = [
-  { n: '01', name: 'Operations systems', line: 'Systems for running work on site, starting with SiteBook', to: '/operations' },
+  { n: '01', name: 'Operations systems', line: 'Systems for running work on site', to: '/operations' },
   { n: '02', name: 'E-hailing', line: 'Operated by Tuyeni', href: EHAILING_URL },
   { n: '03', name: 'Tuyeni Lens', line: 'Live demo', to: '/lens' },
   { n: '04', name: 'Tuyeni Lab', line: 'Custom software', href: LAB_URL },
+];
+
+const built = [
+  { name: 'SiteBook', kind: 'Operations system · Construction', text: 'Records the work as it happens: hours, fuel, orders and receipts. The owner view opens on what went wrong, where money is leaking, and whether the numbers can be trusted.', to: '/operations#sitebook', cta: 'See SiteBook' },
+  { name: 'Tuyeni Lens', kind: 'Computer vision · Live demo', text: 'Segmentation, pose and object detection running live in your browser, with your own camera. Nothing leaves your device.', to: '/lens', cta: 'Open the live demo' },
 ];
 
 const principles = [
@@ -85,57 +90,14 @@ export default function Home() {
             <h1 className="display hero-in mt-7 text-[56px] text-white sm:mt-9 sm:text-[96px] lg:text-[120px] 2xl:text-[140px]" style={{ '--d': '80ms', lineHeight: 0.98 }}>
               Let’s go,<br />together.
             </h1>
-            <p className="hero-in mt-7 flex max-w-xl flex-wrap items-baseline gap-x-3 gap-y-1 text-[14px] leading-[1.5] text-white/70 sm:mt-9 sm:text-[15px]" style={{ '--d': '140ms' }}>
-              <span className="font-display text-[16px] font-semibold text-white sm:text-[17px]">Tuyeni</span>
-              <span className="hidden text-white/30 sm:inline">/</span>
-              <span>Oshiwambo for “let’s go”, said to a group.</span>
-            </p>
             <p className="hero-in mt-6 max-w-[32rem] text-[16.5px] [text-shadow:0_1px_18px_rgba(10,14,22,0.9)] leading-[1.65] text-white/80 sm:mt-8 sm:text-[19px]" style={{ '--d': '200ms' }}>
-              A Windhoek company. We build operations systems for work on site, starting with SiteBook, run e-hailing across town, are building Tuyeni Lens, and make custom software through Tuyeni Lab.
+              A Windhoek company. We build operations systems for work on site, run e-hailing across town, are building Tuyeni Lens, and make custom software through Tuyeni Lab.
             </p>
           </div>
 
           <nav aria-label="Tuyeni at a glance" className="hero-in grid pb-6 sm:pb-10 sm:grid-cols-2 sm:gap-x-8 xl:grid-cols-4 xl:gap-x-0" style={{ '--d': '240ms' }}>
             {doors.map((d) => <Door key={d.n} d={d} />)}
           </nav>
-        </div>
-      </section>
-
-      {/* The name */}
-      <section id="the-name" className="relative scroll-mt-[72px] border-t border-line">
-        <div className="wrap py-20 sm:py-28">
-          <Reveal className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-5">
-              <p className="label flex items-center gap-3"><span className="jewel h-px w-8" />The name</p>
-              <h2 className="display mt-8 text-[64px] text-white sm:text-[96px] lg:text-[112px]">Tuyeni</h2>
-              <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[14px] text-mist">
-                <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/50">Oshiwambo</span>
-                <span className="text-white/25">/</span>
-                <span className="italic">phrase</span>
-              </p>
-              <p className="font-display mt-8 text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-white sm:text-[34px]">
-                “Let’s go.” Said to a group.
-              </p>
-            </div>
-            <div className="lg:col-span-7">
-              <dl className="border-t border-line">
-                {[
-                  ['tu', 'we, us', 'An invitation that includes the speaker. Whoever says it is coming too.'],
-                  ['ye', 'go', 'The verb: to go.'],
-                  ['-eni', 'to a group', 'The ending used when speaking to more than two people. So it is said to a group, not to one person.'],
-                ].map(([k, g, d]) => (
-                  <div key={k} className="group grid items-baseline gap-3 border-b border-line py-7 transition-colors hover:bg-white/[0.02] sm:grid-cols-[110px_150px_1fr] sm:gap-6 sm:py-8">
-                    <dt className="font-mono text-[26px] font-medium tracking-[-0.02em] text-white sm:text-[30px]"><span className="jewel bg-clip-text text-transparent">{k}</span></dt>
-                    <dd className="text-[12px] font-semibold uppercase tracking-label text-mist">{g}</dd>
-                    <dd className="body">{d}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="lede mt-10 max-w-xl">
-                So Tuyeni is an invitation for all of us to move together. It is how we think about the work: getting people, sites and businesses moving, from Windhoek.
-              </p>
-            </div>
-          </Reveal>
         </div>
       </section>
 
@@ -147,6 +109,32 @@ export default function Home() {
             <h2 className="h2 lg:col-span-7">Four parts of one company, each with its own job.</h2>
           </Reveal>
           <div className="mt-12 sm:mt-16"><Parts /></div>
+        </div>
+      </section>
+
+      {/* What we've built */}
+      <section id="built" className="relative scroll-mt-[72px] border-t border-line">
+        <div className="wrap py-20 sm:py-28">
+          <Reveal className="grid gap-6 lg:grid-cols-12">
+            <p className="label lg:col-span-5 lg:pt-4">What we’ve built</p>
+            <h2 className="h2 lg:col-span-7">Products already working, made in Windhoek.</h2>
+          </Reveal>
+          <div className="mt-12 grid gap-5 sm:mt-16 md:grid-cols-2">
+            {built.map((b, i) => (
+              <Reveal key={b.name} delay={i * 80}>
+                <Link to={b.to} className="group relative block h-full overflow-hidden rounded-[22px] border border-line bg-[#0D1320] p-8 transition-colors hover:border-line-strong sm:p-10">
+                  <div className="jewel absolute inset-x-0 top-0 h-px opacity-70" />
+                  <p className="label">{b.kind}</p>
+                  <h3 className="display mt-6 text-[34px] text-white sm:text-[40px]">{b.name}</h3>
+                  <p className="body mt-4 max-w-[30rem] text-[15.5px]">{b.text}</p>
+                  <span className="mt-8 inline-flex items-center gap-3 text-[14px] font-medium text-white">
+                    <span className="border-b border-white/30 pb-1 transition-colors group-hover:border-white">{b.cta}</span>
+                    <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -201,8 +189,8 @@ export default function Home() {
           </div>
           <div className="lg:col-span-4">
             <p className="label">Operations systems enquiries</p>
-            <a className="mt-4 block text-[15px] text-white hover:text-mist" href="mailto:info@tuyeni.com?subject=SiteBook%20enquiry">info@tuyeni.com</a>
-            <p className="mt-1 text-[14px] text-mist">Ask about SiteBook, our first project.</p>
+            <a className="mt-4 block text-[15px] text-white hover:text-mist" href="mailto:info@tuyeni.com?subject=Operations%20systems%20enquiry">info@tuyeni.com</a>
+            <p className="mt-1 text-[14px] text-mist">Ask about a system for your business.</p>
           </div>
         </div>
       </section>

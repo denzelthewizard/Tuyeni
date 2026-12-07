@@ -6,7 +6,7 @@ import { EHAILING_URL } from '../config.js';
 
 const cols = [
   ['Company', [['About', '/about'], ['Contact', '/contact']]],
-  ['Operations systems', [['SiteBook', '/operations']]],
+  ['Operations systems', [['Overview', '/operations'], ['SiteBook', '/operations#sitebook']]],
   ['E-hailing', [['Overview', EHAILING_URL, true], ['Drive with us', `${EHAILING_URL.replace(/\/$/, '')}/drive`, true], ['FAQs', `${EHAILING_URL.replace(/\/$/, '')}/faq`, true], ['Ride types', '/services']]],
   ['Tuyeni Lens', [['Live demo', '/lens']]],
   ['Tuyeni Lab', [['Visit the lab', LAB_URL, true]]],

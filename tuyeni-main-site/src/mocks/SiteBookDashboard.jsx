@@ -27,7 +27,7 @@ function Card({ title, aside, children, className = '' }) {
   );
 }
 
-function Board({ compact = false }) {
+function Board({ compact = false, brand = 'SITEBOOK' }) {
   const max = 200;
   return (
     <div className="flex h-full w-full overflow-hidden rounded-[18px] bg-[#F4F7FB] font-sans text-[#0E1420]" style={{ fontVariantNumeric: 'tabular-nums' }}>
@@ -35,7 +35,7 @@ function Board({ compact = false }) {
       {!compact && <aside className="flex w-[188px] shrink-0 flex-col border-r border-[#E7EDF4] bg-white px-4 py-5">
         <div className="flex items-center gap-2.5 px-2">
           <img src={tMark} alt="" className="h-5 w-5" />
-          <span className="text-[13px] font-bold tracking-[0.18em]">SITEBOOK</span>
+          <span className="text-[13px] font-bold tracking-[0.18em]">{brand}</span>
         </div>
         <div className="mt-6 rounded-[10px] bg-[#F4F7FB] px-3 py-2.5">
           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6B7380]">Project</p>
@@ -138,18 +138,18 @@ function Board({ compact = false }) {
   );
 }
 
-export default function SiteBookDashboard({ caption = true, className = '' }) {
+export default function SiteBookDashboard({ caption = true, className = '', brand = 'SITEBOOK' }) {
   return (
     <figure className={className}>
       <div className="rounded-[22px] bg-white/[0.04] p-1.5 shadow-[0_60px_120px_-40px_rgba(0,0,0,0.85),0_0_0_1px_rgba(231,237,244,0.10)]">
         <div className="hidden sm:block">
-          <Scaled width={1000} height={580} max={1.25}><Board /></Scaled>
+          <Scaled width={1000} height={580} max={1.25}><Board brand={brand} /></Scaled>
         </div>
         <div className="sm:hidden">
-          <Scaled width={520} height={760}><Board compact /></Scaled>
+          <Scaled width={520} height={760}><Board compact brand={brand} /></Scaled>
         </div>
       </div>
-      {caption && <figcaption className="mt-4 text-[11px] tracking-[0.04em] text-muted">SiteBook owner view. Illustration, not real data.</figcaption>}
+      {caption && <figcaption className="mt-4 text-[11px] tracking-[0.04em] text-muted">Owner view. Illustration, not real data.</figcaption>}
     </figure>
   );
 }
