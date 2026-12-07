@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0A0E16">
+<title>Tuyeni Fuel · Nasan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE: a working fintech tool, calm and exact. IDEA: a fuel voucher passed from driver to till to ledger.
+   PICTURE: the live map and the big code. COLOUR: Tuyeni ink + cyan, Nasan amber for money owed. TYPE: Inter Tight / Inter. */
+:root{--bg:#0A0E16;--panel:#121A28;--panel2:#18223A;--line:rgba(231,237,244,.10);--ink:#F4F7FB;--mist:#A3ABB8;--muted:#6B7380;--cyan:#3DD4F5;--royal:#1A5FE8;--amber:#F5A623;--ok:#3DD6A3;--bad:#FF6B6B}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.num{font-family:'Inter Tight',Inter,sans-serif;letter-spacing:-.02em;margin:0}
+button,input,select{font:inherit;color:inherit}
+.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.top{position:sticky;top:0;z-index:1000;background:rgba(10,14,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 16px 0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand b{font-family:'Inter Tight';font-size:19px;letter-spacing:-.02em}
+.brand b span{color:var(--amber)}
+.demo{font-size:12px;color:var(--mist);border:1px solid var(--line);border-radius:20px;padding:4px 10px;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px}
+.tabs a{display:flex;align-items:center;justify-content:center;height:46px;color:var(--mist);text-decoration:none;font-weight:600;font-size:15px;border-bottom:2px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--cyan)}
+</style>
+<header class="top">
+  <div class="brand"><b>Tuyeni Fuel <span>×</span> Nasan</b><span class="demo">Demo · sample data</span></div>
+  <nav class="tabs" aria-label="Views">
+    <a href="#driver" id="t-driver">Driver</a>
+    <a href="#cashier" id="t-cashier">Cashier</a>
+    <a href="#tab" id="t-tab">Nasan tab</a>
+  </nav>
+</header>
+
+<style>
+main{padding:16px;display:flex;flex-direction:column;gap:14px;flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.lbl{font-size:13px;color:var(--mist);margin:0}
+.num{font-weight:800}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;border:0;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.b-cyan{background:var(--cyan);color:#06202A}.b-amber{background:var(--amber);color:#1B1204}
+.b-line{background:transparent;border:1px solid rgba(231,237,244,.22);color:var(--ink)}
+.b-full{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+input,select{width:100%;min-height:50px;border-radius:14px;border:1px solid rgba(231,237,244,.18);background:#0D1420;padding:0 14px;font-size:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(231,237,244,.2);background:transparent;font-weight:600;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.msg{font-size:14px;border-radius:12px;padding:10px 12px;margin:0}
+.msg.bad{background:rgba(255,107,107,.12);color:#FFB3B3}.msg.ok{background:rgba(61,214,163,.12);color:#9FF0D2}.msg.info{background:rgba(61,212,245,.1);color:#B5EEFB}
+.hide{display:none!important}
+.small{font-size:13px;color:var(--muted);margin:0}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.dot{width:38px;height:38px;border-radius:12px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-family:'Inter Tight';font-weight:800;color:var(--amber);flex:none}
+.grow{flex:1}
+.t{font-weight:600;margin:0}.s{font-size:13px;color:var(--mist);margin:0}
+.amt{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+</style>
+
+<!-- DRIVER -->
+<style>
+.wallet{background:linear-gradient(135deg,#123A8C 0%,#1A5FE8 55%,#3DD4F5 140%);border:0}
+.wallet .bal{font-size:44px;line-height:1.05;margin-top:4px}
+.wallet .lbl,.wallet .small{color:rgba(244,247,251,.8)}
+#map{height:260px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0D1420}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--amber);border:2px solid #1B1204;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.pin.near{background:var(--cyan);border-color:#06202A}
+.me{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--royal);box-shadow:0 0 0 8px rgba(26,95,232,.25)}
+.code{font-size:56px;letter-spacing:.08em;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0 2px}
+.ticket{border:1px dashed rgba(245,166,35,.6);background:rgba(245,166,35,.06)}
+</style>
+<main id="v-driver" class="hide">
+  <section class="card wallet">
+    <div class="row"><p class="lbl">Tuyeni e-wallet</p><select id="drvSel" aria-label="Demo driver" style="width:auto;min-height:36px;font-size:14px;background:rgba(10,14,22,.35);border-color:rgba(255,255,255,.3)"></select></div>
+    <p class="num bal" id="drvBal">N$0.00</p>
+    <p class="small" id="drvMeta"></p>
+  </section>
+
+  <section class="card ticket hide" id="ticket" aria-live="polite">
+    <div class="row"><p class="lbl">Fill-up code · show the cashier</p><p class="small" id="tkTimer"></p></div>
+    <p class="num code" id="tkCode">000 000</p>
+    <p class="small" style="text-align:center" id="tkMeta"></p>
+    <p class="msg ok hide" id="tkDone" style="margin-top:12px"></p>
+    <div style="display:flex;gap:8px;margin-top:12px"><a class="btn b-line" style="flex:1" id="tkDir" href="#" target="_blank" rel="noopener">Directions</a><button class="btn b-line" style="flex:1" id="tkCancel">Cancel code</button></div>
+  </section>
+
+  <section class="card" style="padding:12px">
+    <div class="row" style="padding:4px 6px 10px"><h2 style="font-size:19px">Nearest Nasan</h2><button class="btn b-line" id="gps" style="min-height:38px;padding:0 12px;font-size:14px">Use my location</button></div>
+    <div id="map" role="img" aria-label="Map of nearby Nasan stations"></div>
+    <p class="small" id="locNote" style="padding:8px 6px 0">Showing distances from Windhoek CBD. Tap “Use my location” for your GPS.</p>
+  </section>
+
+  <section class="card">
+    <div class="list" id="near"></div>
+    <p class="small" style="margin-top:8px">Sample locations. In the pilot, the real Nasan stations load from Nasan’s list.</p>
+  </section>
+
+  <section class="card hide" id="fill">
+    <h2 style="font-size:20px">Fill up at <span id="fillName"></span></h2>
+    <p class="small" style="margin-top:4px">You pay for what you pump, from N$100. It comes off your e-wallet.</p>
+    <div class="chips" style="margin:14px 0" id="amtChips"></div>
+    <div class="field"><label class="lbl" for="amt">Up to (N$)</label><input id="amt" type="number" inputmode="decimal" min="100" step="10" value="300"></div>
+    <p class="msg bad hide" id="fillErr" style="margin-top:10px"></p>
+    <button class="btn b-amber b-full" id="getCode" style="margin-top:12px">Get fill-up code</button>
+  </section>
+</main>
+
+<!-- CASHIER -->
+<main id="v-cashier" class="hide">
+  <section class="card">
+    <div class="field"><label class="lbl" for="till">This till is at</label><select id="till"></select></div>
+  </section>
+  <section class="card">
+    <h2 style="font-size:20px">Check a Tuyeni driver</h2>
+    <div style="display:flex;gap:8px;margin-top:12px"><input id="cCode" inputmode="numeric" autocomplete="off" placeholder="6-digit code" maxlength="7" aria-label="Fill-up code"><button class="btn b-cyan" id="cCheck">Check</button></div>
+    <p class="msg bad hide" id="cErr" style="margin-top:10px"></p>
+  </section>
+
+  <section class="card hide" id="cDriver" aria-live="polite">
+    <div class="row"><div style="display:flex;gap:12px;align-items:center"><div class="dot" id="cInit" style="width:48px;height:48px;color:var(--cyan)"></div><div><p class="t" id="cName"></p><p class="s" id="cCar"></p></div></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+      <div class="card" style="padding:12px;background:#0D1420"><p class="lbl">E-wallet balance</p><p class="num" style="font-size:22px" id="cBal"></p></div>
+      <div class="card" style="padding:12px;background:#0D1420"><p class="lbl">Approved up to</p><p class="num" style="font-size:22px;color:var(--amber)" id="cMax"></p></div>
+    </div>
+    <p class="msg ok" id="cOk" style="margin-top:10px">Balance covers this fill-up.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+      <div class="field"><label class="lbl" for="cAmt">Amount pumped (N$)</label><input id="cAmt" type="number" inputmode="decimal" min="100" step="0.01"></div>
+      <div class="field"><label class="lbl" for="cPrice">Pump price (N$/L)</label><input id="cPrice" type="number" inputmode="decimal" step="0.01" value="21.50"></div>
+    </div>
+    <p class="small" style="margin-top:8px" id="cLitres"></p>
+    <p class="msg bad hide" id="cAmtErr" style="margin-top:10px"></p>
+    <button class="btn b-amber b-full" id="cConfirm" style="margin-top:12px">Confirm and debit e-wallet</button>
+  </section>
+
+  <section class="card hide" id="cReceipt" aria-live="polite">
+    <p class="msg ok" id="cRcptMsg"></p>
+    <div class="list" id="cRcpt" style="margin-top:8px"></div>
+    <button class="btn b-line b-full" id="cNext" style="margin-top:12px">Next driver</button>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:18px">Today at this till</h2>
+    <div class="list" id="cToday" style="margin-top:6px"></div>
+  </section>
+  <p class="small">Sample pump price. In the pilot the cashier enters the till amount; later it comes straight from Nasan’s till system.</p>
+</main>
+
+<!-- NASAN TAB -->
+<style>
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:#0D1420;border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:42px;border:0;border-radius:10px;background:transparent;font-weight:600;color:var(--mist);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.owed{font-size:clamp(40px,12vw,56px);line-height:1;color:var(--amber);margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.kpis .num{font-size:22px}
+.barrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.barrow:first-child{border-top:0}
+.bar{grid-column:1/-1;height:8px;border-radius:4px;background:#0D1420;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--royal),var(--cyan));border-radius:4px}
+</style>
+<main id="v-tab" class="hide">
+  <section class="card">
+    <p class="lbl" style="margin-bottom:8px">Tuyeni pays Nasan</p>
+    <div class="seg" role="group" aria-label="Payment cycle">
+      <button data-cyc="month">Monthly</button><button data-cyc="week">Weekly</button><button data-cyc="day">Daily</button>
+    </div>
+    <p class="small" id="cycNote" style="margin-top:8px"></p>
+  </section>
+
+  <section class="card">
+    <p class="lbl" id="perLbl"></p>
+    <p class="num owed" id="owed">N$0</p>
+    <p class="small" id="due" style="margin-top:6px"></p>
+    <div class="kpis">
+      <div><p class="lbl">Fill-ups</p><p class="num" id="kN">0</p></div>
+      <div><p class="lbl">Litres</p><p class="num" id="kL">0</p></div>
+      <div><p class="lbl">Drivers</p><p class="num" id="kD">0</p></div>
+    </div>
+    <button class="btn b-cyan b-full" id="csv" style="margin-top:16px">Download statement (CSV)</button>
+  </section>
+
+  <section class="card"><h2 style="font-size:18px">By station</h2><div id="bySt" style="margin-top:6px"></div></section>
+  <section class="card"><h2 style="font-size:18px">Deducted from driver e-wallets</h2><div class="list" id="byDrv" style="margin-top:6px"></div></section>
+  <section class="card"><h2 style="font-size:18px">Every fill-up</h2><div class="list" id="txList" style="margin-top:6px"></div></section>
+  <button class="btn b-line" id="reset">Reset demo data</button>
+</main>
+
+<footer style="padding:20px 16px 32px"><p class="small">A demo by Tuyeni Lab Innovations CC. Sample drivers, stations, balances and pump price.</p></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const grp = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const nad = (n) => { const [i, f] = Math.abs(Number(n)).toFixed(2).split('.'); return (n < 0 ? '−' : '') + 'N$' + grp(i) + '.' + f; };
+const nad0 = (n) => 'N$' + grp(String(Math.round(n)));
+const MIN = 100;
+const CBD = { lat: -22.5700, lng: 17.0836 };
+
+const STATIONS = [
+  { id: 's1', name: 'Nasan Independence Ave', area: 'Windhoek CBD', lat: -22.5655, lng: 17.0845 },
+  { id: 's2', name: 'Nasan Klein Windhoek', area: 'Klein Windhoek', lat: -22.5703, lng: 17.1032 },
+  { id: 's3', name: 'Nasan Eros', area: 'Eros', lat: -22.5512, lng: 17.0905 },
+  { id: 's4', name: 'Nasan Khomasdal', area: 'Khomasdal', lat: -22.5568, lng: 17.0522 },
+  { id: 's5', name: 'Nasan Katutura', area: 'Katutura', lat: -22.5288, lng: 17.0612 },
+  { id: 's6', name: 'Nasan Olympia', area: 'Olympia', lat: -22.5978, lng: 17.0917 },
+  { id: 's7', name: 'Nasan Pioneers Park', area: 'Pioneers Park', lat: -22.5905, lng: 17.0598 },
+  { id: 's8', name: 'Nasan Kleine Kuppe', area: 'Kleine Kuppe', lat: -22.6238, lng: 17.0957 },
+];
+const DRIVERS0 = [
+  { id: 'd1', name: 'Johannes Shikongo', plate: 'N 48213 W', car: 'Toyota Corolla · Comfort', balance: 1240 },
+  { id: 'd2', name: 'Maria Nghipondoka', plate: 'N 17730 W', car: 'VW Polo Vivo · Economy', balance: 685.5 },
+  { id: 'd3', name: 'Petrus Amutenya', plate: 'N 90251 W', car: 'Toyota Fortuner · XL', balance: 2310 },
+  { id: 'd4', name: 'Selma Haufiku', plate: 'N 33618 W', car: 'Mercedes C200 · Elite', balance: 95 },
+];
+
+function seedTx() {
+  const now = new Date(); const tx = []; let k = 1;
+  const amounts = [250, 300, 180, 400, 220, 350, 150, 500, 280, 320, 200, 450, 260, 380, 300, 240, 160, 420];
+  for (let i = 0; i < amounts.length; i++) {
+    const t = new Date(now.getFullYear(), now.getMonth(), 1 + (i % Math.max(1, now.getDate())), 6 + (i * 5) % 14, (i * 17) % 60);
+    if (t > now) t.setDate(Math.max(1, now.getDate() - 1));
+    const d = DRIVERS0[i % 3]; const s = STATIONS[(i * 5) % 8];
+    tx.push({ id: 'TF-' + String(1000 + k++), code: '—', driverId: d.id, stationId: s.id, amount: amounts[i], price: 21.5, litres: +(amounts[i] / 21.5).toFixed(1), time: t.getTime() });
+  }
+  return tx.sort((a, b) => b.time - a.time);
+}
+function fresh() { return { drivers: JSON.parse(JSON.stringify(DRIVERS0)), tx: seedTx(), codes: {}, me: 'd1', till: 's1', cyc: 'month' }; }
+let S;
+try { S = JSON.parse(localStorage.getItem('tuyeni-fuel-demo') || 'null'); } catch (e) { S = null; }
+if (!S || !S.drivers) S = fresh();
+const save = () => { try { localStorage.setItem('tuyeni-fuel-demo', JSON.stringify(S)); } catch (e) {} };
+const drv = (id) => S.drivers.find((d) => d.id === id);
+const st = (id) => STATIONS.find((s) => s.id === id);
+
+/* ---------- routing ---------- */
+const views = ['driver', 'cashier', 'tab'];
+function route() {
+  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'driver';
+  views.forEach((x) => { $('v-' + x).classList.toggle('hide', x !== v); $('t-' + x).toggleAttribute('aria-current', x === v); if (x === v) $('t-' + x).setAttribute('aria-current', 'page'); });
+  if (v === 'driver') { renderDriver(); setTimeout(() => map && map.invalidateSize(), 50); }
+  if (v === 'cashier') renderCashier();
+  if (v === 'tab') renderTab();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- driver ---------- */
+let here = { ...CBD }, usingGps = false, chosen = null, map = null, layer = null, meMark = null;
+const km = (a, b) => { const R = 6371, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r; const x = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+const dirUrl = (s) => `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=driving`;
+
+$('drvSel').innerHTML = S.drivers.map((d) => `<option value="${esc(d.id)}">${esc(d.name.split(' ')[0])}</option>`).join('');
+$('drvSel').addEventListener('change', (e) => { S.me = e.target.value; save(); renderDriver(); });
+
+function initMap() {
+  if (map || typeof L === 'undefined') return;
+  map = L.map('map', { zoomControl: false, attributionControl: true }).setView([here.lat, here.lng], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+  layer = L.layerGroup().addTo(map);
+}
+function nearest() { return STATIONS.map((s) => ({ ...s, d: km(here, s) })).sort((a, b) => a.d - b.d); }
+
+function renderDriver() {
+  const me = drv(S.me); $('drvSel').value = me.id;
+  $('drvBal').textContent = nad(me.balance);
+  $('drvMeta').textContent = `${me.name} · ${me.plate}`;
+  const list = nearest();
+  $('near').innerHTML = list.slice(0, 4).map((s, i) => `
+    <div class="item"><div class="dot" style="${i === 0 ? 'color:var(--cyan)' : ''}">${i + 1}</div>
+      <div class="grow"><p class="t">${esc(s.name)}</p><p class="s">${s.d.toFixed(1)} km · about ${Math.max(2, Math.round(s.d / 35 * 60 + 2))} min</p></div>
+      <div style="display:flex;gap:6px"><a class="btn b-line" style="min-height:40px;padding:0 12px;font-size:14px" href="${dirUrl(s)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(s.name)}">Go</a>
+      <button class="btn b-amber" style="min-height:40px;padding:0 12px;font-size:14px" data-fill="${esc(s.id)}">Fill up</button></div></div>`).join('');
+  initMap();
+  if (map) {
+    layer.clearLayers();
+    list.forEach((s, i) => L.marker([s.lat, s.lng], { icon: L.divIcon({ className: '', html: `<div class="pin ${i === 0 ? 'near' : ''}"></div>`, iconSize: [30, 30], iconAnchor: [15, 30] }) }).bindPopup(`<b>${esc(s.name)}</b><br>${s.d.toFixed(1)} km`).addTo(layer));
+    L.marker([here.lat, here.lng], { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(layer);
+    const b = L.latLngBounds([[here.lat, here.lng], [list[0].lat, list[0].lng], [list[1].lat, list[1].lng]]);
+    map.fitBounds(b, { padding: [40, 40], maxZoom: 14 });
+  }
+  renderTicket();
+}
+$('near').addEventListener('click', (e) => { const b = e.target.closest('[data-fill]'); if (!b) return; openFill(b.dataset.fill); });
+
+$('gps').addEventListener('click', () => {
+  if (!navigator.geolocation) { $('locNote').textContent = 'This phone can’t share its location here. Using Windhoek CBD.'; return; }
+  $('locNote').textContent = 'Finding you…';
+  navigator.geolocation.getCurrentPosition((p) => {
+    here = { lat: p.coords.latitude, lng: p.coords.longitude }; usingGps = true;
+    const far = km(here, CBD) > 40;
+    $('locNote').textContent = far ? 'You’re outside Windhoek, so the sample stations are far away. Distances are from your GPS.' : 'Distances from your GPS location.';
+    renderDriver();
+  }, () => { $('locNote').textContent = 'Location was not allowed. Using Windhoek CBD.'; }, { enableHighAccuracy: true, timeout: 10000 });
+});
+
+function openFill(id) {
+  chosen = st(id); const me = drv(S.me);
+  $('fill').classList.remove('hide'); $('fillName').textContent = chosen.name; $('fillErr').classList.add('hide');
+  const opts = [100, 200, 300, 500].filter((v) => v <= me.balance);
+  $('amtChips').innerHTML = opts.map((v) => `<button class="chip" data-v="${v}">${nad0(v)}</button>`).join('') + (me.balance >= MIN ? `<button class="chip" data-v="${Math.floor(me.balance)}">All: ${nad0(Math.floor(me.balance))}</button>` : '');
+  $('amt').value = Math.min(300, Math.floor(me.balance)) >= MIN ? Math.min(300, Math.floor(me.balance)) : MIN;
+  $('fill').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('amtChips').addEventListener('click', (e) => { const c = e.target.closest('[data-v]'); if (!c) return; $('amt').value = c.dataset.v; [...$('amtChips').children].forEach((x) => x.classList.toggle('on', x === c)); });
+
+$('getCode').addEventListener('click', () => {
+  const me = drv(S.me); const v = Number($('amt').value); const err = $('fillErr');
+  const show = (m) => { err.textContent = m; err.classList.remove('hide'); };
+  if (me.balance < MIN) return show(`Your balance is ${nad(me.balance)}. You need at least ${nad0(MIN)} to fill up. Finish a few rides first.`);
+  if (!(v >= MIN)) return show(`The minimum fill-up is ${nad0(MIN)}.`);
+  if (v > me.balance) return show(`That’s more than your balance of ${nad(me.balance)}.`);
+  Object.keys(S.codes).forEach((c) => { if (S.codes[c].driverId === me.id && S.codes[c].status === 'open') S.codes[c].status = 'cancelled'; });
+  let code; do { code = String(Math.floor(100000 + Math.random() * 900000)); } while (S.codes[code]);
+  S.codes[code] = { driverId: me.id, max: v, stationId: chosen.id, created: Date.now(), expires: Date.now() + 30 * 60000, status: 'open' };
+  save(); $('fill').classList.add('hide'); renderTicket(); $('ticket').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+function myCode() { const e = Object.entries(S.codes).filter(([, c]) => c.driverId === S.me && (c.status === 'open' || c.status === 'used')).sort((a, b) => b[1].created - a[1].created)[0]; return e; }
+function renderTicket() {
+  const e = myCode(); const t = $('ticket');
+  if (!e || (e[1].status === 'used' && Date.now() - e[1].usedAt > 10 * 60000)) { t.classList.add('hide'); return; }
+  const [code, c] = e; const s = st(c.stationId);
+  t.classList.remove('hide');
+  $('tkCode').textContent = code.slice(0, 3) + ' ' + code.slice(3);
+  $('tkMeta').textContent = `Up to ${nad(c.max)} · ${s.name} or any Nasan`;
+  $('tkDir').href = dirUrl(s);
+  const done = c.status === 'used'; $('tkDone').classList.toggle('hide', !done); $('tkCancel').classList.toggle('hide', done);
+  $('tkCode').style.opacity = done ? .35 : 1;
+  if (done) { const x = S.tx.find((y) => y.code === code); $('tkDone').textContent = `Paid ${nad(x.amount)} at ${st(x.stationId).name}. New balance ${nad(drv(S.me).balance)}.`; $('tkTimer').textContent = 'Used'; }
+}
+$('tkCancel').addEventListener('click', () => { const e = myCode(); if (e) { S.codes[e[0]].status = 'cancelled'; save(); renderTicket(); } });
+setInterval(() => {
+  const e = myCode(); if (!e || e[1].status !== 'open') return;
+  const left = e[1].expires - Date.now();
+  if (left <= 0) { S.codes[e[0]].status = 'expired'; save(); renderTicket(); return; }
+  $('tkTimer').textContent = `Valid ${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`;
+}, 1000);
+window.addEventListener('storage', () => { try { S = JSON.parse(localStorage.getItem('tuyeni-fuel-demo')); route(); } catch (e) {} });
+
+/* ---------- cashier ---------- */
+$('till').innerHTML = STATIONS.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+$('till').addEventListener('change', (e) => { S.till = e.target.value; save(); renderCashier(); });
+let pending = null;
+function renderCashier() {
+  $('till').value = S.till;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const rows = S.tx.filter((x) => x.stationId === S.till && x.time >= today.getTime());
+  $('cToday').innerHTML = rows.length ? rows.map(txRow).join('') : '<p class="small">No Tuyeni fill-ups at this till yet today.</p>';
+}
+function cErr(m) { $('cErr').textContent = m; $('cErr').classList.toggle('hide', !m); }
+$('cCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('cCheck').click(); });
+$('cCheck').addEventListener('click', () => {
+  const code = $('cCode').value.replace(/\D/g, ''); const c = S.codes[code];
+  $('cDriver').classList.add('hide'); $('cReceipt').classList.add('hide'); pending = null;
+  if (code.length !== 6) return cErr('Enter the 6-digit code from the driver’s phone.');
+  if (!c) return cErr('That code doesn’t exist. Ask the driver to check it.');
+  if (c.status === 'used') return cErr('That code has already been used.');
+  if (c.status === 'cancelled') return cErr('The driver cancelled that code. Ask for a new one.');
+  if (c.status === 'expired' || Date.now() > c.expires) { c.status = 'expired'; save(); return cErr('That code has expired. Ask the driver for a new one.'); }
+  cErr(''); pending = code; const d = drv(c.driverId);
+  $('cInit').textContent = d.name.split(' ').map((p) => p[0]).join('');
+  $('cName').textContent = d.name; $('cCar').textContent = `${d.plate} · ${d.car}`;
+  $('cBal').textContent = nad(d.balance); $('cMax').textContent = nad(Math.min(c.max, d.balance));
+  $('cAmt').value = c.max; $('cDriver').classList.remove('hide'); calc();
+});
+function calc() {
+  const a = Number($('cAmt').value), p = Number($('cPrice').value);
+  $('cLitres').textContent = a > 0 && p > 0 ? `About ${(a / p).toFixed(1)} litres at ${nad(p)} a litre.` : '';
+}
+$('cAmt').addEventListener('input', calc); $('cPrice').addEventListener('input', calc);
+$('cConfirm').addEventListener('click', () => {
+  if (!pending) return; const c = S.codes[pending]; const d = drv(c.driverId);
+  const a = Math.round(Number($('cAmt').value) * 100) / 100, p = Number($('cPrice').value) || 21.5;
+  const lim = Math.min(c.max, d.balance); const e = $('cAmtErr');
+  const bad = (m) => { e.textContent = m; e.classList.remove('hide'); };
+  if (!(a >= MIN)) return bad(`The minimum Tuyeni fill-up is ${nad0(MIN)}.`);
+  if (a > lim) return bad(`That’s more than this code allows (${nad(lim)}). Stop at ${nad(lim)} or take the rest in cash.`);
+  e.classList.add('hide');
+  d.balance = Math.round((d.balance - a) * 100) / 100; c.status = 'used'; c.usedAt = Date.now();
+  const tx = { id: 'TF-' + String(1000 + S.tx.length + 1), code: pending, driverId: d.id, stationId: S.till, amount: a, price: p, litres: +(a / p).toFixed(1), time: Date.now() };
+  S.tx.unshift(tx); save(); pending = null;
+  $('cDriver').classList.add('hide'); $('cReceipt').classList.remove('hide'); $('cCode').value = '';
+  $('cRcptMsg').textContent = `Done. ${nad(a)} debited from ${d.name.split(' ')[0]}’s e-wallet and added to Nasan’s tab.`;
+  $('cRcpt').innerHTML = [['Reference', tx.id], ['Driver', `${d.name} · ${d.plate}`], ['Litres', `${tx.litres} L`], ['Driver’s new balance', nad(d.balance)]].map(([k, v]) => `<div class="item"><p class="s grow">${esc(k)}</p><p class="amt">${esc(v)}</p></div>`).join('');
+  renderCashier();
+});
+$('cNext').addEventListener('click', () => { $('cReceipt').classList.add('hide'); $('cCode').focus(); });
+
+/* ---------- Nasan tab ---------- */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const fmtDay = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+function period() {
+  const n = new Date(); const s = new Date(n); s.setHours(0, 0, 0, 0); let next = new Date(s), label;
+  if (S.cyc === 'month') { s.setDate(1); next = new Date(s.getFullYear(), s.getMonth() + 1, 1); label = `${MONTHS[s.getMonth()]} so far`; }
+  else if (S.cyc === 'week') { const wd = (s.getDay() + 6) % 7; s.setDate(s.getDate() - wd); next = new Date(s); next.setDate(s.getDate() + 7); label = `This week, since Monday ${fmtDay(s)}`; }
+  else { next.setDate(s.getDate() + 1); label = 'Today so far'; }
+  return { from: s.getTime(), next, label };
+}
+const NOTES = { month: 'Pilot: one payment a month while the system proves itself.', week: 'Once automated: statement and payment every week.', day: 'At scale: paid every day as volumes grow.' };
+function txRow(x) {
+  const d = drv(x.driverId), s = st(x.stationId), t = new Date(x.time);
+  return `<div class="item"><div class="dot">${esc(d.name[0])}</div><div class="grow"><p class="t">${esc(d.name)}</p><p class="s">${esc(s.name.replace('Nasan ', ''))} · ${fmtDay(t)}, ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')} · ${x.litres} L</p></div><p class="amt">${nad(x.amount)}</p></div>`;
+}
+function renderTab() {
+  document.querySelectorAll('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.cyc === S.cyc));
+  $('cycNote').textContent = NOTES[S.cyc];
+  const p = period(); const rows = S.tx.filter((x) => x.time >= p.from);
+  const sum = rows.reduce((a, x) => a + x.amount, 0), lit = rows.reduce((a, x) => a + x.litres, 0);
+  $('perLbl').textContent = `Tuyeni owes Nasan · ${p.label}`;
+  $('owed').textContent = nad(sum);
+  $('due').textContent = `Paid in one payment on ${fmtDay(p.next)}${S.cyc === 'day' ? ' (next day)' : ''}.`;
+  $('kN').textContent = rows.length; $('kL').textContent = grp(String(Math.round(lit))); $('kD').textContent = new Set(rows.map((x) => x.driverId)).size;
+  const bySt = STATIONS.map((s) => { const r = rows.filter((x) => x.stationId === s.id); return { s, n: r.length, a: r.reduce((q, x) => q + x.amount, 0), l: r.reduce((q, x) => q + x.litres, 0) }; }).filter((x) => x.n).sort((a, b) => b.a - a.a);
+  const top = bySt[0] ? bySt[0].a : 1;
+  $('bySt').innerHTML = bySt.length ? bySt.map((x) => `<div class="barrow"><p class="t" style="font-size:15px">${esc(x.s.name)}</p><p class="amt">${nad(x.a)}</p><p class="s" style="grid-column:1/-1">${x.n} fill-up${x.n > 1 ? 's' : ''} · ${x.l.toFixed(1)} L</p><div class="bar"><i style="width:${(x.a / top * 100).toFixed(1)}%"></i></div></div>`).join('') : '<p class="small">No fill-ups in this period yet.</p>';
+  const byD = S.drivers.map((d) => ({ d, a: rows.filter((x) => x.driverId === d.id).reduce((q, x) => q + x.amount, 0) })).filter((x) => x.a).sort((a, b) => b.a - a.a);
+  $('byDrv').innerHTML = byD.length ? byD.map((x) => `<div class="item"><div class="dot">${esc(x.d.name[0])}</div><div class="grow"><p class="t">${esc(x.d.name)}</p><p class="s">Balance now ${nad(x.d.balance)}</p></div><p class="amt">−${nad(x.a)}</p></div>`).join('') : '<p class="small">Nothing deducted in this period yet.</p>';
+  $('txList').innerHTML = rows.length ? rows.slice(0, 30).map(txRow).join('') : '<p class="small">No fill-ups in this period yet.</p>';
+}
+document.querySelector('.seg').addEventListener('click', (e) => { const b = e.target.closest('[data-cyc]'); if (!b) return; S.cyc = b.dataset.cyc; save(); renderTab(); });
+$('csv').addEventListener('click', () => {
+  const p = period(); const rows = S.tx.filter((x) => x.time >= p.from);
+  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const lines = [['Reference', 'Date', 'Station', 'Driver', 'Plate', 'Litres', 'Price per litre', 'Amount (N$)'].map(q).join(',')].concat(rows.map((x) => { const d = drv(x.driverId); return [x.id, new Date(x.time).toLocaleString('en-ZA'), st(x.stationId).name, d.name, d.plate, x.litres, x.price, x.amount.toFixed(2)].map(q).join(','); }));
+  lines.push(['', '', '', '', '', '', 'Total', rows.reduce((a, x) => a + x.amount, 0).toFixed(2)].map(q).join(','));
+  const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+  const a = document.createElement('a'); a.href = url; a.download = `tuyeni-nasan-statement-${S.cyc}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+$('reset').addEventListener('click', () => { S = fresh(); save(); route(); });
+
+route();
+}
+</script>
+</body>
+</html>
