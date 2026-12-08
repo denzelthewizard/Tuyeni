@@ -1306,8 +1306,8 @@ const GSTYLE=[{elementType:"geometry",stylers:[{color:"#222c39"}]},{elementType:
   {featureType:"poi",stylers:[{visibility:"off"}]},{featureType:"transit",stylers:[{visibility:"off"}]},{featureType:"road",elementType:"geometry",stylers:[{color:"#3a4656"}]},
   {featureType:"road",elementType:"labels.icon",stylers:[{visibility:"off"}]},{featureType:"water",elementType:"geometry",stylers:[{color:"#0a0d12"}]},
   {featureType:"administrative.country",elementType:"geometry.stroke",stylers:[{color:"#9aa4b2"},{weight:1.4}]},{featureType:"administrative.province",elementType:"geometry.stroke",stylers:[{color:"#2f3742"}]}];
-const ZOOMS={nam:[[-29,11.7],[-16.9,25.3]],whk:[[-22.64,17.0],[-22.43,17.13]],north:[[-18.1,14.8],[-17.3,16.5]],coast:[[-23.05,14.2],[-22.05,14.65]]};
-function zoomTo(k){if(!GMAP)return;const z=ZOOMS[k];GMAP.fitBounds(new google.maps.LatLngBounds({lat:z[0][0],lng:z[0][1]},{lat:z[1][0],lng:z[1][1]}),10)}
+const ZOOMS={nam:[[-28.8,14.2],[-17.3,24.4]],whk:[[-22.64,17.0],[-22.43,17.13]],north:[[-18.1,14.8],[-17.3,16.5]],coast:[[-23.05,14.2],[-22.05,14.65]]};
+function zoomTo(k){if(!GMAP)return;const z=ZOOMS[k];GMAP.fitBounds(new google.maps.LatLngBounds({lat:z[0][0],lng:z[0][1]},{lat:z[1][0],lng:z[1][1]}),0)}
 function drawMap(){const box=$("#mapbox");if(!box)return;const trucks=mapF==="all"||mapF==="trucks"?roadT():[];
   if(gmState===2&&window.google&&google.maps&&google.maps.Map){
     if(!GMAP||GMAP.getDiv()!==box){box.classList.remove("svg");box.innerHTML="";GMAP=new google.maps.Map(box,{styles:GSTYLE,backgroundColor:"#222c39",disableDefaultUI:true,zoomControl:true,gestureHandling:"greedy",clickableIcons:false});zoomTo("nam")}
