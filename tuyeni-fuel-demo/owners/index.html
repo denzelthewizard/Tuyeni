@@ -143,6 +143,9 @@ nav .pip{width:18px;height:3px;border-radius:2px;background:transparent;margin-t
 
 /* map */
 .map>svg{display:block;width:100%;height:auto}
+#mapbox{height:min(58vh,480px);min-height:330px;border-radius:12px;overflow:hidden;background:var(--surface-2)}#mapbox.svg{height:auto;min-height:0;background:none}#mapbox svg{display:block;width:100%;height:auto}
+.mapcard{padding:8px}.zooms{display:flex;gap:6px;margin:10px 4px 2px;flex-wrap:wrap}.zooms button{padding:6px 11px;border-radius:9px;border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.sq{display:inline-block;width:10px;height:10px;background:#eef0f2;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-weight:600;font-size:14px}
 .btn.pri{background:var(--ink);color:var(--page)}
 .btns{display:flex;gap:8px;margin-top:12px}
@@ -227,11 +230,12 @@ h1,h2,h3,.kpi .v,.hd .v,.big{font-family:"Inter Tight",Inter,system-ui,sans-seri
   </header>
 
   <div class="depts" id="depts">
-    <button data-d="company" class="on">Company</button><button data-d="retail">Retail</button><button data-d="supply">Supply &amp; logistics</button><button data-d="finance">Finance &amp; commercial</button><button data-d="people">People</button><button data-d="hse">HSE &amp; compliance</button><button data-d="comms">Comms</button>
+    <button data-d="company" class="on">Company</button><button data-d="map">Map</button><button data-d="retail">Retail</button><button data-d="supply">Supply &amp; logistics</button><button data-d="finance">Finance &amp; commercial</button><button data-d="people">People</button><button data-d="hse">HSE &amp; compliance</button><button data-d="comms">Comms</button>
   </div>
   <div id="rv" style="display:none"></div>
   <main>
     <section class="view on" id="d-company"></section>
+    <section class="view" id="d-map"></section>
     <section class="view" id="d-retail">
       <div class="subnav"><button data-s="today" class="on">Overview</button><button data-s="sales">Sales</button><button data-s="stock">Stock</button><button data-s="money">Cash &amp; shop</button><button data-s="eff">Efficiency</button></div>
       <div class="pane on" id="v-today"></div><div class="pane" id="v-sales"></div><div class="pane" id="v-stock"></div><div class="pane" id="v-money"></div><div class="pane" id="v-eff"></div>
@@ -666,18 +670,20 @@ const NAM=[[11.75,-17.25],[13.0,-16.97],[13.46,-17.0],[14.2,-17.4],[18.45,-17.39
 const MW=340,MH=330;const mx=lon=>(lon-11.3)/(25.7-11.3)*MW,my=lat=>(-16.6-lat)/(29.3-16.6)*MH;
 function mapSVG(extra="",ocean=true){return `<path d="${NAM.map((p,i)=>(i?"L":"M")+mx(p[0]).toFixed(1)+" "+my(p[1]).toFixed(1)).join("")}Z" fill="var(--surface-2)" stroke="var(--axis)" stroke-width="1.2" stroke-linejoin="round"/>
   ${ocean?`<text transform="translate(${mx(12.2)} ${my(-28.7)}) rotate(-62)" font-size="9" fill="var(--ink-3)" letter-spacing="3">ATLANTIC OCEAN</text>`:""}${extra}`}
-function townMap(){
+function townMap(match,trucks){
   const towns={};S.forEach(st=>{(towns[st.town]=towns[st.town]||[]).push(st)});
   let g="";
   Object.entries(towns).sort((a,b)=>a[1].length-b[1].length).forEach(([t,list])=>{
-    const worst=list.reduce((w,s)=>SEV[s.status]>SEV[w]?s.status:w,"good");
-    const [lon,lat]=TOWNS[t];const r=list.length>1?7+Math.sqrt(list.length)*3.2:6;
+    const [lon,lat]=TOWNS[t];
+    if(match){const all=list;list=list.filter(match);if(!list.length){g+=`<circle cx="${mx(lon)}" cy="${my(lat)}" r="3" fill="var(--ink-3)" opacity=".6"/>`;return}}
+    const worst=list.reduce((w,s)=>SEV[s.status]>SEV[w]?s.status:w,"good");const r=list.length>1?7+Math.sqrt(list.length)*3.2:6;
     g+=`<g class="tb" data-town="${esc(t)}" style="cursor:pointer"><circle cx="${mx(lon)}" cy="${my(lat)}" r="${r+10}" fill="transparent"/>
       <circle cx="${mx(lon)}" cy="${my(lat)}" r="${r}" fill="${STC[worst]}" fill-opacity="${worst==="good"?.85:1}" stroke="var(--page)" stroke-width="2"/>
       ${list.length>1?`<text x="${mx(lon)}" y="${my(lat)+3.8}" text-anchor="middle" font-size="11" font-weight="700" fill="${worst==="warning"?"#0b0b0b":"#fff"}">${list.length}</text>`:""}</g>`;
   });
   [["Windhoek",8,-4,"start"],["Walvis Bay",-10,4,"end"],["Oshakati",-14,-12,"end"],["Rundu",0,-14,"middle"],["Katima Mulilo",0,-12,"end"],["Keetmanshoop",10,4,"start"]].forEach(([t,dx,dy,a])=>{
     const [lon,lat]=TOWNS[t];g+=`<text x="${mx(lon)+dx+(a==="start"?8:0)}" y="${my(lat)+dy}" text-anchor="${a}" font-size="10.5" fill="var(--ink-2)" pointer-events="none">${t}</text>`});
+  if(trucks)trucks.forEach(t=>{g+=`<g class="tk" data-tk="${t.id}" style="cursor:pointer"><rect x="${mx(t.pos[0])-12}" y="${my(t.pos[1])-12}" width="24" height="24" fill="transparent"/><rect x="${mx(t.pos[0])-4.5}" y="${my(t.pos[1])-4.5}" width="9" height="9" rx="2" fill="#eef0f2" stroke="var(--page)" stroke-width="2"/></g>`});
   return mapSVG(g);
 }
 
@@ -1016,6 +1022,7 @@ function renderCompany(){
    <div class="tiles">${tiles.map(t=>{const st=deptState(t.k);return `<button class="tile" data-go="${t.k}">
       <div class="tn"><span>${DEPTN[t.k]}</span>${icon(st.sev,18)}</div><div class="tv">${t.v}</div><div class="tl">${t.l}</div>
       <div class="ta">${st.n?`${st.n} alert${st.n>1?"s":""} · ${STL[st.sev].toLowerCase()}`:`<span class="muted">No open alerts</span>`}</div></button>`}).join("")}</div>
+   <button class="more" data-go="map" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px">See all ${S.length} stations on the map</button>
    <h2>Needs your attention</h2>
    <div class="card" style="padding:2px 14px">${coOpen.slice(0,6).map(a=>alertRow(a,true)).join("")}
      <button class="more" id="coAll">See all ${ALERTS.length} alerts</button></div>
@@ -1277,7 +1284,66 @@ function openStation(st){const stWho=contactsFor({st});
 /* ---------- toast, nav, back ---------- */
 let toastT;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),Math.max(1500,t.length*45))}
 let cur="company";
-function goDept(d){cur=d;document.querySelectorAll("main>.view").forEach(x=>x.classList.toggle("on",x.id==="d-"+d));
+
+/* ---------- map view ---------- */
+const WHK={"Eros":[17.09,-22.535],"Klein Windhoek":[17.105,-22.565],"Katutura":[17.06,-22.52],"Khomasdal":[17.05,-22.545],"Olympia":[17.09,-22.6],"Pionierspark":[17.062,-22.592],"Prosperita":[17.08,-22.62],"Brakwater":[17.07,-22.45],"Dorado Park":[17.04,-22.555],"Windhoek West":[17.07,-22.565],"Tal Valley":[17.0815,-22.567],"Otjomuise":[17.02,-22.56]};
+S.forEach(st=>{if(st.town==="Windhoek"&&WHK[st.area]){st.mp=WHK[st.area];return}const l=S.filter(x=>x.town===st.town),k=l.indexOf(st);
+  st.mp=l.length<2?[st.lon,st.lat]:[st.lon+.02*Math.cos(k*2*Math.PI/l.length),st.lat+.02*Math.sin(k*2*Math.PI/l.length)]});
+const HEX={critical:"#dc3c3d",serious:"#f18a59",warning:"#fbb315",good:"#0aac23"};
+const MF=[["all","All"],["attn","Needs attention"],["wet","Fuel loss"],["tank","Low fuel"],["pump","Pumps down"],["cash","Cash short"],["trucks","Tankers"]];
+let mapF="all",GMAP=null,gmState=0,gmMarks=[];
+const stKinds=st=>ALERTS.filter(a=>a.st===st&&a.kind!=="truck").map(a=>a.kind);
+function mapMatch(st){return mapF==="all"?true:mapF==="attn"?st.status!=="good":mapF==="trucks"?false:stKinds(st).includes(mapF)}
+const roadT=()=>T.filter(t=>t.pos&&t.to&&!/^At depot|^Loading/.test(t.status));
+function truckTap(t){const a=ALERTS.find(x=>x.truck===t);if(a)openAlert(a);else toast(`${t.id}: ${t.status}${t.to?" · "+t.to:""}`)}
+function loadGM(){if(gmState)return;gmState=1;
+  window.__gmO=()=>{gmState=2;if(cur==="map")drawMap()};
+  window.gm_authFailure=()=>{gmState=-1;GMAP=null;if(cur==="map")drawMap()};
+  const sc=document.createElement("script");sc.async=true;sc.src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAG-mZ1S3c0Igb1ySPnW5mJuMGNgiAGezM&v=weekly&loading=async&callback=__gmO";
+  sc.onerror=()=>{gmState=-1;if(cur==="map")drawMap()};document.head.appendChild(sc);
+  setTimeout(()=>{if(gmState===1){gmState=-1;if(cur==="map")drawMap()}},6000)}
+const GSTYLE=[{elementType:"geometry",stylers:[{color:"#141a22"}]},{elementType:"labels.text.fill",stylers:[{color:"#8b95a3"}]},{elementType:"labels.text.stroke",stylers:[{color:"#0b0f14"}]},
+  {featureType:"poi",stylers:[{visibility:"off"}]},{featureType:"transit",stylers:[{visibility:"off"}]},{featureType:"road",elementType:"geometry",stylers:[{color:"#2a323d"}]},
+  {featureType:"road",elementType:"labels.icon",stylers:[{visibility:"off"}]},{featureType:"water",elementType:"geometry",stylers:[{color:"#0b0f14"}]},
+  {featureType:"administrative.country",elementType:"geometry.stroke",stylers:[{color:"#5b6573"}]},{featureType:"administrative.province",elementType:"geometry.stroke",stylers:[{color:"#2f3742"}]}];
+const ZOOMS={nam:[[-29,11.7],[-16.9,25.3]],whk:[[-22.64,17.0],[-22.43,17.13]],north:[[-18.1,14.8],[-17.3,16.5]],coast:[[-23.05,14.2],[-22.05,14.65]]};
+function zoomTo(k){if(!GMAP)return;const z=ZOOMS[k];GMAP.fitBounds(new google.maps.LatLngBounds({lat:z[0][0],lng:z[0][1]},{lat:z[1][0],lng:z[1][1]}),10)}
+function drawMap(){const box=$("#mapbox");if(!box)return;const trucks=mapF==="all"||mapF==="trucks"?roadT():[];
+  if(gmState===2&&window.google&&google.maps&&google.maps.Map){
+    if(!GMAP||GMAP.getDiv()!==box){box.classList.remove("svg");box.innerHTML="";GMAP=new google.maps.Map(box,{styles:GSTYLE,backgroundColor:"#141a22",disableDefaultUI:true,zoomControl:true,gestureHandling:"greedy",clickableIcons:false});zoomTo("nam")}
+    gmMarks.forEach(m=>m.setMap(null));gmMarks=[];
+    S.filter(mapMatch).forEach(st=>{const bad=st.status!=="good";const m=new google.maps.Marker({map:GMAP,position:{lat:st.mp[1],lng:st.mp[0]},title:st.full,zIndex:SEV[st.status]+1,
+      icon:{path:google.maps.SymbolPath.CIRCLE,scale:bad?8:5.5,fillColor:HEX[st.status],fillOpacity:1,strokeColor:"#0b0f14",strokeWeight:2}});m.addListener("click",()=>openStation(st));gmMarks.push(m)});
+    trucks.forEach(t=>{const m=new google.maps.Marker({map:GMAP,position:{lat:t.pos[1],lng:t.pos[0]},title:t.id,zIndex:9,icon:{path:"M-5,-5 5,-5 5,5 -5,5z",fillColor:"#eef0f2",fillOpacity:1,strokeColor:"#0b0f14",strokeWeight:2}});m.addListener("click",()=>truckTap(t));gmMarks.push(m)});
+    $("#mapzoom").style.display="";$("#maphint").textContent="Tap a station or a tanker to open it. Pinch to zoom.";
+  }else{box.classList.add("svg");box.innerHTML=`<svg viewBox="0 0 ${MW} ${MH}" role="img" aria-label="Map of Namibia with Nasan stations coloured by status">${townMap(mapF==="all"?null:mapMatch,trucks)}</svg>`;
+    box.querySelectorAll(".tb").forEach(g=>g.onclick=()=>openTown(g.dataset.town));box.querySelectorAll(".tk").forEach(g=>g.onclick=()=>truckTap(T.find(t=>t.id===g.dataset.tk)));
+    $("#mapzoom").style.display="none";$("#maphint").textContent=gmState===1?"Loading the street map…":"Tap a town to see its stations. The number is how many stations are there.";}}
+function renderMap(){const el=$("#d-map");loadGM();
+  if(!$("#mapbox")){el.innerHTML=`<h1>Map</h1><p class="sub">Every station and the tankers on the road, coloured by how they are doing today.</p>
+    <div class="subnav" id="mapf"></div>
+    <div class="card mapcard"><div id="mapbox"></div>
+      <div class="zooms" id="mapzoom" style="display:none"><button data-z="nam">Namibia</button><button data-z="whk">Windhoek</button><button data-z="north">The north</button><button data-z="coast">The coast</button></div>
+      <div class="legend" style="margin:10px 4px 4px">${["critical","serious","warning","good"].map(x=>`<span>${icon(x,12)} ${STL[x]}</span>`).join("")}<span><i class="sq"></i>Tanker</span></div>
+      <div class="small muted" id="maphint" style="margin:0 4px 4px"></div></div>
+    <h2 id="maplh"></h2><div class="card" style="padding:2px 14px" id="maplist"></div>
+    <p class="note">Sample data. Windhoek stations sit in their suburbs; exact positions are approximate.</p>`;
+    el.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>zoomTo(b.dataset.z));}
+  const cnt=k=>{const o=mapF;mapF=k;const n=k==="trucks"?roadT().length:S.filter(mapMatch).length;mapF=o;return n};
+  $("#mapf").innerHTML=MF.map(([k,l])=>`<button data-f="${k}" class="${k===mapF?"on":""}">${l}${k==="all"?"":" · "+cnt(k)}</button>`).join("");
+  $("#mapf").querySelectorAll("button").forEach(b=>b.onclick=()=>{mapF=b.dataset.f;renderMap()});
+  drawMap();
+  const list=$("#maplist");
+  if(mapF==="trucks"){const ts=roadT();$("#maplh").textContent=`${ts.length} tankers on the road`;
+    list.innerHTML=ts.map(t=>{const a=ALERTS.find(x=>x.truck===t);return `<button class="li" data-tk="${t.id}"><span class="ic">${icon(a?a.sev:"good",20)}</span><span class="grow"><div class="n1">${t.id} · ${esc(t.to)}</div><div class="n2">${esc(a?a.title.replace(t.id+": ",""):t.status)}</div></span><span class="rt">${t.status==="En route"?"ETA "+t.eta.toTimeString().slice(0,5):""}</span></button>`}).join("");
+    list.querySelectorAll("[data-tk]").forEach(b=>b.onclick=()=>truckTap(T.find(t=>t.id===b.dataset.tk)));return}
+  const m=S.filter(mapMatch).filter(st=>mapF!=="all"||st.status!=="good").sort((a,b)=>SEV[b.status]-SEV[a.status]);
+  $("#maplh").textContent=mapF==="all"?`${m.length} of ${S.length} stations need attention`:`${m.length} station${m.length===1?"":"s"}`;
+  list.innerHTML=m.length?m.slice(0,14).map(st=>{const a=ALERTS.filter(x=>x.st===st&&x.kind!=="truck"&&(mapF==="all"||mapF==="attn"||x.kind===mapF)).sort((x,y)=>SEV[y.sev]-SEV[x.sev])[0];
+    return `<button class="li" data-st="${st.id}"><span class="ic">${icon(st.status,20)}</span><span class="grow"><div class="n1">${esc(st.full)}</div><div class="n2">${a?esc(a.title.replace(" at "+st.name,"")):"Normal"}</div></span><span class="rt muted small">${esc(st.region.replace("//",""))}</span></button>`}).join("")+(m.length>14?`<div class="small muted" style="padding:10px 0">And ${m.length-14} more. Use the filters above to narrow it down.</div>`:"")
+    :`<div class="al"><span class="ic">${icon("good")}</span><div><div class="t">None today</div><div class="m">No station has this problem right now.</div></div></div>`;
+  wireStations(list)}
+function goDept(d){cur=d;if(d==="map")renderMap();document.querySelectorAll("main>.view").forEach(x=>x.classList.toggle("on",x.id==="d-"+d));
   document.querySelectorAll("#depts button").forEach(b=>{const on=b.dataset.d===d;b.classList.toggle("on",on);if(on){const bar=$("#depts");bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}});window.scrollTo(0,0)}
 function goSub(g,v){const sec=$("#d-"+g);sec.querySelectorAll(".pane").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   sec.querySelectorAll(".subnav button").forEach(b=>b.classList.toggle("on",b.dataset.s===v));window.scrollTo(0,0)}
@@ -1297,9 +1363,10 @@ function renderRole(){const el=$("#rv"),st=RST;
     el.innerHTML=`<p class="muted small" style="margin:0">Head of retail · 52 stations</p><h1>Bernadette, ${mine.length} issues are open in retail.</h1><p class="sub">The system has already sent each one to the station. You see what is still open and who has it.</p>
       <div class="grid2"><div class="kpi"><div class="l">Open</div><div class="v">${mine.length}</div><div class="d">across ${Object.keys(regs).length} regions</div></div><div class="kpi"><div class="l">Not yet seen on site</div><div class="v">${unseen}</div><div class="d">chase these first</div></div></div>
       <h2>Open with your team</h2><div class="card" style="padding:2px 14px">${mine.slice(0,8).map(a=>alertRow(a)).join("")}</div>
+      <h2>Where the issues are</h2><div class="card map" id="headMap"><svg viewBox="0 0 ${MW} ${MH}" role="img" aria-label="Map of stations by status">${townMap()}</svg><div class="small muted">Tap a town to see its stations.</div></div>
       <h2>Your area managers</h2><div class="card" style="padding:2px 14px">${Object.keys(regs).sort((a,b)=>regs[b]-regs[a]).map(r=>`<div class="li"><span class="grow"><div class="n1">${esc(pick1(AREA[r]||0))}</div><div class="n2">Area manager, ${esc(r.replace("//",""))}</div></span><span class="rt">${regs[r]} open</span><button class="cbtn" data-am="${esc(pick1(AREA[r]||0))}">Ask for update</button></div>`).join("")}</div>
       <p class="note">Sample data. In the live system each head of department gets this view for their own area.</p>`;
-    wireAlerts(el);el.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>toast("Sample contact. Live, this messages "+b.dataset.am.split(" ")[0]+" with their open issues listed"))}
+    wireAlerts(el);el.querySelectorAll("#headMap .tb").forEach(g=>g.onclick=()=>openTown(g.dataset.town));el.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>toast("Sample contact. Live, this messages "+b.dataset.am.split(" ")[0]+" with their open issues listed"))}
   if(ROLE==="station"){const al=ALERTS.filter(a=>a.st===st);
     el.innerHTML=`<p class="muted small" style="margin:0">Station manager · ${esc(MGR)}</p><h1>${esc(st.full)}, today.</h1><p class="sub">What needs you before the end of the shift.</p>
       <h2>To do today</h2><div class="card" style="padding:2px 14px">${al.map(a=>task("a:"+a.id,esc(a.title.replace(" at "+st.name,"")),esc(a.act),RS.done["a:"+a.id])).join("")}${task("cash","Sign off the night shift cash-up","Counted against the till report",RS.done.cash)}${task("brief","Brief the safety bulletin at shift start","Offloading and spill-kit procedure",RS.done.brief)}</div>
