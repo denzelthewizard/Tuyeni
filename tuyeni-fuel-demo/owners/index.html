@@ -149,6 +149,12 @@ nav .pip{width:18px;height:3px;border-radius:2px;background:transparent;margin-t
 .btns .btn{flex:1}
 .note{font-size:12px;color:var(--ink-3);margin:18px 4px 6px;line-height:1.5}
 .why{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:10px}
+.who{border:1px solid var(--line);border-radius:12px;padding:10px 12px 4px;margin-top:10px}
+.who>b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-bottom:2px}
+.who-r{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.who-r:first-of-type{border-top:0}
+.who-r .n1{font-weight:600;font-size:14px}.who-r .n2{font-size:12px;color:var(--ink-2)}
+.cbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border-radius:10px;background:var(--surface-2);font-size:13px;font-weight:600;white-space:nowrap}
+.toast{max-width:min(92vw,420px);text-align:center;line-height:1.35}
 .why b{display:block;font-size:12px;color:var(--ink-2);font-weight:600;margin-bottom:2px}
 table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 table.t th{color:var(--ink-2);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);font-size:12px}
@@ -157,7 +163,7 @@ table.t th:first-child,table.t td:first-child{text-align:left}
 .prog{height:6px;border-radius:3px;background:var(--surface-3);position:relative;margin-top:10px}
 .prog>span{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--ink-2)}
 .prog>i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);border:2px solid var(--surface)}
-.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--page);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.2s;z-index:60;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--page);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.2s;z-index:60;pointer-events:none;width:max-content}
 .toast.on{opacity:1;transform:translateX(-50%)}
 
 .depts{position:sticky;top:calc(61px + env(safe-area-inset-top));z-index:19;background:rgba(13,16,20,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:9px 16px;scrollbar-width:none}
@@ -493,8 +499,8 @@ const HSE={dsl:47,
        {d:13,t:"Hand burn from a hot engine part",w:"Walvis Bay depot workshop",k:"Injury · first aid",sev:"warning",n:"Gloves rule reminder issued."},
        {d:47,t:"Back strain lifting a gas cylinder",w:"Okahandja – B1/B2",k:"Lost-time injury",sev:"serious",n:"3 days off work. Trolley now required."}],
   counts:[["Near misses reported",31],["First-aid injuries",4],["Vehicle incidents",3],["Spills",2]],
-  lic:[["Fire certificate","Rehoboth – B1",-4],["Pump calibration (trade metrology)","Katima Mulilo – Main",6],["Tank tightness test","Oshakati – East",9],["Dangerous goods permit","Tanker T-06",11],
-       ["Environmental clearance certificate","Henties Bay – Main",23],["Retail licence renewal","Divundu – B8",31],["Municipal trading licence","Gobabis – B6",44],["Roadworthy certificate","Tanker T-04",52]]
+  lic:[["Fire safety inspection","Rehoboth – B1",-4],["Pump accuracy verification (NSI)","Katima Mulilo – Main",6],["Underground tank leak test","Oshakati – East",9],["Tanker safety inspection","Tanker T-06",11],
+       ["Environmental clearance certificate","Henties Bay – Main",23],["Fuel retail licence","Divundu – B8",31],["Fuel wholesale licence","Nasan Energies",44],["Roadworthy test","Tanker T-04",52]]
     .map(([t,w,d])=>({t,w,d,sev:d<0?"critical":d<=14?"serious":d<=30?"warning":"good"}))};
 
 /* ---- comms ---- */
@@ -558,12 +564,12 @@ addA({dept:"people",sev:"warning",title:"Overtime 23% over budget",meta:`${nf(HR
   why:"The driver vacancies are being covered with overtime, which costs more and adds fatigue risk on long routes.",act:"Speed up the 3 driver hires."});
 addA({dept:"people",sev:"warning",title:"6.9% absent in depot & logistics yesterday",meta:`Company average ${HR.abs.toFixed(1)}% · normal is about 3.5%`,
   why:"Absence at the depot delays loading and pushes up overtime.",act:"Ask the depot manager for the absence list."});
-addA({dept:"hse",sev:"critical",st:byName("Rehoboth – B1"),title:"Fire certificate expired at Rehoboth – B1",meta:"Expired 4 days ago",
-  why:"Trading without a valid fire certificate can lead to closure by the municipality and may void insurance cover.",act:"Get the fire inspection booked today."});
+addA({dept:"hse",sev:"critical",st:byName("Rehoboth – B1"),title:"Fire safety inspection overdue at Rehoboth – B1",meta:"Overdue by 4 days",
+  why:"An overdue fire safety inspection can lead to the site being closed by the local authority and may affect insurance cover.",act:"Get the fire inspection booked today."});
 addA({dept:"hse",sev:"warning",st:byName("Rehoboth – B1"),title:"Spill report due: Rehoboth – B1",meta:"~40 L diesel during offload · report due in 2 days",
   why:"Spills must be documented, and the cause (hose, coupling or procedure) fixed before the next delivery.",act:"Confirm the report and the cause with the HSE team."});
-addA({dept:"hse",sev:"serious",st:byName("Katima Mulilo – Main"),title:"Pump calibration due in 6 days at Katima Mulilo – Main",meta:"Trade metrology verification",
-  why:"Pumps past their verification date can be sealed by the inspector, and customers can dispute the litres.",act:"Confirm the calibration contractor's date."});
+addA({dept:"hse",sev:"serious",st:byName("Katima Mulilo – Main"),title:"Pump accuracy check due in 6 days at Katima Mulilo – Main",meta:"Verification under the Metrology Act (NSI)",
+  why:"Pumps past their verification date can be sealed by the inspector, and customers can dispute the litres.",act:"Confirm the verification date."});
 addA({dept:"comms",sev:"warning",title:"Negative social media posts up to 16%",meta:"From 6% last week · card machines at Ondangwa, queues at Katutura",
   why:"Complaints are spreading online during the opening week, when the new brand is most visible.",act:"Post an update about the Ondangwa repairs."});
 addA({dept:"comms",sev:"warning",title:"Safety bulletin read by only 58% of drivers & depot staff",meta:"Offloading & spill-kit procedure · sent 3 days ago",
@@ -1089,7 +1095,7 @@ function renderPeople(){
 function renderHSE(){
   const due=HSE.lic.filter(l=>l.d<=30);
   $("#d-hse").innerHTML=`
-   <h1>HSE &amp; compliance</h1><p class="sub">Safety, environment, and the licences and permits the company needs to keep trading.</p>
+   <h1>HSE &amp; compliance</h1><p class="sub">Safety, environment, and the licences and permits the company needs to keep trading.</p><p class="note" style="margin:-4px 0 10px">The compliance items are examples. The real list is set up with Nasan’s compliance officer.</p>
    <div class="grid2">
      <div class="kpi"><div class="l">Days without a lost-time injury</div><div class="v">${HSE.dsl}</div><div class="d">last one ${fmtDs(inD(-HSE.dsl))}</div></div>
      <div class="kpi"><div class="l">Near misses reported</div><div class="v">${HSE.counts[0][1]}</div><div class="d">last 30 days · good reporting</div></div>
@@ -1144,14 +1150,29 @@ function openSheet(html,title){const sh=$("#sheet");
 function closeSheet(){$("#sheet").classList.remove("on");$("#scrim").classList.remove("on");sheetStack=[]}
 $("#scrim").onclick=closeSheet;
 
-function openAlert(a){
+const NAMES=["Maria Shilongo","Johannes Haufiku","Selma Nangolo","Petrus Iipinge","Helena Amukwaya","Tomas Shikongo","Anna Kandjii","David Hamutenya","Loide Nghidinwa","Erastus Uushona","Frieda Kapenda","Simon Garoeb","Ndapewa Iyambo","Willem Beukes","Martha Tjiueza","Jason Mbangula"];
+const pick1=(seed)=>NAMES[Math.abs(seed)%NAMES.length],ph=seed=>"081 000 "+String(1000+(Math.abs(seed)*37)%9000);
+const AREA={"Khomas":3,"Erongo":7,"North":9,"Otjozondjupa":11,"Kavango":4,"Zambezi":13,"Hardap":1,"//Karas":5,"Omaheke":14};
+const HEADS={supply:["Supply and logistics manager",2],finance:["Financial manager",6],people:["Human resources manager",8],hse:["Safety and compliance officer",10],comms:["Communications officer",12],retail:["Head of retail",15]};
+function contactsFor(a){const c=[];
+  if(a.kind==="truck"){const n=parseInt((a.title.match(/T-(\d+)/)||[0,1])[1]);c.push({role:"Driver, tanker T-"+String(n).padStart(2,"0"),name:pick1(n+20),seed:n+20});c.push({role:"Fleet controller, Walvis Bay depot",name:pick1(31),seed:31})}
+  if(a.st){c.push({role:"Station manager, "+a.st.name,name:pick1(a.st.id*7+1),seed:a.st.id*7+1});c.push({role:"Area manager, "+a.st.region.replace("//",""),name:pick1(AREA[a.st.region]||0),seed:(AREA[a.st.region]||0)+50})}
+  if(!a.st&&a.kind!=="truck"||a.dept==="hse"){const h=HEADS[a.dept]||HEADS.retail;c.push({role:h[0],name:pick1(h[1]),seed:h[1]+70})}
+  return c.slice(0,3)}
+function contactsHtml(list){return `<div class="who"><b>Who to contact</b>${list.map((c,i)=>`<div class="who-r"><div class="grow"><div class="n1">${esc(c.name)}</div><div class="n2">${esc(c.role)}</div></div>
+  <button class="cbtn" data-call="${i}" aria-label="Call ${esc(c.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Call</button>
+  <button class="cbtn" data-msg="${i}" aria-label="Message ${esc(c.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Message</button></div>`).join("")}</div>`}
+function wireContacts(root,list,subject){root.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>toast("Sample contact. Live, this calls "+list[+b.dataset.call].name.split(" ")[0]+" on "+ph(list[+b.dataset.call].seed)));
+  root.querySelectorAll("[data-msg]").forEach(b=>b.onclick=()=>toast("Sample contact. Live, this opens WhatsApp to "+list[+b.dataset.msg].name.split(" ")[0]+" with “"+subject+"” attached"))}
+function openAlert(a){const who=contactsFor(a);
   const html=`<div class="row" style="margin-bottom:4px">${statChip(a.sev)}<span class="muted small">${DEPTN[a.dept]}${a.st?" · "+esc(a.st.region):""}</span></div>
     <div style="font-size:15px;margin-top:8px">${esc(a.meta)}</div>
     <div class="why"><b>Why it matters</b>${esc(a.why)}</div>
     <div class="why"><b>Suggested next step</b>${esc(a.act)}</div>
+    ${who.length?contactsHtml(who):""}
     ${a.kind==="truck"&&a.sev==="critical"?`<div class="card" style="margin-top:10px;padding:0;overflow:hidden"><div style="aspect-ratio:16/9;background:repeating-linear-gradient(135deg,#1e232a 0 10px,#191d23 10px 20px);display:grid;place-items:center;color:var(--ink-2);font-size:13px;text-align:center;padding:10px">▶ Camera clip · 03:12<br><span class="small">Hatch opened 41 km from nearest Nasan site</span></div></div>`:""}
     <div class="btns"><button class="btn pri" id="ackB">${SEEN[a.id]?"Seen ✓":"Mark as seen"}</button>${a.st?`<button class="btn" id="stB">Open station</button>`:`<button class="btn" id="dB">Open ${DEPTN[a.dept]}</button>`}</div>`;
-  openSheet(html,esc(a.title));
+  openSheet(html,esc(a.title));wireContacts($("#sheet"),who,a.title);
   $("#ackB").onclick=()=>{SEEN[a.id]=1;saveSeen();toast("Marked as seen");closeSheet();renderAll()};
   if(a.st)$("#stB").onclick=()=>openStation(a.st);else $("#dB").onclick=()=>{closeSheet();goDept(a.dept);if(a.sub)goSub(a.dept,a.sub)};
 }
@@ -1160,7 +1181,7 @@ function openAllAlerts(dept){const list=dept?ALERTS.filter(a=>a.dept===dept):ALE
 function openTown(t){const list=S.filter(s=>s.town===t);if(list.length===1)return openStation(list[0]);
   openSheet(list.sort((a,b)=>SEV[b.status]-SEV[a.status]).map(s=>`<button class="li" data-st="${s.id}"><span class="ic">${icon(s.status,20)}</span><span class="grow"><div class="n1">${esc(s.area)}</div><div class="n2">${L(s.y.vol)} yesterday · ${esc(s.brand)}</div></span><span class="chev muted">${CHEV}</span></button>`).join(""),`${esc(t)} · ${list.length} stations`);
   wireStations($("#sheet"))}
-function openStation(st){
+function openStation(st){const stWho=contactsFor({st});
   const al=ALERTS.filter(a=>a.st===st);
   const days=[];for(let d=Y-13;d<=Y;d++){let v=0,s=0;st.grades.forEach(g=>{v+=st.var[g][d];s+=st.vol[g][d]});days.push({d,p:v/s*100})}
   const W=340,H=120,m={l:30,r:6,t:8,b:20},iw=W-m.l-m.r,ih=H-m.t-m.b;const mx2=Math.max(1.6,...days.map(x=>Math.abs(x.p)));
@@ -1197,12 +1218,12 @@ function openStation(st){
      <div class="li"><span class="grow">Shop sales per 1,000 L</span><span class="rt">N$ ${nf(Math.round(st.e.shopK))}</span></div>
      <div class="li"><span class="grow">Pump uptime</span><span class="rt">${(st.e.up*100).toFixed(1)}%</span></div>
      <div class="li"><span class="grow">Cash in stock above 4 days</span><span class="rt">${N$f(Math.round(st.e.excess))}</span></div>
-   </div>`;
-  openSheet(html,esc(st.full));wireAlerts($("#sheet"));
+   </div>${contactsHtml(stWho)}`;
+   openSheet(html,esc(st.full));wireAlerts($("#sheet"));wireContacts($("#sheet"),stWho,st.full);
 }
 
 /* ---------- toast, nav, back ---------- */
-function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1500)}
+let toastT;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),Math.max(1500,t.length*45))}
 let cur="company";
 function goDept(d){cur=d;document.querySelectorAll("main>.view").forEach(x=>x.classList.toggle("on",x.id==="d-"+d));
   document.querySelectorAll("#depts button").forEach(b=>{const on=b.dataset.d===d;b.classList.toggle("on",on);if(on){const bar=$("#depts");bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}});window.scrollTo(0,0)}
