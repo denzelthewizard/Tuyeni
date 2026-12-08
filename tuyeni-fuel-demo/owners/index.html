@@ -153,6 +153,13 @@ nav .pip{width:18px;height:3px;border-radius:2px;background:transparent;margin-t
 .who>b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-bottom:2px}
 .who-r{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.who-r:first-of-type{border-top:0}
 .who-r .n1{font-weight:600;font-size:14px}.who-r .n2{font-size:12px;color:var(--ink-2)}
+.chain{font-size:12px;color:var(--ink-2);padding:8px 0;border-top:1px solid var(--line);line-height:1.5}.chain span{color:var(--ink-3)}
+.wlog{padding:8px 0 6px;border-top:1px solid var(--line);font-size:12.5px}.wlog b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-bottom:4px;font-weight:600}
+.wlog div{display:grid;grid-template-columns:44px 1fr;gap:6px;padding:3px 0;color:var(--ink)}.wlog div span{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.brief{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:4px 0 14px;background:var(--surface)}
+.brief b.t{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px;font-weight:600}
+.brief ol{margin:0;padding-left:18px}.brief li{font-size:14px;line-height:1.45;padding:3px 0}.brief li span{color:var(--ink-2)}
+.brief p{margin:8px 0 0;font-size:11.5px;color:var(--ink-3)}
 .cbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border-radius:10px;background:var(--surface-2);font-size:13px;font-weight:600;white-space:nowrap}
 .toast{max-width:min(92vw,420px);text-align:center;line-height:1.35}
 .why b{display:block;font-size:12px;color:var(--ink-2);font-weight:600;margin-bottom:2px}
@@ -988,6 +995,7 @@ function renderCompany(){
    <p class="sub" style="margin:0">${fmtD(TODAY)}</p>
    <h1>${greet}.</h1>
    <p class="sub">Here's Nasan Energies today, department by department.</p>
+   <div class="brief"><b class="t">Today’s brief</b><ol>${ALERTS.slice(0,3).map(a=>{const w=contactsFor(a);return `<li>${esc(a.title)}. <span>${esc(w.head.name.split(" ")[0])} (${esc(w.head.role.charAt(0).toLowerCase()+w.head.role.slice(1))}) has it${w.log[1]&&w.log[1][0]?", seen "+w.log[1][0]:", not yet seen on site"}.</span></li>`}).join("")}</ol><p>Written by the system from this morning’s numbers. ${ALERTS.length-3} more alerts are already with the people responsible.</p></div>
    <div class="tiles">${tiles.map(t=>{const st=deptState(t.k);return `<button class="tile" data-go="${t.k}">
       <div class="tn"><span>${DEPTN[t.k]}</span>${icon(st.sev,18)}</div><div class="tv">${t.v}</div><div class="tl">${t.l}</div>
       <div class="ta">${st.n?`${st.n} alert${st.n>1?"s":""} · ${STL[st.sev].toLowerCase()}`:`<span class="muted">No open alerts</span>`}</div></button>`}).join("")}</div>
@@ -1154,22 +1162,34 @@ const NAMES=["Maria Shilongo","Johannes Haufiku","Selma Nangolo","Petrus Iipinge
 const pick1=(seed)=>NAMES[Math.abs(seed)%NAMES.length],ph=seed=>"081 000 "+String(1000+(Math.abs(seed)*37)%9000);
 const AREA={"Khomas":3,"Erongo":7,"North":9,"Otjozondjupa":11,"Kavango":4,"Zambezi":13,"Hardap":1,"//Karas":5,"Omaheke":14};
 const HEADS={supply:["Supply and logistics manager",2],finance:["Financial manager",6],people:["Human resources manager",8],hse:["Safety and compliance officer",10],comms:["Communications officer",12],retail:["Head of retail",15]};
-function contactsFor(a){const c=[];
-  if(a.kind==="truck"){const n=parseInt((a.title.match(/T-(\d+)/)||[0,1])[1]);c.push({role:"Driver, tanker T-"+String(n).padStart(2,"0"),name:pick1(n+20),seed:n+20});c.push({role:"Fleet controller, Walvis Bay depot",name:pick1(31),seed:31})}
-  if(a.st){c.push({role:"Station manager, "+a.st.name,name:pick1(a.st.id*7+1),seed:a.st.id*7+1});c.push({role:"Area manager, "+a.st.region.replace("//",""),name:pick1(AREA[a.st.region]||0),seed:(AREA[a.st.region]||0)+50})}
-  if(!a.st&&a.kind!=="truck"||a.dept==="hse"){const h=HEADS[a.dept]||HEADS.retail;c.push({role:h[0],name:pick1(h[1]),seed:h[1]+70})}
-  return c.slice(0,3)}
-function contactsHtml(list){return `<div class="who"><b>Who to contact</b>${list.map((c,i)=>`<div class="who-r"><div class="grow"><div class="n1">${esc(c.name)}</div><div class="n2">${esc(c.role)}</div></div>
-  <button class="cbtn" data-call="${i}" aria-label="Call ${esc(c.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Call</button>
-  <button class="cbtn" data-msg="${i}" aria-label="Message ${esc(c.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Message</button></div>`).join("")}</div>`}
-function wireContacts(root,list,subject){root.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>toast("Sample contact. Live, this calls "+list[+b.dataset.call].name.split(" ")[0]+" on "+ph(list[+b.dataset.call].seed)));
-  root.querySelectorAll("[data-msg]").forEach(b=>b.onclick=()=>toast("Sample contact. Live, this opens WhatsApp to "+list[+b.dataset.msg].name.split(" ")[0]+" with “"+subject+"” attached"))}
+function hm(mins){return String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0")}
+/* Owners talk to one person: the head of the department. The system has already sent the alert down the line. */
+function contactsFor(a){
+  const dept=a.dept||(a.kind==="truck"?"supply":"retail"),h=HEADS[dept]||HEADS.retail;
+  const HN={supply:"Selma Nangolo",finance:"Gerhard van Wyk",people:"Hilma Shaanika",hse:"Paulus Amadhila",comms:"Ruusa Nakale",retail:"Bernadette Tjiroze"};
+  const head={role:h[0],name:HN[dept]||HN.retail,seed:h[1]+70},chain=[],lc=r=>r.charAt(0).toLowerCase()+r.slice(1);
+  if(a.kind==="truck"){const n=parseInt(((a.title||"").match(/T-(\d+)/)||[0,1])[1]);chain.push({role:"Fleet controller, Walvis Bay depot",name:pick1(31)});chain.push({role:"Driver, tanker T-"+String(n).padStart(2,"0"),name:pick1(n+20)})}
+  else if(a.st){chain.push({role:"Area manager, "+a.st.region.replace("//",""),name:pick1(AREA[a.st.region]||0)});chain.push({role:"Station manager, "+a.st.name,name:pick1(a.st.id*7+1)})}
+  const seed=((a.title||"x").length*13+(a.st?a.st.id*7:3))%90,sent=6*60+5+seed,log=[];
+  if(a.title){const first=chain.length?chain[chain.length-1]:head;
+    log.push([hm(sent),"Sent to "+first.name.split(" ")[0]+" ("+lc(first.role.split(",")[0])+") automatically"]);
+    if(a.sev!=="critical"||seed%3)log.push([hm(sent+9+seed%25),"Seen by "+first.name.split(" ")[0]]);else log.push(["",first.name.split(" ")[0]+" has not opened it yet"]);
+    if(chain.length)log.push(a.sev==="critical"?[hm(sent+120),"Not closed in 2 hours, so passed up to "+chain[0].name.split(" ")[0]+" ("+lc(chain[0].role.split(",")[0])+")"]:["","Being handled on site. Goes up the line if not closed in 2 hours"]);
+    log.push(["",head.name.split(" ")[0]+" is responsible for closing it"])}
+  return {head,chain,log,list:[head]}}
+function contactsHtml(w){const c=w.head;return `<div class="who"><b>Responsible</b><div class="who-r"><div class="grow"><div class="n1">${esc(c.name)}</div><div class="n2">${esc(c.role)}</div></div>
+  <button class="cbtn" data-call="0" aria-label="Call ${esc(c.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Call</button>
+  <button class="cbtn" data-msg="0" aria-label="Ask ${esc(c.name)} for an update"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask for update</button></div>
+  ${w.chain.length?`<div class="chain">${esc(c.name.split(" ")[0])}’s line: ${w.chain.map(x=>esc(x.name)+" <span>"+esc(x.role.charAt(0).toLowerCase()+x.role.slice(1))+"</span>").join(" → ")}</div>`:""}
+  ${w.log.length?`<div class="wlog"><b>What the system has done</b>${w.log.map(l=>`<div><span>${l[0]}</span>${esc(l[1])}</div>`).join("")}</div>`:""}</div>`}
+function wireContacts(root,w,subject){const list=w.list;root.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>toast("Sample contact. Live, this calls "+list[+b.dataset.call].name.split(" ")[0]+" on "+ph(list[+b.dataset.call].seed)));
+  root.querySelectorAll("[data-msg]").forEach(b=>b.onclick=()=>toast("Sample contact. Live, this opens WhatsApp to "+list[+b.dataset.msg].name.split(" ")[0]+" with “"+subject+"” attached, asking for an update"))}
 function openAlert(a){const who=contactsFor(a);
   const html=`<div class="row" style="margin-bottom:4px">${statChip(a.sev)}<span class="muted small">${DEPTN[a.dept]}${a.st?" · "+esc(a.st.region):""}</span></div>
     <div style="font-size:15px;margin-top:8px">${esc(a.meta)}</div>
     <div class="why"><b>Why it matters</b>${esc(a.why)}</div>
     <div class="why"><b>Suggested next step</b>${esc(a.act)}</div>
-    ${who.length?contactsHtml(who):""}
+    ${contactsHtml(who)}
     ${a.kind==="truck"&&a.sev==="critical"?`<div class="card" style="margin-top:10px;padding:0;overflow:hidden"><div style="aspect-ratio:16/9;background:repeating-linear-gradient(135deg,#1e232a 0 10px,#191d23 10px 20px);display:grid;place-items:center;color:var(--ink-2);font-size:13px;text-align:center;padding:10px">▶ Camera clip · 03:12<br><span class="small">Hatch opened 41 km from nearest Nasan site</span></div></div>`:""}
     <div class="btns"><button class="btn pri" id="ackB">${SEEN[a.id]?"Seen ✓":"Mark as seen"}</button>${a.st?`<button class="btn" id="stB">Open station</button>`:`<button class="btn" id="dB">Open ${DEPTN[a.dept]}</button>`}</div>`;
   openSheet(html,esc(a.title));wireContacts($("#sheet"),who,a.title);
