@@ -329,14 +329,14 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <div class="mid">
       <p class="label hin" style="display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.6)"><span class="jewel" style="height:1px;width:32px"></span>Tuyeni<span style="color:rgba(255,255,255,.25)">/</span>Fuel</p>
       <h1 class="display hin" style="--d:80ms">Fuel at any hour.<br>Paid from earnings.</h1>
-      <p class="l hin" style="--d:200ms">Most of a driver’s earnings arrive by card, and after 5 pm they can’t get to that money. With Tuyeni, a driver fills up at a partner station and pays from the earnings Tuyeni already holds for them. Tuyeni pays the station, in one transfer.</p>
+      <p class="l hin" style="--d:200ms">Most of a driver’s earnings arrive by card, and after 5 pm they can’t get to that money. With Tuyeni, a driver fills up at a partner station and pays from the earnings Tuyeni already holds for them. Tuyeni pays the station in advance.</p>
       <div class="ctas hin" style="--d:260ms"><a href="#fill-up" class="btn btn-solid" data-play>Play the fill-up <i data-i="arrow"></i></a><a href="#station" class="btn btn-line">See the station’s view</a></div>
     </div>
     <nav class="doors hin" style="--d:320ms" aria-label="On this page">
       <a class="door" href="#fill-up"><span class="bar jewel"></span><span class="n">01</span><span class="t"><b>The fill-up</b><span>Driver’s phone and the station till</span></span><span class="c"><i data-i="arrow"></i></span></a>
       <a class="door" href="#station"><span class="bar jewel"></span><span class="n">02</span><span class="t"><b>The station’s view</b><span>Every fill-up, as it happens</span></span><span class="c"><i data-i="arrow"></i></span></a>
       <a class="door" href="#checks"><span class="bar jewel"></span><span class="n">03</span><span class="t"><b>Checks</b><span>Before fuel leaves the pump</span></span><span class="c"><i data-i="arrow"></i></span></a>
-      <a class="door" href="#paid"><span class="bar jewel"></span><span class="n">04</span><span class="t"><b>How the station is paid</b><span>Monthly, then weekly, then daily</span></span><span class="c"><i data-i="arrow"></i></span></a>
+      <a class="door" href="#paid"><span class="bar jewel"></span><span class="n">04</span><span class="t"><b>How the station is paid</b><span>Prepaid, then topped up, then guaranteed</span></span><span class="c"><i data-i="arrow"></i></span></a>
     </nav>
   </div>
 </section>
@@ -359,7 +359,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       </div>
       <div class="ctrl"><button class="btn btn-solid" id="play">Play the fill-up <i data-i="play"></i></button><button class="btn btn-line" id="tryit">Try it yourself</button><button class="btn btn-line" id="reset">Start again</button></div>
       <div class="refuse"><p>Fuel is refused when something is wrong. Try one:</p>
-        <div class="rs"><button data-p="expired">Code expired</button><button data-p="funds">Not enough money</button><button data-p="plate">Wrong car</button><button data-p="susp">Permit expired</button><button data-p="reuse">Code used twice</button></div></div>
+        <div class="rs"><button data-p="expired">Code expired</button><button data-p="funds">Not enough money</button><button data-p="plate">Wrong car</button><button data-p="susp">Permit expired</button><button data-p="reuse">Code used twice</button><button data-p="float">Tuyeni’s balance low</button></div></div>
     </div>
     <div>
       <div class="devices">
@@ -375,7 +375,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <div class="sechead">
     <p class="label"><span class="num">02</span><span class="jewel" style="height:1px;width:40px"></span>The station’s view</p>
     <div><h2 class="h2">Every fill-up, as it happens.</h2>
-    <p class="lede">The fuel partner’s head office sees each Tuyeni fill-up with driver, car, station and litres, what Tuyeni owes, and the float Tuyeni has paid in up front.</p></div>
+    <p class="lede">The fuel partner’s head office sees each Tuyeni fill-up with driver, car, station and litres, and how much of Tuyeni’s prepaid balance is left.</p></div>
   </div>
   <div class="boardwrap"><div class="frame" id="f-board"><div class="board app" id="board"></div></div>
   <p class="note">Fuel partner’s view. Illustration with sample data.</p></div>
@@ -399,13 +399,13 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <section class="sec" id="paid"><div class="wrap">
   <div class="sechead">
     <p class="label"><span class="num">04</span><span class="jewel" style="height:1px;width:40px"></span>How the station is paid</p>
-    <div><h2 class="h2">One transfer from Tuyeni. More often as it grows.</h2>
-    <p class="lede">For the pilot, Tuyeni pays N$&nbsp;20&nbsp;000 into an account with the fuel partner before the first fill-up, so every litre is covered from day one.</p></div>
+    <div><h2 class="h2">Fuel is paid for before it leaves the pump.</h2>
+    <p class="lede">The station never gives fuel on a promise. Tuyeni’s money is with the fuel partner first, and every fill-up comes out of it.</p></div>
   </div>
   <div class="phases">
-    <div class="ph"><span class="n">01</span><h3>Monthly</h3><p>During the pilot. One payment at the start of each month, with a statement for every fill-up.</p></div>
-    <div class="ph"><span class="n">02</span><h3>Weekly</h3><p>Once the system has run without errors and payments go out automatically.</p></div>
-    <div class="ph"><span class="n">03</span><h3>Daily</h3><p>When volumes grow, so the station is paid for yesterday’s fuel today.</p></div>
+    <div class="ph"><span class="n">01 / Pilot</span><h3>Prepaid</h3><p>Tuyeni pays N$&nbsp;20&nbsp;000 to the fuel partner before the first fill-up. If the balance can’t cover a fill-up, the till refuses it. A statement for every fill-up, each month.</p></div>
+    <div class="ph"><span class="n">02 / Growth</span><h3>Topped up</h3><p>A larger balance that Tuyeni tops up as soon as it runs low. Both sides get the alert. Statements move to weekly.</p></div>
+    <div class="ph"><span class="n">03 / Scale</span><h3>Guaranteed</h3><p>Tuyeni settles daily, and a bank guarantee covers the fuel partner up to an agreed limit. Planned once the pilot has a clean record.</p></div>
   </div>
 </div></section>
 
@@ -471,6 +471,8 @@ const spentToday=did=>S.tx.filter(t=>t.driver===did&&isToday(t.t)).reduce((a,t)=
 const live=k=>(k.status==="open"||k.status==="checking")&&k.exp>Date.now();
 const held=did=>Object.values(S.tokens).filter(k=>k.driver===did&&live(k)).reduce((a,k)=>a+k.max,0);
 const balance=did=>D(did).earn-S.tx.filter(t=>t.driver===did&&t.live).reduce((a,t)=>a+t.amount,0);
+const LOW=5000;
+const floatLeft=()=>S.float+(S.topups||[]).reduce((a,t)=>a+t.amt,0)-S.tx.reduce((a,t)=>a+t.amount,0)-(S.drain||0);
 const available=did=>Math.max(0,balance(did)-held(did));
 const activeTok=did=>Object.entries(S.tokens).find(([c,k])=>k.driver===did&&live(k));
 const lastDone=did=>Object.entries(S.tokens).filter(([c,k])=>k.driver===did&&k.status==="done").sort((a,b)=>b[1].done-a[1].done)[0];
@@ -625,6 +627,7 @@ function check(){const code=C.code,k=S.tokens[code];
   if(k.exp<Date.now())return fail(["Code expired","Codes last 5 minutes. Ask the driver for a new one."]);
   if(k.station!==S.till)return fail(["Code is for another station","It was issued for Nasan "+ST(k.station).name+"."]);
   if(D(k.driver).status!=="active")return fail(["Fuel paused on this account","Tuyeni has paused fuel for this driver until their PrDP is renewed. Don’t give fuel."]);
+  if(floatLeft()<k.max)return fail(["Tuyeni’s balance is too low","Tuyeni’s prepaid balance with this station is "+money0(Math.max(0,floatLeft()))+", less than this "+money0(k.max)+" fill-up. Don’t give fuel. Tuyeni has been told to top up."]);
   k.status="checking";save();C.step="verify";C.anim=true;C.msg=null;C.amount="";setStep(3);renderAll()}
 function scan(){const w=Object.entries(S.tokens).filter(([c,k])=>k.station===S.till&&k.status==="open"&&k.exp>Date.now()).sort((a,b)=>b[1].created-a[1].created)[0];
   if(!w)return fail(["No code to scan","Ask the driver to tap Fill up at this station."]);C.code=w[0];check()}
@@ -638,6 +641,7 @@ function problem(p){resetTill(true);
   if(p==="funds"){C.code="";fail(["Not enough money","Selma Haufiku has N$ 80.00 in earnings. The minimum fill-up is N$ 100, so the app won’t give her a code."])}
   if(p==="plate"){mk("907316",{driver:"d1"});setTimeout(()=>{const n=$("#pno");if(n)n.click()},1600)}
   if(p==="susp")mk("551208",{driver:"d5"});
+  if(p==="float"){S.drain=(S.drain||0)+floatLeft()-250;mk("614870",{driver:"d3"})}
   if(p==="reuse"){const u=Object.entries(S.tokens).find(([c,k])=>k.status==="done");if(u){C.code=u[0];check()}else mk("330147",{driver:"d3",status:"done",done:Date.now()-3500e3})}}
 document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{if(innerWidth<900){enterStage();setView("till")}problem(b.dataset.p);if(innerWidth<900)setView("till")});
 
@@ -648,21 +652,23 @@ function nextPay(){const n=new Date();if(S.schedule==="daily"){const d=new Date(
   if(S.schedule==="weekly"){const d=new Date(n);d.setDate(d.getDate()+((8-d.getDay())%7||7));return d}return new Date(n.getFullYear(),n.getMonth()+1,1)}
 function renderBoard(){
   const per=S.tx.filter(t=>t.t>=pStart()),owed=per.reduce((a,t)=>a+t.amount,0),litres=per.reduce((a,t)=>a+t.litres,0);
-  const left=Math.max(0,S.float-owed),np=nextPay(),lab={monthly:"This month",weekly:"This week",daily:"Today"}[S.schedule];
+  const left=Math.max(0,floatLeft()),low=left<LOW,lastTop=(S.topups||[]).slice(-1)[0],np=nextPay(),lab={monthly:"This month",weekly:"This week",daily:"Today"}[S.schedule];
   const byS=STATIONS.map(s=>({s,a:per.filter(t=>t.station===s.id).reduce((a,t)=>a+t.amount,0)})).filter(x=>x.a).sort((a,b)=>b.a-a.a).slice(0,6),mx=Math.max(1,...byS.map(x=>x.a));
   const rows=S.tx.slice().sort((a,b)=>b.t-a.t).slice(0,6);
   $("#board").innerHTML=`<aside class="side"><div class="co"><span class="nasan" style="color:var(--a-ink)">NASAN</span></div>
       <div class="proj"><p class="t-l" style="font-size:10px">Partner</p><p style="font-size:12.5px;font-weight:600;margin-top:2px">Tuyeni drivers</p></div>
       <nav>${["Tuyeni fuel","Stations","Statements","Drivers","Settings"].map((n,i)=>`<div class="${i?"":"on"}"><span>${n}</span>${i?"":`<span style="font-size:10px;background:rgba(255,255,255,.15);border-radius:999px;padding:0 6px">${per.length}</span>`}</div>`).join("")}</nav>
       <div class="foot">Every fill-up matched<br>to a till slip</div></aside>
-    <div class="main"><div class="mhead"><div><p class="t-l">Tuyeni fuel, ${lab.toLowerCase()}</p><h4 class="disp" style="font-size:26px;margin-top:6px">Tuyeni owes Nasan ${money(owed)}</h4>
-      <p class="c2" style="font-size:12.5px;margin-top:4px">${per.length} fill-ups, ${Math.round(litres)} litres. Paid in one transfer on ${np.getDate()} ${MON[np.getMonth()]}.</p></div>
+    <div class="main"><div class="mhead"><div><p class="t-l">Tuyeni fuel, ${lab.toLowerCase()}</p><h4 class="disp" style="font-size:26px;margin-top:6px">${money(owed)} of fuel, already paid for</h4>
+      <p class="c2" style="font-size:12.5px;margin-top:4px">${per.length} fill-ups, ${Math.round(litres)} litres, all from Tuyeni’s prepaid balance. Next statement ${np.getDate()} ${MON[np.getMonth()]}.</p></div>
       <div class="seg" id="seg">${["monthly","weekly","daily"].map(x=>`<button data-s="${x}" class="${x===S.schedule?"on":""}">${x[0].toUpperCase()+x.slice(1)}</button>`).join("")}<button id="csv">${I("dl",1.5,13)}Statement</button></div></div>
       <div class="card tbl" style="margin-top:18px"><div class="tr h"><span>Time</span><span>Driver and car</span><span>Station</span><span style="text-align:right">Amount</span></div>
         ${rows.map(t=>`<div class="tr ${t.fresh?"new":""}"><span class="c2">${dstr(t.t)}, ${hhmm(t.t)}</span><span><b style="display:block">${esc(D(t.driver).name)}</b><span class="muted mono" style="font-size:11px;white-space:nowrap">${D(t.driver).plate}</span></span><span class="c2">${esc(ST(t.station).name)}</span><b style="text-align:right">${money0(t.amount)}</b></div>`).join("")}</div>
       <div class="cards3">
-        <div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between"><b style="font-size:12px;white-space:nowrap">Float from Tuyeni</b></div>
-          <div class="disp" style="font-size:24px;margin-top:10px">${money0(left)}</div><div class="flt"><i style="width:${left/S.float*100}%"></i></div><p class="muted" style="font-size:11px;line-height:1.5">left of ${money0(S.float)}. Fuel is covered before it leaves the pump.</p></div>
+        <div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between"><b style="font-size:12px;white-space:nowrap">Tuyeni’s prepaid balance</b></div>
+          <div class="disp" style="font-size:24px;margin-top:10px${low?";color:var(--a-red)":""}">${money0(left)}</div><div class="flt"><i style="width:${Math.min(100,left/S.float*100)}%${low?";background:var(--a-red)":""}"></i></div>
+          ${low?`<p class="red" style="font-size:11.5px;line-height:1.5">Below ${money0(LOW)}. Fill-ups it can’t cover are refused. Tuyeni has been told to top up.</p><button class="b-dark" id="topup" style="height:32px;font-size:12px;margin-top:8px;width:100%">Show Tuyeni’s top-up</button>`
+          :`<p class="muted" style="font-size:11px;line-height:1.5">Paid in by Tuyeni before any fuel is given.${lastTop?" Topped up "+money0(lastTop.amt)+" at "+hhmm(lastTop.t)+".":""}</p>`}</div>
         <div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between"><b style="font-size:12px">Fill-ups</b><span class="muted" style="font-size:11px">${lab}</span></div>
           <div class="disp" style="font-size:24px;margin-top:10px">${per.length}</div><p class="muted" style="font-size:11px;margin-top:10px;line-height:1.5">${new Set(per.map(t=>t.driver)).size} drivers, average ${per.length?money0(owed/per.length):"N$ 0"}</p></div>
         <div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between"><b style="font-size:12px">By station</b><span class="muted" style="font-size:11px">N$</span></div>
@@ -670,7 +676,7 @@ function renderBoard(){
       </div></div>`;
   S.tx.forEach(t=>delete t.fresh);
   document.querySelectorAll("#seg [data-s]").forEach(b=>b.onclick=()=>{S.schedule=b.dataset.s;save();renderBoard()});
-  $("#csv").onclick=csv}
+  $("#csv").onclick=csv;const tu=$("#topup");if(tu)tu.onclick=()=>{S.drain=0;(S.topups=S.topups||[]).push({amt:20000,t:Date.now()});save();renderAll()}}
 function csv(){const r=[["Reference","Date","Time","Driver","Plate","Station","Litres","Amount (N$)","Approval"]];
   S.tx.slice().sort((a,b)=>a.t-b.t).forEach(t=>{const d=new Date(t.t);r.push([t.id,d.toISOString().slice(0,10),hhmm(t.t),D(t.driver).name,D(t.driver).plate,"Nasan "+ST(t.station).name,t.litres,t.amount.toFixed(2),t.auth])});
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n")],{type:"text/csv"}));a.download="nasan-tuyeni-fuel-statement.csv";document.body.appendChild(a);a.click();a.remove()}
@@ -700,7 +706,7 @@ async function play(){
   if(playing)return;enterStage();playing=true;abort=false;const btns=[$("#play"),$("#splay")];btns.forEach(b=>b.disabled=true);
   try{
     Object.values(S.tokens).forEach(k=>{if(k.status==="open"||k.status==="checking")k.status="cancelled"});
-    S.driver="d1";S.till="tal";dv="home";resetTill(true);save();renderAll();await wait(700);
+    if(floatLeft()<2000){S.drain=0}S.driver="d1";S.till="tal";dv="home";resetTill(true);save();renderAll();await wait(700);
     setStep(1,true);glow("f-phone",true);await wait(1500);
     const vb=$("#vbtn");if(vb)vb.click();await wait(1900);
     openSheet("tal");await wait(1200);pick=400;openSheet("tal");await wait(1400);
