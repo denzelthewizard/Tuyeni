@@ -1302,15 +1302,15 @@ function loadGM(){if(gmState)return;gmState=1;
   const sc=document.createElement("script");sc.async=true;sc.src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAG-mZ1S3c0Igb1ySPnW5mJuMGNgiAGezM&v=weekly&loading=async&callback=__gmO";
   sc.onerror=()=>{gmState=-1;if(cur==="map")drawMap()};document.head.appendChild(sc);
   setTimeout(()=>{if(gmState===1){gmState=-1;if(cur==="map")drawMap()}},6000)}
-const GSTYLE=[{elementType:"geometry",stylers:[{color:"#141a22"}]},{elementType:"labels.text.fill",stylers:[{color:"#8b95a3"}]},{elementType:"labels.text.stroke",stylers:[{color:"#0b0f14"}]},
-  {featureType:"poi",stylers:[{visibility:"off"}]},{featureType:"transit",stylers:[{visibility:"off"}]},{featureType:"road",elementType:"geometry",stylers:[{color:"#2a323d"}]},
-  {featureType:"road",elementType:"labels.icon",stylers:[{visibility:"off"}]},{featureType:"water",elementType:"geometry",stylers:[{color:"#0b0f14"}]},
-  {featureType:"administrative.country",elementType:"geometry.stroke",stylers:[{color:"#5b6573"}]},{featureType:"administrative.province",elementType:"geometry.stroke",stylers:[{color:"#2f3742"}]}];
+const GSTYLE=[{elementType:"geometry",stylers:[{color:"#222c39"}]},{elementType:"labels.text.fill",stylers:[{color:"#aab3bf"}]},{elementType:"labels.text.stroke",stylers:[{color:"#0b0f14"}]},
+  {featureType:"poi",stylers:[{visibility:"off"}]},{featureType:"transit",stylers:[{visibility:"off"}]},{featureType:"road",elementType:"geometry",stylers:[{color:"#3a4656"}]},
+  {featureType:"road",elementType:"labels.icon",stylers:[{visibility:"off"}]},{featureType:"water",elementType:"geometry",stylers:[{color:"#0a0d12"}]},
+  {featureType:"administrative.country",elementType:"geometry.stroke",stylers:[{color:"#9aa4b2"},{weight:1.4}]},{featureType:"administrative.province",elementType:"geometry.stroke",stylers:[{color:"#2f3742"}]}];
 const ZOOMS={nam:[[-29,11.7],[-16.9,25.3]],whk:[[-22.64,17.0],[-22.43,17.13]],north:[[-18.1,14.8],[-17.3,16.5]],coast:[[-23.05,14.2],[-22.05,14.65]]};
 function zoomTo(k){if(!GMAP)return;const z=ZOOMS[k];GMAP.fitBounds(new google.maps.LatLngBounds({lat:z[0][0],lng:z[0][1]},{lat:z[1][0],lng:z[1][1]}),10)}
 function drawMap(){const box=$("#mapbox");if(!box)return;const trucks=mapF==="all"||mapF==="trucks"?roadT():[];
   if(gmState===2&&window.google&&google.maps&&google.maps.Map){
-    if(!GMAP||GMAP.getDiv()!==box){box.classList.remove("svg");box.innerHTML="";GMAP=new google.maps.Map(box,{styles:GSTYLE,backgroundColor:"#141a22",disableDefaultUI:true,zoomControl:true,gestureHandling:"greedy",clickableIcons:false});zoomTo("nam")}
+    if(!GMAP||GMAP.getDiv()!==box){box.classList.remove("svg");box.innerHTML="";GMAP=new google.maps.Map(box,{styles:GSTYLE,backgroundColor:"#222c39",disableDefaultUI:true,zoomControl:true,gestureHandling:"greedy",clickableIcons:false});zoomTo("nam")}
     gmMarks.forEach(m=>m.setMap(null));gmMarks=[];
     S.filter(mapMatch).forEach(st=>{const bad=st.status!=="good";const m=new google.maps.Marker({map:GMAP,position:{lat:st.mp[1],lng:st.mp[0]},title:st.full,zIndex:SEV[st.status]+1,
       icon:{path:google.maps.SymbolPath.CIRCLE,scale:bad?8:5.5,fillColor:HEX[st.status],fillOpacity:1,strokeColor:"#0b0f14",strokeWeight:2}});m.addListener("click",()=>openStation(st));gmMarks.push(m)});
@@ -1343,7 +1343,7 @@ function renderMap(){const el=$("#d-map");loadGM();
     return `<button class="li" data-st="${st.id}"><span class="ic">${icon(st.status,20)}</span><span class="grow"><div class="n1">${esc(st.full)}</div><div class="n2">${a?esc(a.title.replace(" at "+st.name,"")):"Normal"}</div></span><span class="rt muted small">${esc(st.region.replace("//",""))}</span></button>`}).join("")+(m.length>14?`<div class="small muted" style="padding:10px 0">And ${m.length-14} more. Use the filters above to narrow it down.</div>`:"")
     :`<div class="al"><span class="ic">${icon("good")}</span><div><div class="t">None today</div><div class="m">No station has this problem right now.</div></div></div>`;
   wireStations(list)}
-function goDept(d){cur=d;if(d==="map")renderMap();document.querySelectorAll("main>.view").forEach(x=>x.classList.toggle("on",x.id==="d-"+d));
+function goDept(d){cur=d;if(d==="map")setTimeout(renderMap,0);document.querySelectorAll("main>.view").forEach(x=>x.classList.toggle("on",x.id==="d-"+d));
   document.querySelectorAll("#depts button").forEach(b=>{const on=b.dataset.d===d;b.classList.toggle("on",on);if(on){const bar=$("#depts");bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}});window.scrollTo(0,0)}
 function goSub(g,v){const sec=$("#d-"+g);sec.querySelectorAll(".pane").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   sec.querySelectorAll(".subnav button").forEach(b=>b.classList.toggle("on",b.dataset.s===v));window.scrollTo(0,0)}
