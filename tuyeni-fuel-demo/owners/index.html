@@ -196,6 +196,21 @@ table.t th:first-child,table.t td:first-child{text-align:left}
 .tag{display:inline-block;font-size:11px;font-weight:600;color:var(--ink-2);background:var(--surface-3);border-radius:6px;padding:1px 6px;margin-right:6px}
 h1,h2,h3,.kpi .v,.hd .v,.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em}
 .tab,table.t td,table.t th{font-variant-numeric:tabular-nums}
+.rolew{display:flex;flex-direction:column;gap:1px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.rolew select{font:inherit;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;height:34px;padding:0 8px;max-width:150px}
+#rv{padding:16px 16px 8px}
+.task{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}.task:last-child{border-bottom:0}
+.task .tick{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--axis);flex:none;display:grid;place-items:center;color:var(--page)}
+.task.done .tick{background:var(--good);border-color:var(--good)}.task.done .n1{color:var(--ink-2)}
+.task .n1{font-weight:600;font-size:14.5px}.task .n2{font-size:12.5px;color:var(--ink-2);margin-top:1px}
+.task .go{margin-left:auto;color:var(--ink-3);flex:none}
+.inp{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:19px;font-weight:600;padding:0 14px;font-variant-numeric:tabular-nums}
+.inp:focus{outline:2px solid #3DD4F5;outline-offset:1px}
+.flab{display:block;font-size:13px;color:var(--ink-2);margin:14px 0 6px}
+.err{color:var(--down);font-size:13px;margin-top:6px;min-height:18px}
+.photo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:12px;border:1px dashed var(--axis);font-weight:600;font-size:14px}
+.photo.ok{border-style:solid;border-color:var(--good);color:var(--up)}
+.newtag{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0A0E16;background:#3DD4F5;border-radius:6px;padding:1px 6px;margin-left:6px}
 .madeby{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px 0 6px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3)}
 .madeby img{height:13px;opacity:.9}
 </style>
@@ -203,8 +218,8 @@ h1,h2,h3,.kpi .v,.hd .v,.big{font-family:"Inter Tight",Inter,system-ui,sans-seri
 <body>
 <div class="app">
   <header class="top">
-    <div class="brandtxt"><b>NASAN</b><span id="hdrSub">Owners’ view</span></div>
-    <span class="demo">Sample data</span>
+    <div class="brandtxt"><b>NASAN</b><span id="hdrSub">Sample data</span></div>
+    <label class="rolew"><span>View as</span><select id="role" aria-label="View the app as"><option value="owner">Owner</option><option value="head">Head of retail</option><option value="station">Station manager</option><option value="staff">Cashier</option></select></label>
     <button class="bell" id="bellBtn" aria-label="All alerts">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
       <span class="n" id="bellN">0</span>
@@ -214,6 +229,7 @@ h1,h2,h3,.kpi .v,.hd .v,.big{font-family:"Inter Tight",Inter,system-ui,sans-seri
   <div class="depts" id="depts">
     <button data-d="company" class="on">Company</button><button data-d="retail">Retail</button><button data-d="supply">Supply &amp; logistics</button><button data-d="finance">Finance &amp; commercial</button><button data-d="people">People</button><button data-d="hse">HSE &amp; compliance</button><button data-d="comms">Comms</button>
   </div>
+  <div id="rv" style="display:none"></div>
   <main>
     <section class="view on" id="d-company"></section>
     <section class="view" id="d-retail">
@@ -1159,6 +1175,7 @@ function openSheet(html,title){const sh=$("#sheet");
 function closeSheet(){$("#sheet").classList.remove("on");$("#scrim").classList.remove("on");sheetStack=[]}
 $("#scrim").onclick=closeSheet;
 
+let ROLE="owner";
 const NAMES=["Maria Shilongo","Johannes Haufiku","Selma Nangolo","Petrus Iipinge","Helena Amukwaya","Tomas Shikongo","Anna Kandjii","David Hamutenya","Loide Nghidinwa","Erastus Uushona","Frieda Kapenda","Simon Garoeb","Ndapewa Iyambo","Willem Beukes","Martha Tjiueza","Jason Mbangula"];
 const pick1=(seed)=>NAMES[Math.abs(seed)%NAMES.length],ph=seed=>"081 000 "+String(1000+(Math.abs(seed)*37)%9000);
 const AREA={"Khomas":3,"Erongo":7,"North":9,"Otjozondjupa":11,"Kavango":4,"Zambezi":13,"Hardap":1,"//Karas":5,"Omaheke":14};
@@ -1177,7 +1194,8 @@ function contactsFor(a){
     if(a.sev!=="critical"||seed%3)log.push([hm(sent+9+seed%25),"Seen by "+first.name.split(" ")[0]]);else log.push(["",first.name.split(" ")[0]+" has not opened it yet"]);
     if(chain.length)log.push(a.sev==="critical"?[hm(sent+120),"Not closed in 2 hours, so passed up to "+chain[0].name.split(" ")[0]+" ("+lc(chain[0].role.split(",")[0])+")"]:["","Being handled on site. Goes up the line if not closed in 2 hours"]);
     log.push(["",head.name.split(" ")[0]+" is responsible for closing it"])}
-  return {head,chain,log,list:[head]}}
+  const lvl=ROLE==="head"?1:ROLE==="station"||ROLE==="staff"?2:0,line=[head].concat(chain),me=line[Math.min(lvl,line.length-1)];
+  return {head:me,chain:line.slice(Math.min(lvl,line.length-1)+1),log,list:[me]}}
 function contactsHtml(w){const c=w.head;return `<div class="who"><b>Responsible</b><div class="who-r"><div class="grow"><div class="n1">${esc(c.name)}</div><div class="n2">${esc(c.role)}</div></div>
   <button class="cbtn" data-call="0" aria-label="Call ${esc(c.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Call</button>
   <button class="cbtn" data-msg="0" aria-label="Ask ${esc(c.name)} for an update"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask for update</button></div>
@@ -1266,6 +1284,69 @@ function goSub(g,v){const sec=$("#d-"+g);sec.querySelectorAll(".pane").forEach(x
 $("#depts").querySelectorAll("button").forEach(b=>b.onclick=()=>goDept(b.dataset.d));
 document.querySelectorAll(".subnav").forEach(n=>{const g=n.parentElement.id.slice(2);n.querySelectorAll("button").forEach(b=>b.onclick=()=>goSub(g,b.dataset.s))});
 $("#bellBtn").onclick=()=>openAllAlerts();
+/* ---------- the same system, seen by each role ---------- */
+const RST=(ALERTS.find(a=>a.kind==="wet")||{st:S[0]}).st,RS={dips:[],meters:false,cash:null,done:{},approved:{}};
+const MGR=pick1(RST.id*7+1),ATT=pick1(RST.id*3+2),CHK='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',GO='<svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+const nowHM=()=>{const d=new Date();return hm(d.getHours()*60+d.getMinutes())};
+const task=(id,t,sub,done)=>`<button class="task ${done?"done":""}" data-task="${id}"><span class="tick">${done?CHK:""}</span><span style="min-width:0"><div class="n1">${t}</div><div class="n2">${sub}</div></span>${done?"":GO}</button>`;
+function setRole(r){ROLE=r;const own=r==="owner";$("#depts").style.display=own?"":"none";document.querySelector("main").style.display=own?"":"none";$("#rv").style.display=own?"none":"";$("#bellBtn").style.display=own?"":"none";
+  if(!own)renderRole();window.scrollTo(0,0)}
+function renderRole(){const el=$("#rv"),st=RST;
+  if(ROLE==="head"){const mine=ALERTS.filter(a=>a.dept==="retail"),unseen=mine.filter(a=>{const w=contactsFor(a);return w.log[1]&&!w.log[1][0]}).length;
+    const regs={};mine.forEach(a=>{if(a.st){regs[a.st.region]=(regs[a.st.region]||0)+1}});
+    el.innerHTML=`<p class="muted small" style="margin:0">Head of retail · 52 stations</p><h1>Bernadette, ${mine.length} issues are open in retail.</h1><p class="sub">The system has already sent each one to the station. You see what is still open and who has it.</p>
+      <div class="grid2"><div class="kpi"><div class="l">Open</div><div class="v">${mine.length}</div><div class="d">across ${Object.keys(regs).length} regions</div></div><div class="kpi"><div class="l">Not yet seen on site</div><div class="v">${unseen}</div><div class="d">chase these first</div></div></div>
+      <h2>Open with your team</h2><div class="card" style="padding:2px 14px">${mine.slice(0,8).map(a=>alertRow(a)).join("")}</div>
+      <h2>Your area managers</h2><div class="card" style="padding:2px 14px">${Object.keys(regs).sort((a,b)=>regs[b]-regs[a]).map(r=>`<div class="li"><span class="grow"><div class="n1">${esc(pick1(AREA[r]||0))}</div><div class="n2">Area manager, ${esc(r.replace("//",""))}</div></span><span class="rt">${regs[r]} open</span><button class="cbtn" data-am="${esc(pick1(AREA[r]||0))}">Ask for update</button></div>`).join("")}</div>
+      <p class="note">Sample data. In the live system each head of department gets this view for their own area.</p>`;
+    wireAlerts(el);el.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>toast("Sample contact. Live, this messages "+b.dataset.am.split(" ")[0]+" with their open issues listed"))}
+  if(ROLE==="station"){const al=ALERTS.filter(a=>a.st===st);
+    el.innerHTML=`<p class="muted small" style="margin:0">Station manager · ${esc(MGR)}</p><h1>${esc(st.full)}, today.</h1><p class="sub">What needs you before the end of the shift.</p>
+      <h2>To do today</h2><div class="card" style="padding:2px 14px">${al.map(a=>task("a:"+a.id,esc(a.title.replace(" at "+st.name,"")),esc(a.act),RS.done["a:"+a.id])).join("")}${task("cash","Sign off the night shift cash-up","Counted against the till report",RS.done.cash)}${task("brief","Brief the safety bulletin at shift start","Offloading and spill-kit procedure",RS.done.brief)}</div>
+      <h2>Readings today</h2><div class="card" style="padding:2px 14px">
+        ${RS.dips.map((d,i)=>`<div class="li"><span class="grow"><div class="n1">${esc(d.g)} dip</div><div class="n2"><span class="newtag" style="margin:0 6px 0 0">New</span>${d.t} · ${esc(ATT)} · photo attached</div></span><span class="rt">${nf(d.l)} L</span>${RS.approved[i]?`<span class="chip">Checked</span>`:`<button class="cbtn" data-ap="${i}">Check</button>`}</div>`).join("")}
+        ${RS.cash?`<div class="li"><span class="grow"><div class="n1">Cash-up, ${RS.cash.t}<span class="newtag">New</span></div><div class="n2">${esc(ATT)} · ${RS.cash.diff===0?"matches the till":(RS.cash.diff<0?N$f(-RS.cash.diff)+" short":N$f(RS.cash.diff)+" over")}</div></span><span class="rt">${N$f(RS.cash.c)}</span></div>`:""}
+        ${RS.meters?`<div class="li"><span class="grow"><div class="n1">Pump meter photos<span class="newtag">New</span></div><div class="n2">${esc(ATT)} · all ${st.pumps} pumps</div></span><span class="chip">Received</span></div>`:""}
+        ${st.tanks.map(t=>`<div class="li"><span class="grow"><div class="n1">${GRADES.find(x=>x.k===t.g).name} opening dip, 06:0${st.id%9}</div><div class="n2">${esc(ATT)} · photo checked</div></span><span class="rt">${nf(Math.round(t.cap*t.lvl*1.04))} L</span></div>`).join("")}</div>
+      <h2>On shift now</h2><div class="card" style="padding:2px 14px">${[ATT,pick1(st.id*5+4),pick1(st.id+9)].map((n,i)=>`<div class="li"><span class="grow"><div class="n1">${esc(n)}</div><div class="n2">${["Cashier","Attendant","Attendant"][i]} · 14:00 to 22:00</div></span></div>`).join("")}</div>
+      <p class="note">Sample data. Switch to “Cashier”, enter a dip, and it appears here.</p>`;
+    el.querySelectorAll("[data-task]").forEach(b=>b.onclick=()=>{const id=b.dataset.task;if(id.startsWith("a:")&&!RS.done[id]){openAlert(ALERTS.find(a=>a.id===id.slice(2)));return}RS.done[id]=!RS.done[id];renderRole()});
+    el.querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>{RS.approved[b.dataset.ap]=1;toast("Marked as checked");renderRole()})}
+  if(ROLE==="staff"){const t0=st.tanks.find(t=>t.g==="D50")||st.tanks[0],gn=GRADES.find(x=>x.k===t0.g).name,dipDone=RS.dips.length>0;
+    el.innerHTML=`<p class="muted small" style="margin:0">${esc(ATT)} · cashier · ${esc(st.full)}</p><h1>Your shift, 14:00 to 22:00.</h1><p class="sub">${[dipDone,RS.meters,!!RS.cash].filter(x=>!x).length} things left to do.</p>
+      <h2>To do this shift</h2><div class="card" style="padding:2px 14px">
+        ${task("dip","Dip the "+gn+" tank","Your manager asked for a second reading",dipDone)}
+        ${task("meters","Photograph the pump meters","All "+st.pumps+" pumps, at shift change",RS.meters)}
+        ${task("cashup","Cash-up","Count the cash against the till report",!!RS.cash)}</div>
+      <h2>At the till</h2><div class="card" style="padding:2px 14px"><a class="task" href="../#fill-up" style="color:inherit;text-decoration:none"><span class="tick" style="border-color:#3DD4F5"></span><span><div class="n1">Tuyeni driver fill-up</div><div class="n2">Check a driver’s code and approve the fuel</div></span>${GO}</a></div>
+      <h2>From your manager</h2><div class="card" style="padding:2px 14px">${task("read","Safety bulletin: offloading and spill kit","Tap when you have read it",RS.done.read)}</div>
+      <p class="note">Sample data. What you enter here shows up for the station manager straight away.</p>`;
+    el.querySelectorAll("button[data-task]").forEach(b=>b.onclick=()=>{const id=b.dataset.task;if(id==="dip")return dipForm(t0,gn);if(id==="meters")return meterForm();if(id==="cashup")return cashForm();RS.done[id]=!RS.done[id];renderRole()})}
+  el.insertAdjacentHTML("beforeend",'<div class="madeby"><img src="t-mark.png" alt="">Built by Tuyeni Lab</div>')}
+function photoBtn(id,label){return `<button class="photo" id="${id}" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>${label}</span></button>`}
+function wirePhoto(id,done){const b=$("#"+id);b.onclick=()=>{b.classList.add("ok");b.querySelector("span").textContent=done;const e=$("#ferr");if(e)e.textContent=""}}
+function dipForm(t0,gn){openSheet(`<p class="muted small" style="margin:0">${esc(RST.full)} · ${nf(t0.cap)} L tank</p>
+    <label class="flab" for="dipL">Litres on the dipstick chart</label><input class="inp" id="dipL" inputmode="numeric" placeholder="e.g. ${nf(Math.round(t0.cap*t0.lvl))}" autocomplete="off">
+    <label class="flab">Photo of the dipstick</label>${photoBtn("dipP","Take photo")}
+    <div class="err" id="ferr" aria-live="polite"></div>
+    <div class="btns"><button class="btn pri" id="dipS">Send reading</button></div>
+    <p class="note" style="margin:12px 0 0">The time and this station’s location are added to the reading automatically.</p>`,"Dip the "+esc(gn)+" tank");
+  wirePhoto("dipP","Photo added");$("#dipL").oninput=()=>$("#ferr").textContent="";
+  $("#dipS").onclick=()=>{const v=parseInt($("#dipL").value.replace(/\D/g,""),10),e=$("#ferr");
+    if(!v)return e.textContent="Enter the litres first.";if(v>t0.cap)return e.textContent="That is more than the tank holds ("+nf(t0.cap)+" L). Check the chart.";
+    if(!$("#dipP").classList.contains("ok"))return e.textContent="Add a photo of the dipstick.";
+    RS.dips.unshift({g:gn,l:v,t:nowHM()});closeSheet();toast("Sent. Your manager can see it now.");renderRole()}}
+function meterForm(){const n=RST.pumps;openSheet(`<p class="muted small" style="margin:0 0 6px">One photo of each pump’s running total.</p>${Array.from({length:n},(_,i)=>`<div style="margin-top:8px">${photoBtn("mp"+i,"Pump "+(i+1)+": take photo")}</div>`).join("")}
+    <div class="err" id="ferr" aria-live="polite"></div><div class="btns"><button class="btn pri" id="mS">Send photos</button></div>`,"Pump meter photos");
+  for(let i=0;i<n;i++)wirePhoto("mp"+i,"Pump "+(i+1)+": photo added");
+  $("#mS").onclick=()=>{const left=n-document.querySelectorAll("#sheet .photo.ok").length;if(left)return $("#ferr").textContent=left+" pump"+(left===1?"":"s")+" still need a photo.";RS.meters=true;closeSheet();toast("Sent. Your manager can see them now.");renderRole()}}
+function cashForm(){const exp=Math.round(RST.expected*.315/3/10)*10;openSheet(`<div class="card"><div class="row"><span class="muted">Cash sales on the till report</span><b>${N$f(exp)}</b></div></div>
+    <label class="flab" for="cashC">Cash you counted, in N$</label><input class="inp" id="cashC" inputmode="numeric" placeholder="e.g. ${nf(exp)}" autocomplete="off">
+    <div class="err" id="ferr" aria-live="polite"></div><p class="muted small" id="cdiff" style="min-height:18px;margin:0"></p>
+    <div class="btns"><button class="btn pri" id="cS">Send cash-up</button></div>`,"Cash-up");
+  $("#cashC").oninput=()=>{$("#ferr").textContent="";const v=parseInt($("#cashC").value.replace(/\D/g,""),10);$("#cdiff").textContent=v?(v===exp?"Matches the till report.":v<exp?N$f(exp-v)+" short of the till report.":N$f(v-exp)+" over the till report."):""};
+  $("#cS").onclick=()=>{const v=parseInt($("#cashC").value.replace(/\D/g,""),10);if(!v)return $("#ferr").textContent="Enter the cash you counted.";RS.cash={c:v,diff:v-exp,t:nowHM()};closeSheet();toast("Sent. Your manager can see it now.");renderRole()}}
+$("#role").onchange=e=>setRole(e.target.value);
 window.handleBack=function(){if($("#sheet").classList.contains("on")){closeSheet();return true}if(cur!=="company"){goDept("company");return true}return false};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
