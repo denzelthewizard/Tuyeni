@@ -269,6 +269,13 @@ section.sec{position:relative;border-top:1px solid var(--line);padding-bottom:96
   #stage #s-devices{width:100%}#stage .devices>div{width:100%;max-width:420px}#stage .frame{width:100%;margin:0 auto}#stage .frame.phone{max-width:354px}#stage .till .scr,#stage .phone .scr{width:100%}
 }
 @media(min-width:900px){.stabs button[data-v="till"]{display:none}.sbody{align-items:center}}
+#nav{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:120;display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(14,20,32,.94);border:1px solid var(--line-strong)}
+#nav button{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff}
+#nav button:hover{background:rgba(255,255,255,.1)}#nav button:disabled{opacity:.3}
+#nav #prev svg{transform:rotate(180deg)}
+#nav span{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:var(--mist);min-width:52px;text-align:center}
+.sfoot{padding-right:170px!important}
+@media(max-width:640px){#splay{display:none}.sfoot{padding-right:150px!important}}
 #stepcap{display:none}
 @media(max-width:1179px){
   .till .scr{height:auto;min-height:0}
@@ -422,6 +429,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <div class="sbody"><div id="s-devices"></div><div id="s-board"></div></div>
   <div class="sfoot"><i class="jewel" id="sprog"></i><span class="n" id="sn"></span><b id="st" aria-live="polite">Tap through it yourself, or play it.</b><button class="btn btn-solid" id="splay" style="height:36px;padding:0 16px">Play <i data-i="play"></i></button></div>
 </div>
+<div id="nav" aria-label="Move through the page"><button id="prev" aria-label="Previous"><i data-i="arrow"></i></button><span id="navn"></span><button id="next" aria-label="Next"><i data-i="arrow"></i></button></div>
 <footer><div class="wrap in"><span>Tuyeni Lab Innovations CC (Registration CC/2025/06696)</span><span>A demo with sample data. Fuel is paid from earnings Tuyeni holds for the driver; the station is paid by Tuyeni.</span></div></footer>
 
 <script>
@@ -690,35 +698,61 @@ const stage=$("#stage");let homes=null,abort=false;
 function setView(v){stage.dataset.view=v;stage.querySelectorAll(".stabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v||(innerWidth>=900&&v==="till"&&b.dataset.v==="phone")));$(".sbody").scrollTop=0;}
 function enterStage(){if(homes)return;const dv_=document.querySelector(".devices"),bd=$("#f-board");
   homes=[[dv_,dv_.parentNode,dv_.nextSibling],[bd,bd.parentNode,bd.nextSibling]];
-  $("#s-devices").appendChild(dv_);$("#s-board").appendChild(bd);stage.hidden=false;document.body.style.overflow="hidden";setView("phone");
+  $("#s-devices").appendChild(dv_);$("#s-board").appendChild(bd);stage.appendChild($("#nav"));stage.hidden=false;document.body.style.overflow="hidden";setView("phone");
   try{const r=stage.requestFullscreen&&stage.requestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(e){}}
-function exitStage(){if(!homes)return;abort=true;homes.forEach(([n,par,nx])=>par.insertBefore(n,nx));homes=null;stage.hidden=true;document.body.style.overflow="";
+function exitStage(){if(!homes)return;abort=true;clearTimeout(demoTimer);demoN=0;homes.forEach(([n,par,nx])=>par.insertBefore(n,nx));homes=null;document.body.insertBefore($("#nav"),document.querySelector("footer"));stage.hidden=true;document.body.style.overflow="";
   ["f-phone","f-till","f-board"].forEach(i=>document.getElementById(i).classList.remove("hl"));
   try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
 }
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&homes&&stage.dataset.fs==="1")exitStage();stage.dataset.fs=document.fullscreenElement?"1":""});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&homes)exitStage()});
-$("#sclose").onclick=exitStage;$("#tryit").onclick=()=>{enterStage();setStep(0)};
+$("#sclose").onclick=()=>{exitStage();syncNav()};$("#tryit").onclick=()=>{enterStage();setStep(0)};
 stage.querySelectorAll(".stabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 const glow=(id,on)=>{const e=document.getElementById(id);if(!e)return;e.classList.toggle("hl",on);if(on)setView({"f-phone":"phone","f-till":"till","f-board":"board"}[id])};
 const wait=async ms=>{await sleep(ms);if(abort)throw new Error("stopped")};
+/* ---- the fill-up as six fixed moments, so it can be played or stepped through ---- */
+let demoCode=null,demoN=0,demoTimer=null;
+const DEMO_CAP=["","The driver opens Fuel","Money is set aside","The cashier checks the code","Plate and pump amount","Paid","The station sees it straight away"];
+function demoState(n,forward){
+  clearTimeout(demoTimer);
+  S.tx=S.tx.filter(t=>!t.demo);Object.keys(S.tokens).forEach(c=>{const k=S.tokens[c];if(k.demo)delete S.tokens[c];else if(k.status==="open"||k.status==="checking")k.status="cancelled"});
+  if(floatLeft()<2000)S.drain=0;
+  S.driver="d1";S.till="tal";dv="home";C={step:"enter",code:"",msg:null,amount:"",last:null};$("#sheet").classList.remove("on");
+  if(!demoCode||n<=1)demoCode=String(Math.floor(100000+Math.random()*900000));
+  if(n>=2){S.tokens[demoCode]={driver:"d1",station:"tal",max:400,created:Date.now(),exp:Date.now()+TTL,status:"open",demo:true};dv="code"}
+  if(n>=3){S.tokens[demoCode].status="checking";C={step:"verify",code:demoCode,msg:null,amount:"",last:null,anim:n===3}}
+  if(n>=4){C.step="amount";C.amount="350"}
+  if(n>=5){const k=S.tokens[demoCode],t={id:"TF-"+(73200+S.tx.length),driver:"d1",station:"tal",amount:350,litres:+(350/PRICE).toFixed(1),t:Date.now(),auth:"A"+(481000+(+demoCode%90000)),live:true,fresh:n===5||n===6,demo:true};
+    S.tx.push(t);k.status="done";k.done=Date.now();k.tx=t.id;C={step:"done",code:demoCode,msg:null,amount:"350",last:t}}
+  save();renderAll();demoN=n;
+  setStep(Math.min(n,5),true);$("#st").textContent=DEMO_CAP[n];
+  ["f-phone","f-till","f-board"].forEach(i=>document.getElementById(i).classList.remove("hl"));
+  const v=[0,"phone","phone","till","till","till","board"][n];setView(v);document.getElementById({phone:"f-phone",till:"f-till",board:"f-board"}[v]).classList.add("hl");
+  if(n===1){const vb=$("#vbtn");vb&&vb.click()}
+  if(n===2&&forward){S.tokens[demoCode].status="cancelled";dv="home";renderPhone();pick=400;openSheet("tal");setStep(2,true);$("#st").textContent=DEMO_CAP[2];
+    demoTimer=setTimeout(()=>{if(demoN===2&&homes){S.tokens[demoCode].status="open";S.tokens[demoCode].exp=Date.now()+TTL;$("#sheet").classList.remove("on");dv="code";save();renderAll()}},1300)}
+  if(n===4)setTimeout(()=>{const k=document.querySelector("#till .keys");k&&innerWidth<900&&k.scrollIntoView({block:"center",behavior:"smooth"})},80);
+  if(n===5)demoTimer=setTimeout(()=>{if(demoN===5&&homes){setView("phone");document.getElementById("f-till").classList.remove("hl");document.getElementById("f-phone").classList.add("hl")}},2200);
+}
 async function play(){
   if(playing)return;enterStage();playing=true;abort=false;const btns=[$("#play"),$("#splay")];btns.forEach(b=>b.disabled=true);
-  try{
-    Object.values(S.tokens).forEach(k=>{if(k.status==="open"||k.status==="checking")k.status="cancelled"});
-    if(floatLeft()<2000){S.drain=0}S.driver="d1";S.till="tal";dv="home";resetTill(true);save();renderAll();await wait(700);
-    setStep(1,true);glow("f-phone",true);await wait(1500);
-    const vb=$("#vbtn");if(vb)vb.click();await wait(1900);
-    openSheet("tal");await wait(1200);pick=400;openSheet("tal");await wait(1400);
-    const code=issue("tal",400);await wait(2600);glow("f-phone",false);
-    glow("f-till",true);C.code=code;renderTill();await wait(900);check();await wait(2500);
-    C.step="amount";setStep(4,true);renderTill();await wait(500);{const k=document.querySelector("#till .keys");k&&k.scrollIntoView({block:"center",behavior:"smooth"})}await wait(900);
-    for(const ch of "350"){C.amount+=ch;renderTill();await wait(340)}await wait(800);
-    await approve();$(".sbody").scrollTo({top:0,behavior:"smooth"});await wait(1800);glow("f-till",false);glow("f-phone",true);await wait(3000);glow("f-phone",false);
-    glow("f-board",true);$("#st").textContent="The station sees it straight away";await wait(3200);glow("f-board",false);
-  }catch(e){}
-  btns.forEach(b=>b.disabled=false);playing=false;$("#steps").classList.remove("running")}
-$("#play").onclick=play;$("#splay").onclick=play;
+  try{for(const [n,ms] of [[1,3000],[2,4200],[3,3200],[4,2600],[5,5200],[6,3200]]){demoState(n,true);syncNav();await wait(ms)}}catch(e){}
+  btns.forEach(b=>b.disabled=false);playing=false;document.getElementById("f-board").classList.remove("hl")}
+/* ---- left / right: walk the page and the demo like slides ---- */
+const SLIDES=[{sec:".hero"},{sec:"#fill-up"},{demo:1},{demo:2},{demo:3},{demo:4},{demo:5},{demo:6},{sec:"#checks"},{sec:"#paid"},{sec:".closing"}];
+function curSlide(){if(homes&&demoN)return 1+demoN;if(homes)return 1;
+  const y=scrollY+innerHeight*0.35;let best=0;[[".hero",0],["#fill-up",1],["#station",7],["#checks",8],["#paid",9],[".closing",10]].forEach(([q,i])=>{if(document.querySelector(q).getBoundingClientRect().top+scrollY<=y)best=i});return best}
+function goSlide(i,dir){i=Math.max(0,Math.min(SLIDES.length-1,i));const sl=SLIDES[i];
+  if(sl.demo){abort=true;enterStage();demoState(sl.demo,dir>0)}
+  else{exitStage();demoN=0;const e=document.querySelector(sl.sec);scrollTo({top:sl.sec===".hero"?0:e.getBoundingClientRect().top+scrollY-56,behavior:"smooth"})}
+  syncNav(i)}
+function syncNav(i){if(i==null)i=curSlide();$("#navn").textContent=(i+1)+" / "+SLIDES.length;$("#prev").disabled=i<=0;$("#next").disabled=i>=SLIDES.length-1}
+const step=d=>{const c=curSlide();goSlide(c+d,d)};
+$("#prev").onclick=()=>step(-1);$("#next").onclick=()=>step(1);
+addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target.tagName;if(t==="INPUT"||t==="SELECT"||t==="TEXTAREA")return;
+  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();step(1)}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();step(-1)}});
+addEventListener("scroll",()=>{if(!homes)syncNav()},{passive:true});
+$("#play").onclick=play;syncNav();$("#splay").onclick=play;
 document.querySelectorAll("[data-play]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();play()}));
 $("#reset").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=seed();dv="home";setStep(0);resetTill(true);save();renderAll()};
 renderAll();
