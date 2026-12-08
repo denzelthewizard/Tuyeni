@@ -276,6 +276,8 @@ section.sec{position:relative;border-top:1px solid var(--line);padding-bottom:96
 #nav span{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:var(--mist);min-width:52px;text-align:center}
 .sfoot{padding-right:170px!important}
 @media(max-width:640px){#splay{display:none}.sfoot{padding-right:150px!important}}
+.monly{display:none}
+@media(max-width:780px){.monly{display:inline}}
 #stepcap{display:none}
 @media(max-width:1179px){
   .till .scr{height:auto;min-height:0}
@@ -375,7 +377,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       </div>
     </div>
   </div></div>
-  <p class="note">Drivers, stations, balances and the pump price are sample data.</p>
+  <p class="note">Drivers and balances are sample data. Pump prices are the ministry’s Walvis Bay prices from 2 December 2026.</p>
 </div></section>
 
 <section class="sec" id="station"><div class="wrap">
@@ -397,7 +399,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <div class="rw"><b>Known drivers</b><p>Every driver is checked before fuel is allowed: ID, licence, professional driving permit and the car they drive.</p></div>
     <div class="rw"><b>Money first</b><p>The amount is held from the driver’s earnings before the pump starts. The station never gives fuel on credit.</p></div>
     <div class="rw"><b>Codes that work once</b><p>A code is for one fill-up, at one station, for five minutes.</p></div>
-    <div class="rw"><b>The right car</b><p>The cashier matches the number plate. If it doesn’t match, the code is cancelled.</p></div>
+    <div class="rw"><b>The right car</b><p>The cashier matches the number plate, and the code only pays for the fuel that car takes. If it doesn’t match, the code is cancelled.</p></div>
     <div class="rw"><b>Limits</b><p>At least N$&nbsp;100 per fill-up and no more than N$&nbsp;1&nbsp;500 a day per driver.</p></div>
     <div class="rw"><b>A full record</b><p>Every check, approval and refusal is kept, and lines up with the station’s till slips.</p></div>
   </div>
@@ -452,7 +454,10 @@ const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","De
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 const dstr=t=>{const d=new Date(t);return d.getDate()+" "+MON[d.getMonth()]};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const PRICE=26.95,MIN=100,DAILY=1500,TTL=5*60*1000;
+/* Pump prices: Ministry of Industries, Mines and Energy, Walvis Bay, effective 2 Dec 2026. Change here when the price changes. */
+const FUEL={petrol:{name:"Petrol 95",p:26.08},diesel:{name:"Diesel 50ppm",p:29.46}};
+const fuelOf=did=>FUEL[DRIVERS.find(d=>d.id===did).fuel],lit=(amt,did)=>+(amt/fuelOf(did).p).toFixed(1);
+const MIN=100,DAILY=1500,TTL=5*60*1000;
 
 const STATIONS=[
   {id:"tal",name:"Tal Valley",addr:"202 Mandume Ndemufayo Ave, Windhoek",lat:-22.56685,lng:17.08154},
@@ -461,15 +466,15 @@ const STATIONS=[
   {id:"een",name:"Eenhana",addr:"C45, Eenhana",lat:-17.47641,lng:16.32493}];
 const CBD={lat:-22.5700,lng:17.0836};
 const DRIVERS=[
-  {id:"d1",name:"Johannes Shikongo",short:"Johannes",plate:"N 48213 W",car:"Toyota Corolla, silver",cls:"Comfort",earn:1240,status:"active",trips:1184},
-  {id:"d2",name:"Maria Nghipondoka",short:"Maria",plate:"N 7741 W",car:"VW Polo, white",cls:"Economy",earn:685.5,status:"active",trips:642},
-  {id:"d3",name:"Petrus Amutenya",short:"Petrus",plate:"N 1290 W",car:"Toyota Fortuner, black",cls:"Business",earn:2310,status:"active",trips:2031},
-  {id:"d4",name:"Selma Haufiku",short:"Selma",plate:"N 5503 W",car:"Suzuki Swift, red",cls:"Economy",earn:80,status:"active",trips:215},
-  {id:"d5",name:"Tomas Kandjii",short:"Tomas",plate:"N 9024 W",car:"Honda Fit, grey",cls:"Economy",earn:910,status:"hold",trips:388}];
-const KEY="tuyeni-fuel-v4";
+  {id:"d1",fuel:"petrol",name:"Johannes Shikongo",short:"Johannes",plate:"N 48213 W",car:"Toyota Corolla, silver",cls:"Comfort",earn:1240,status:"active",trips:1184},
+  {id:"d2",fuel:"petrol",name:"Maria Nghipondoka",short:"Maria",plate:"N 7741 W",car:"VW Polo, white",cls:"Economy",earn:685.5,status:"active",trips:642},
+  {id:"d3",fuel:"diesel",name:"Petrus Amutenya",short:"Petrus",plate:"N 1290 W",car:"Toyota Fortuner, black",cls:"Business",earn:2310,status:"active",trips:2031},
+  {id:"d4",fuel:"petrol",name:"Selma Haufiku",short:"Selma",plate:"N 5503 W",car:"Suzuki Swift, red",cls:"Economy",earn:80,status:"active",trips:215},
+  {id:"d5",fuel:"petrol",name:"Tomas Kandjii",short:"Tomas",plate:"N 9024 W",car:"Honda Fit, grey",cls:"Economy",earn:910,status:"hold",trips:388}];
+const KEY="tuyeni-fuel-v5";
 function seed(){const now=Date.now(),day=864e5;
   const plan=[["d1","pp",400,1.2],["d2","tal",250,1.5],["d3","ong",600,1.9],["d1","tal",300,2.3],["d3","tal",500,2.8],["d2","pp",220,3.1],["d1","een",350,3.6],["d3","pp",450,4.2],["d2","tal",300,4.6],["d1","pp",260,5.1],["d3","ong",550,5.5],["d2","tal",180,5.9]];
-  return {driver:"d1",till:"tal",schedule:"monthly",tokens:{},float:20000,tx:plan.map(([d,s,a,ago],i)=>({id:"TF-"+(73120+i),driver:d,station:s,amount:a,litres:+(a/PRICE).toFixed(1),t:now-ago*day,auth:"A"+(481200+i*37)}))}}
+  return {driver:"d1",till:"tal",schedule:"monthly",tokens:{},float:20000,tx:plan.map(([d,s,a,ago],i)=>({id:"TF-"+(73120+i),driver:d,station:s,amount:a,litres:lit(a,d),fuel:DRIVERS.find(x=>x.id===d).fuel,t:now-ago*day,auth:"A"+(481200+i*37)}))}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}if(!S||!S.tx)S=seed();
 let bc=null;try{bc=new BroadcastChannel(KEY);bc.onmessage=()=>{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}renderAll()}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{bc&&bc.postMessage(1)}catch(e){}};
@@ -512,12 +517,12 @@ function renderPhone(){
       <div class="muted" style="font-size:11.5px;margin-top:8px">Works once. Expires in <b id="cd" style="color:var(--a-ink)">${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,"0")}</b></div></div>
       <div class="waiting"><span class="pulse"></span>${k.status==="checking"?"The cashier is checking your code":"Waiting for the cashier"}</div>
       <div class="card" style="margin-top:14px;padding:14px"><div style="display:flex;justify-content:space-between;font-size:13px"><span class="c2">Held from your earnings</span><b>${money(k.max)}</b></div>
-      <p class="muted" style="font-size:11.5px;margin-top:6px;line-height:1.5">You pay what the pump shows. The rest comes back as soon as the cashier finishes.</p></div>
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-top:6px"><span class="c2">${fuelOf(d.id).name}</span><span class="c2">${money(fuelOf(d.id).p)} a litre</span></div><p class="muted" style="font-size:11.5px;margin-top:6px;line-height:1.5">You pay what the pump shows. The rest comes back as soon as the cashier finishes.</p></div>
       <a class="b-dark" style="width:100%;margin-top:10px" target="_blank" rel="noopener" href="${mapsUrl(ST(k.station))}">${I("route",1.5,15)}Directions to the station</a><button class="b-out" id="cancel" style="width:100%;margin-top:8px">Cancel fill-up</button>`;
   }else if(dv==="receipt"&&done){
     const k=done[1],t=S.tx.find(x=>x.id===k.tx);
     h+=`<div class="card rcpt" style="padding:20px 18px"><div style="width:46px;height:46px;border-radius:50%;background:#EEF8F3;color:var(--a-green);display:grid;place-items:center;margin:0 auto 12px">${I("check",2,20)}</div>
-      <div class="disp" style="text-align:center;font-size:28px">${money(t.amount)}</div><p class="muted" style="text-align:center;font-size:12.5px;margin:2px 0 14px">${t.litres} litres at Nasan ${esc(ST(t.station).name)}</p>
+      <div class="disp" style="text-align:center;font-size:28px">${money(t.amount)}</div><p class="muted" style="text-align:center;font-size:12.5px;margin:2px 0 14px">${t.litres} litres of ${FUEL[t.fuel].name} at Nasan ${esc(ST(t.station).name)}</p>
       <div class="row2"><span class="c2">Paid from</span><b>Tuyeni earnings</b></div><div class="row2"><span class="c2">Held, then returned</span><b>${money(k.max-t.amount)}</b></div>
       <div class="row2"><span class="c2">Reference</span><b class="mono">${t.id}</b></div><div class="row2"><span class="c2">Time</span><b>${hhmm(t.t)}</b></div>
       <div class="row2"><span class="c2">Left to spend</span><b>${money(available(d.id))}</b></div></div>
@@ -566,7 +571,7 @@ function openSheet(sid){
   $("#sheet").innerHTML=`<div class="grab"></div><p class="t-l">Fill up at</p><div class="disp" style="font-size:21px;margin-top:3px">Nasan ${esc(ST(sid).name)}</div>
     <p class="c2" style="font-size:12.5px;margin-top:16px">How much should Tuyeni hold?</p>
     <div class="amts">${[100,200,300,500].map(a=>`<button data-a="${a}" class="${a===pick?"on":""}" ${a>cap?"disabled":""}>${a}</button>`).join("")}</div>
-    <p class="muted" style="font-size:11.5px">You only pay what the pump shows. Minimum N$ 100.</p>
+    <p class="muted" style="font-size:11.5px;line-height:1.5">${money0(pick)} is about ${lit(pick,d.id)} litres of ${fuelOf(d.id).name} at ${money(fuelOf(d.id).p)} a litre. You only pay what the pump shows. Minimum N$ 100.</p>
     ${blocked?`<div class="msg bad">${NO}<div><b>${blocked[0]}</b>${esc(blocked[1])}</div></div>`:""}
     <div style="display:flex;gap:8px;margin-top:16px"><button class="b-out" id="sx" style="flex:1">Back</button><button class="b-dark" id="sgo" style="flex:2" ${blocked?"disabled":""}>Get fill-up code</button></div>`;
   $("#sheet").classList.add("on");setStep(2);
@@ -592,13 +597,13 @@ function renderTill(){
   }else if(C.step==="verify"||C.step==="amount"){
     const k=S.tokens[C.code],d=D(k.driver);
     h+=`<div class="card" style="padding:14px 16px;margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div class="disp" style="font-size:18px">${esc(d.name)}</div><div class="muted" style="font-size:12px">Tuyeni ${d.cls}, ${grp(String(d.trips))} trips</div></div><span class="pill">Code ${C.code.slice(0,3)} ${C.code.slice(3)}</span></div>
-      <div id="chks" style="margin-top:8px">${["Driver checked","Account allows fuel","Code valid, "+Math.ceil((k.exp-Date.now())/60000)+" min left","Code is for this station",money0(k.max)+" held from earnings"].map(t=>`<div class="chk">${OK}<span>${t}</span></div>`).join("")}</div></div>
+      <div id="chks" style="margin-top:8px">${["Driver checked","Account allows fuel","Code valid, "+Math.ceil((k.exp-Date.now())/60000)+" min left","Code is for this station",money0(k.max)+" held from earnings",fuelOf(k.driver).name+" only"].map(t=>`<div class="chk">${OK}<span>${t}</span></div>`).join("")}</div></div>
       <div class="card carcard" style="padding:14px 16px;margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
-        <div><p class="t-l">Check the car</p><div style="margin-top:8px"><span class="plate"><small>NAM</small>${d.plate}</span></div><p class="muted" style="font-size:11.5px;margin-top:6px">${esc(d.car)}</p></div>
+        <div><p class="t-l">Check the car</p><div style="margin-top:8px"><span class="plate"><small>NAM</small>${d.plate}</span></div><p class="muted" style="font-size:11.5px;margin-top:6px">${esc(d.car)} · <b style="color:var(--a-ink)">${fuelOf(d.id).name}</b></p></div>
         <div class="carbtns" style="display:flex;flex-direction:column;gap:6px">${C.step==="amount"?`<span class="pill" style="color:var(--a-green)">${I("check",2,13)}Matches</span>`:`<button class="b-dark" id="pyes">Matches</button><button class="b-out" id="pno">Doesn’t match</button>`}</div></div>`;
     if(C.step==="amount"){const a=+C.amount||0,err=a&&a<MIN?"The minimum is N$ 100":a>k.max?"More than the "+money0(k.max)+" held":null;
       h+=`<div class="card" style="padding:14px 16px;margin-top:10px"><p class="t-l" style="text-align:center">Amount on the pump</p>
-        <div class="bigamt">N$ ${a?grp(String(a)):"0"}</div><p class="muted" style="text-align:center;font-size:12px">${(a/PRICE).toFixed(1)} litres at N$ ${PRICE.toFixed(2)}</p>
+        <div class="bigamt">N$ ${a?grp(String(a)):"0"}</div><p class="muted" style="text-align:center;font-size:12px">${lit(a,k.driver)} litres of ${fuelOf(k.driver).name} at ${money(fuelOf(k.driver).p)}</p>
         <div class="keys">${[1,2,3,4,5,6,7,8,9,"C",0,"del"].map(x=>`<button data-k="${x}" ${x==="del"?'aria-label="Delete"':""}>${x==="del"?I("arrow",1.5,18).replace("<path",'<path transform="rotate(180 12 12)"'):x}</button>`).join("")}</div>
         ${err?`<p class="red" style="text-align:center;font-size:12.5px;margin-top:8px">${err}</p>`:""}
         <button class="b-dark" id="auth" style="width:100%;height:50px;margin-top:10px;font-size:15px" ${!a||err?"disabled":""}>Approve ${a?money(a):""}</button></div>`}
@@ -607,12 +612,12 @@ function renderTill(){
     h+=`<div class="card" style="padding:70px 16px;margin-top:12px;text-align:center"><div class="waiting" style="margin:0 0 10px"><span class="pulse"></span><span class="pulse" style="animation-delay:.2s"></span><span class="pulse" style="animation-delay:.4s"></span></div><div class="disp" style="font-size:18px">Taking payment from Tuyeni</div></div>`;
   }else if(C.step==="done"){const t=C.last,d=D(t.driver);
     h+=`<div class="msg good">${OK}<div><b>Approved, ${money(t.amount)}</b>Paid by Tuyeni. Give the fuel; no cash or card needed.</div></div>
-      <div class="slip">        NASAN\n   ${esc(ST(t.station).name)}, Till 2\n\nTUYENI FUEL\nDriver    ${esc(d.name)}\nCar       ${d.plate}\nLitres    ${t.litres}\nAmount    ${money(t.amount)}\nApproval  ${t.auth}\nRef       ${t.id}\nTime      ${dstr(t.t)} ${hhmm(t.t)}</div>
+      <div class="slip">        NASAN\n   ${esc(ST(t.station).name)}, Till 2\n\nTUYENI FUEL\nDriver    ${esc(d.name)}\nCar       ${d.plate}\nFuel      ${FUEL[t.fuel].name}\nPrice     ${money(FUEL[t.fuel].p)}/L\nLitres    ${t.litres}\nAmount    ${money(t.amount)}\nApproval  ${t.auth}\nRef       ${t.id}\nTime      ${dstr(t.t)} ${hhmm(t.t)}</div>
       <button class="b-dark" id="cnext" style="width:100%;margin-top:12px;height:46px">Next customer</button>`;
   }
   const today=S.tx.filter(t=>t.station===S.till&&isToday(t.t)).sort((a,b)=>b.t-a.t);
   h+=`<div class="card" style="padding:4px 16px;margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px"><p class="t-l">Today at this till</p><span class="muted" style="font-size:12px">${today.length} fill-up${today.length===1?"":"s"}, ${money0(today.reduce((a,t)=>a+t.amount,0))}</span></div>
-    ${today.length?today.slice(0,3).map(t=>`<div class="act"><div style="flex:1"><b>${esc(D(t.driver).name)}</b><div class="muted" style="font-size:11px">${hhmm(t.t)}, ${t.litres} L, ${t.auth}</div></div><b>${money0(t.amount)}</b></div>`).join(""):`<p class="muted" style="font-size:12.5px;padding:6px 0 12px">None yet today.</p>`}</div>`;
+    ${today.length?today.slice(0,3).map(t=>`<div class="act"><div style="flex:1"><b>${esc(D(t.driver).name)}</b><div class="muted" style="font-size:11px">${hhmm(t.t)}, ${t.litres} L ${t.fuel}, ${t.auth}</div></div><b>${money0(t.amount)}</b></div>`).join(""):`<p class="muted" style="font-size:12.5px;padding:6px 0 12px">None yet today.</p>`}</div>`;
   el.innerHTML=h;
   $("#tsel").onchange=e=>{S.till=e.target.value;save();resetTill()};
   const ci=$("#cin");if(ci){ci.oninput=e=>{C.code=e.target.value.replace(/\D/g,"").slice(0,6);e.target.value=C.code};ci.onkeydown=e=>{if(e.key==="Enter")check()}}
@@ -641,7 +646,7 @@ function scan(){const w=Object.entries(S.tokens).filter(([c,k])=>k.station===S.t
   if(!w)return fail(["No code to scan","Ask the driver to tap Fill up at this station."]);C.code=w[0];check()}
 async function approve(){const k=S.tokens[C.code],a=+C.amount;if(a<MIN||a>k.max)return;
   C.step="processing";renderTill();await sleep(1000);
-  const t={id:"TF-"+(73200+S.tx.length),driver:k.driver,station:k.station,amount:a,litres:+(a/PRICE).toFixed(1),t:Date.now(),auth:"A"+Math.floor(481000+Math.random()*90000),live:true,fresh:true};
+  const t={id:"TF-"+(73200+S.tx.length),driver:k.driver,station:k.station,amount:a,litres:lit(a,k.driver),fuel:D(k.driver).fuel,t:Date.now(),auth:"A"+Math.floor(481000+Math.random()*90000),live:true,fresh:true};
   S.tx.push(t);k.status="done";k.done=Date.now();k.tx=t.id;C.step="done";C.last=t;setStep(5);save();renderAll()}
 function problem(p){resetTill(true);
   const mk=(c,o)=>{S.tokens[c]=Object.assign({station:S.till,created:Date.now(),exp:Date.now()+TTL,status:"open",max:300},o);C.code=c;save();check()};
@@ -671,22 +676,22 @@ function renderBoard(){
       <p class="c2" style="font-size:12.5px;margin-top:4px">${per.length} fill-ups, ${Math.round(litres)} litres, all from Tuyeni’s prepaid balance. Next statement ${np.getDate()} ${MON[np.getMonth()]}.</p></div>
       <div class="seg" id="seg">${["monthly","weekly","daily"].map(x=>`<button data-s="${x}" class="${x===S.schedule?"on":""}">${x[0].toUpperCase()+x.slice(1)}</button>`).join("")}<button id="csv">${I("dl",1.5,13)}Statement</button></div></div>
       <div class="card tbl" style="margin-top:18px"><div class="tr h"><span>Time</span><span>Driver and car</span><span>Station</span><span style="text-align:right">Amount</span></div>
-        ${rows.map(t=>`<div class="tr ${t.fresh?"new":""}"><span class="c2">${dstr(t.t)}, ${hhmm(t.t)}</span><span><b style="display:block">${esc(D(t.driver).name)}</b><span class="muted mono" style="font-size:11px;white-space:nowrap">${D(t.driver).plate}</span></span><span class="c2">${esc(ST(t.station).name)}</span><b style="text-align:right">${money0(t.amount)}</b></div>`).join("")}</div>
+        ${rows.map(t=>`<div class="tr ${t.fresh?"new":""}"><span class="c2">${dstr(t.t)}, ${hhmm(t.t)}</span><span><b style="display:block">${esc(D(t.driver).name)}</b><span class="muted mono" style="font-size:11px;white-space:nowrap">${D(t.driver).plate}</span><span class="muted monly" style="font-size:11px"> · ${t.litres} L ${FUEL[t.fuel].name}</span></span><span class="c2"><span style="display:block">${esc(ST(t.station).name)}</span><span class="muted" style="font-size:11px">${t.litres} L ${FUEL[t.fuel].name}</span></span><b style="text-align:right">${money0(t.amount)}</b></div>`).join("")}</div>
       <div class="cards3">
         <div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between"><b style="font-size:12px;white-space:nowrap">Tuyeni’s prepaid balance</b></div>
           <div class="disp" style="font-size:24px;margin-top:10px${low?";color:var(--a-red)":""}">${money0(left)}</div><div class="flt"><i style="width:${Math.min(100,left/S.float*100)}%${low?";background:var(--a-red)":""}"></i></div>
           ${low?`<p class="red" style="font-size:11.5px;line-height:1.5">Below ${money0(LOW)}. Fill-ups it can’t cover are refused. Tuyeni has been told to top up.</p><button class="b-dark" id="topup" style="height:32px;font-size:12px;margin-top:8px;width:100%">Show Tuyeni’s top-up</button>`
           :`<p class="muted" style="font-size:11px;line-height:1.5">Paid in by Tuyeni before any fuel is given.${lastTop?" Topped up "+money0(lastTop.amt)+" at "+hhmm(lastTop.t)+".":""}</p>`}</div>
         <div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between"><b style="font-size:12px">Fill-ups</b><span class="muted" style="font-size:11px">${lab}</span></div>
-          <div class="disp" style="font-size:24px;margin-top:10px">${per.length}</div><p class="muted" style="font-size:11px;margin-top:10px;line-height:1.5">${new Set(per.map(t=>t.driver)).size} drivers, average ${per.length?money0(owed/per.length):"N$ 0"}</p></div>
+          <div class="disp" style="font-size:24px;margin-top:10px">${per.length}</div><p class="muted" style="font-size:11px;margin-top:10px;line-height:1.6">${["petrol","diesel"].map(f=>FUEL[f].name+": "+Math.round(per.filter(t=>t.fuel===f).reduce((a,t)=>a+t.litres,0))+" L").join("<br>")}</p></div>
         <div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between"><b style="font-size:12px">By station</b><span class="muted" style="font-size:11px">N$</span></div>
           <div class="bars" style="margin-top:8px">${byS.map(x=>`<div class="b"><span class="c2">${esc(x.s.name)}</span><div class="t"><i style="width:${x.a/mx*100}%"></i></div><b style="text-align:right">${grp(String(x.a))}</b></div>`).join("")}</div></div>
       </div></div>`;
   S.tx.forEach(t=>delete t.fresh);
   document.querySelectorAll("#seg [data-s]").forEach(b=>b.onclick=()=>{S.schedule=b.dataset.s;save();renderBoard()});
   $("#csv").onclick=csv;const tu=$("#topup");if(tu)tu.onclick=()=>{S.drain=0;(S.topups=S.topups||[]).push({amt:20000,t:Date.now()});save();renderAll()}}
-function csv(){const r=[["Reference","Date","Time","Driver","Plate","Station","Litres","Amount (N$)","Approval"]];
-  S.tx.slice().sort((a,b)=>a.t-b.t).forEach(t=>{const d=new Date(t.t);r.push([t.id,d.toISOString().slice(0,10),hhmm(t.t),D(t.driver).name,D(t.driver).plate,"Nasan "+ST(t.station).name,t.litres,t.amount.toFixed(2),t.auth])});
+function csv(){const r=[["Reference","Date","Time","Driver","Plate","Station","Fuel","Price per litre (N$)","Litres","Amount (N$)","Approval"]];
+  S.tx.slice().sort((a,b)=>a.t-b.t).forEach(t=>{const d=new Date(t.t);r.push([t.id,d.toISOString().slice(0,10),hhmm(t.t),D(t.driver).name,D(t.driver).plate,"Nasan "+ST(t.station).name,FUEL[t.fuel].name,FUEL[t.fuel].p.toFixed(2),t.litres,t.amount.toFixed(2),t.auth])});
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n")],{type:"text/csv"}));a.download="nasan-tuyeni-fuel-statement.csv";document.body.appendChild(a);a.click();a.remove()}
 
 function renderAll(){renderPhone();renderTill();renderBoard()}
@@ -722,7 +727,7 @@ function demoState(n,forward){
   if(n>=2){S.tokens[demoCode]={driver:"d1",station:"tal",max:400,created:Date.now(),exp:Date.now()+TTL,status:"open",demo:true};dv="code"}
   if(n>=3){S.tokens[demoCode].status="checking";C={step:"verify",code:demoCode,msg:null,amount:"",last:null,anim:n===3}}
   if(n>=4){C.step="amount";C.amount="350"}
-  if(n>=5){const k=S.tokens[demoCode],t={id:"TF-"+(73200+S.tx.length),driver:"d1",station:"tal",amount:350,litres:+(350/PRICE).toFixed(1),t:Date.now(),auth:"A"+(481000+(+demoCode%90000)),live:true,fresh:n===5||n===6,demo:true};
+  if(n>=5){const k=S.tokens[demoCode],t={id:"TF-"+(73200+S.tx.length),driver:"d1",station:"tal",amount:350,litres:lit(350,"d1"),fuel:"petrol",t:Date.now(),auth:"A"+(481000+(+demoCode%90000)),live:true,fresh:n===5||n===6,demo:true};
     S.tx.push(t);k.status="done";k.done=Date.now();k.tx=t.id;C={step:"done",code:demoCode,msg:null,amount:"350",last:t}}
   save();renderAll();demoN=n;
   setStep(Math.min(n,5),true);$("#st").textContent=DEMO_CAP[n];
