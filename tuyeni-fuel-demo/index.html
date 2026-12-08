@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0A0E16">
-<title>Fuel at Nasan | Tuyeni</title>
+<title>Tuyeni Fuel</title>
 <link rel="icon" href="assets/t-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -240,6 +240,34 @@ section.sec{position:relative;border-top:1px solid var(--line);padding-bottom:96
 .rw{display:grid;grid-template-columns:190px 1fr;gap:24px;padding:26px 0;border-top:1px solid var(--line)}
 .rw b{font-family:'Inter Tight',Inter,system-ui,sans-serif;font-weight:600;font-size:18px;letter-spacing:-.02em}
 .rw p{font-size:15px;line-height:1.7;color:var(--mist)}
+
+#stage{position:fixed;inset:0;z-index:100;background:var(--canvas);display:flex;flex-direction:column}
+#stage[hidden]{display:none}
+.sbar{flex:none;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;border-bottom:1px solid var(--line)}
+.stabs{display:flex;gap:4px;border:1px solid var(--line-strong);border-radius:999px;padding:3px}
+.stabs button{font-size:12.5px;padding:6px 14px;border-radius:999px;color:var(--mist)}
+.stabs button.on{background:#fff;color:var(--ink);font-weight:600}
+.sbody{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:24px 16px}
+.sfoot{position:relative;flex:none;min-height:60px;display:flex;align-items:center;gap:12px;padding:10px 20px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:14px}
+.sfoot #sprog{position:absolute;left:0;top:-1px;height:2px;width:0;transition:width .5s}
+.sfoot .n{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:var(--mist);white-space:nowrap}
+.sfoot b{flex:1;font-family:'Inter Tight',Inter,sans-serif;font-weight:600;min-width:0}
+#stage .cap{display:none}
+#stage #s-board{width:100%;max-width:1100px}
+#stage[data-view="board"] #s-devices,#stage:not([data-view="board"]) #s-board{display:none}
+#stage .phone .scr{height:min(690px,calc(100svh - 190px))}
+#stage .till .scr{height:min(690px,calc(100svh - 190px));min-height:0}
+@media(max-width:899px){
+  .panel .inner>div:nth-child(2){display:none}
+  section.sec{padding-bottom:64px}.sechead{padding-top:64px}.panel{margin-top:36px}.boardwrap,.rows,.phases{margin-top:36px}
+  .ph{padding:24px 0}.ph h3{margin-top:10px;font-size:34px}.rw{padding:20px 0}
+  .closing .in{padding:80px 0}
+  .sbar{padding:0 12px;height:56px}.sbar .mark span{display:none}.sbody{padding:14px 10px}
+  #stage[data-view="phone"] .devices>div:nth-child(2),#stage[data-view="till"] .devices>div:nth-child(1){display:none}
+  #stage .till .scr{height:auto;max-height:none}
+  #stage .devices{justify-content:center}
+}
+@media(min-width:900px){.stabs button[data-v="till"]{display:none}.sbody{align-items:center}}
 #stepcap{display:none}
 @media(max-width:1179px){
   .till .scr{height:auto;min-height:0}
@@ -286,7 +314,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <header class="top" id="hdr"><div class="wrap in">
   <a href="https://tuyeni.app" class="mark" aria-label="Tuyeni home"><img src="assets/t-mark.png" alt="" width="26" height="21"><span>Tuyeni</span></a>
   <nav class="hnav" aria-label="Page">
-    <a class="n" href="#fill-up">The fill-up</a><a class="n" href="#nasan">Nasan’s view</a><a class="n" href="#checks">Checks</a><a class="n" href="#paid">How Nasan is paid</a>
+    <a class="n" href="#fill-up">The fill-up</a><a class="n" href="#station">The station’s view</a><a class="n" href="#checks">Checks</a><a class="n" href="#paid">How the station is paid</a>
     <a class="btn btn-line" style="height:36px;padding:0 16px" href="#fill-up" data-play>Play the fill-up</a>
   </nav>
 </div></header>
@@ -297,16 +325,16 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <div class="s1"></div><div class="s2"></div><div class="grain"></div>
   <div class="wrap content">
     <div class="mid">
-      <p class="label hin" style="display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.6)"><span class="jewel" style="height:1px;width:32px"></span>Tuyeni<span style="color:rgba(255,255,255,.25)">/</span>Fuel at Nasan</p>
+      <p class="label hin" style="display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.6)"><span class="jewel" style="height:1px;width:32px"></span>Tuyeni<span style="color:rgba(255,255,255,.25)">/</span>Fuel</p>
       <h1 class="display hin" style="--d:80ms">Fuel at any hour.<br>Paid from earnings.</h1>
-      <p class="l hin" style="--d:200ms">Most of a driver’s earnings arrive by card, and after 5 pm they can’t get to that money. With Tuyeni, a driver fills up at any Nasan and pays from the earnings Tuyeni already holds for them. Nasan is paid by Tuyeni, in one transfer.</p>
-      <div class="ctas hin" style="--d:260ms"><a href="#fill-up" class="btn btn-solid" data-play>Play the fill-up <i data-i="arrow"></i></a><a href="#nasan" class="btn btn-line">See Nasan’s view</a></div>
+      <p class="l hin" style="--d:200ms">Most of a driver’s earnings arrive by card, and after 5 pm they can’t get to that money. With Tuyeni, a driver fills up at a partner station and pays from the earnings Tuyeni already holds for them. Tuyeni pays the station, in one transfer.</p>
+      <div class="ctas hin" style="--d:260ms"><a href="#fill-up" class="btn btn-solid" data-play>Play the fill-up <i data-i="arrow"></i></a><a href="#station" class="btn btn-line">See the station’s view</a></div>
     </div>
     <nav class="doors hin" style="--d:320ms" aria-label="On this page">
-      <a class="door" href="#fill-up"><span class="bar jewel"></span><span class="n">01</span><span class="t"><b>The fill-up</b><span>Driver’s phone and Nasan’s till</span></span><span class="c"><i data-i="arrow"></i></span></a>
-      <a class="door" href="#nasan"><span class="bar jewel"></span><span class="n">02</span><span class="t"><b>Nasan’s view</b><span>Every fill-up, as it happens</span></span><span class="c"><i data-i="arrow"></i></span></a>
+      <a class="door" href="#fill-up"><span class="bar jewel"></span><span class="n">01</span><span class="t"><b>The fill-up</b><span>Driver’s phone and the station till</span></span><span class="c"><i data-i="arrow"></i></span></a>
+      <a class="door" href="#station"><span class="bar jewel"></span><span class="n">02</span><span class="t"><b>The station’s view</b><span>Every fill-up, as it happens</span></span><span class="c"><i data-i="arrow"></i></span></a>
       <a class="door" href="#checks"><span class="bar jewel"></span><span class="n">03</span><span class="t"><b>Checks</b><span>Before fuel leaves the pump</span></span><span class="c"><i data-i="arrow"></i></span></a>
-      <a class="door" href="#paid"><span class="bar jewel"></span><span class="n">04</span><span class="t"><b>How Nasan is paid</b><span>Monthly, then weekly, then daily</span></span><span class="c"><i data-i="arrow"></i></span></a>
+      <a class="door" href="#paid"><span class="bar jewel"></span><span class="n">04</span><span class="t"><b>How the station is paid</b><span>Monthly, then weekly, then daily</span></span><span class="c"><i data-i="arrow"></i></span></a>
     </nav>
   </div>
 </section>
@@ -314,41 +342,41 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <section class="sec" id="fill-up"><div class="wrap">
   <div class="sechead">
     <p class="label"><span class="num">01</span><span class="jewel" style="height:1px;width:40px"></span>The fill-up</p>
-    <div><h2 class="h2">One fill-up, from the driver’s phone to Nasan’s till.</h2>
-    <p class="lede">Try it, or press play. The phone and the till are connected: what happens on one shows up on the other.</p></div>
+    <div><h2 class="h2">One fill-up, from the driver’s phone to the station till.</h2>
+    <p class="lede">Press play to watch it, or try it yourself. The phone and the till are connected: what happens on one shows up on the other.</p></div>
   </div>
   <div class="panel"><div class="glow"></div><div class="topline jewel"></div><div class="inner">
     <div>
       <p class="label">What happens</p>
       <div class="steps" id="steps">
-        <div class="step" data-s="1"><span class="on jewel"></span><span class="sn">1</span><div><b>The driver opens Fuel</b><span class="d">Tuyeni shows what they can spend and the nearest Nasan.</span></div></div>
+        <div class="step" data-s="1"><span class="on jewel"></span><span class="sn">1</span><div><b>The driver opens Fuel</b><span class="d">Tuyeni shows what they can spend and the nearest partner station.</span></div></div>
         <div class="step" data-s="2"><span class="on jewel"></span><span class="sn">2</span><div><b>Money is set aside</b><span class="d">The driver picks an amount. Tuyeni holds it and issues a code that works once.</span></div></div>
         <div class="step" data-s="3"><span class="on jewel"></span><span class="sn">3</span><div><b>The cashier checks the code</b><span class="d">Driver, account, station and money are confirmed at the till.</span></div></div>
         <div class="step" data-s="4"><span class="on jewel"></span><span class="sn">4</span><div><b>Plate and pump amount</b><span class="d">The cashier matches the car and enters what the pump shows.</span></div></div>
         <div class="step" data-s="5"><span class="on jewel"></span><span class="sn">5</span><div><b>Paid</b><span class="d">The driver pays from earnings. What wasn’t used goes straight back.</span></div></div>
       </div>
-      <div class="ctrl"><button class="btn btn-solid" id="play">Play the fill-up <i data-i="play"></i></button><button class="btn btn-line" id="reset">Start again</button></div>
+      <div class="ctrl"><button class="btn btn-solid" id="play">Play the fill-up <i data-i="play"></i></button><button class="btn btn-line" id="tryit">Try it yourself</button><button class="btn btn-line" id="reset">Start again</button></div>
       <div class="refuse"><p>Fuel is refused when something is wrong. Try one:</p>
         <div class="rs"><button data-p="expired">Code expired</button><button data-p="funds">Not enough money</button><button data-p="plate">Wrong car</button><button data-p="susp">Permit expired</button><button data-p="reuse">Code used twice</button></div></div>
     </div>
     <div>
       <div class="devices">
         <div><div class="frame phone" id="f-phone"><div class="scr app"><div class="isl"></div><div class="sb"><span id="clk">--:--</span><span>5G</span></div><div class="body" id="phone"></div><div class="sheet" id="sheet"></div></div></div><p class="cap">Tuyeni app, driver</p></div>
-        <div><div class="frame till" id="f-till"><div class="scr app"><div class="tillbar"><span class="nasan">NASAN</span><span class="r"><span id="tillname">Independence Ave</span><span>Till 2</span><span id="tclk">--:--</span></span></div><div class="tillbody" id="till"></div></div></div><p class="cap">Nasan till, cashier</p></div>
+        <div><div class="frame till" id="f-till"><div class="scr app"><div class="tillbar"><span class="nasan">NASAN</span><span class="r"><span id="tillname">Independence Ave</span><span>Till 2</span><span id="tclk">--:--</span></span></div><div class="tillbody" id="till"></div></div></div><p class="cap">Station till, cashier</p></div>
       </div>
     </div>
   </div></div>
   <p class="note">Drivers, stations, balances and the pump price are sample data.</p>
 </div></section>
 
-<section class="sec" id="nasan"><div class="wrap">
+<section class="sec" id="station"><div class="wrap">
   <div class="sechead">
-    <p class="label"><span class="num">02</span><span class="jewel" style="height:1px;width:40px"></span>Nasan’s view</p>
+    <p class="label"><span class="num">02</span><span class="jewel" style="height:1px;width:40px"></span>The station’s view</p>
     <div><h2 class="h2">Every fill-up, as it happens.</h2>
-    <p class="lede">Head office sees each Tuyeni fill-up with driver, car, station and litres, what Tuyeni owes, and the float Tuyeni has paid in up front.</p></div>
+    <p class="lede">The fuel partner’s head office sees each Tuyeni fill-up with driver, car, station and litres, what Tuyeni owes, and the float Tuyeni has paid in up front.</p></div>
   </div>
   <div class="boardwrap"><div class="frame" id="f-board"><div class="board app" id="board"></div></div>
-  <p class="note">Nasan owner view. Illustration with sample data.</p></div>
+  <p class="note">Fuel partner’s view. Illustration with sample data.</p></div>
 </div></section>
 
 <section class="sec" id="checks"><div class="wrap">
@@ -358,35 +386,41 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   </div>
   <div class="rows">
     <div class="rw"><b>Known drivers</b><p>Every driver is checked before fuel is allowed: ID, licence, professional driving permit and the car they drive.</p></div>
-    <div class="rw"><b>Money first</b><p>The amount is held from the driver’s earnings before the pump starts. Nasan never gives fuel on credit to a driver.</p></div>
+    <div class="rw"><b>Money first</b><p>The amount is held from the driver’s earnings before the pump starts. The station never gives fuel on credit.</p></div>
     <div class="rw"><b>Codes that work once</b><p>A code is for one fill-up, at one station, for five minutes.</p></div>
     <div class="rw"><b>The right car</b><p>The cashier matches the number plate. If it doesn’t match, the code is cancelled.</p></div>
     <div class="rw"><b>Limits</b><p>At least N$&nbsp;100 per fill-up and no more than N$&nbsp;1&nbsp;500 a day per driver.</p></div>
-    <div class="rw"><b>A full record</b><p>Every check, approval and refusal is kept, and lines up with Nasan’s till slips.</p></div>
+    <div class="rw"><b>A full record</b><p>Every check, approval and refusal is kept, and lines up with the station’s till slips.</p></div>
   </div>
 </div></section>
 
 <section class="sec" id="paid"><div class="wrap">
   <div class="sechead">
-    <p class="label"><span class="num">04</span><span class="jewel" style="height:1px;width:40px"></span>How Nasan is paid</p>
+    <p class="label"><span class="num">04</span><span class="jewel" style="height:1px;width:40px"></span>How the station is paid</p>
     <div><h2 class="h2">One transfer from Tuyeni. More often as it grows.</h2>
-    <p class="lede">For the pilot, Tuyeni pays N$&nbsp;20&nbsp;000 into an account with Nasan before the first fill-up, so every litre is covered from day one.</p></div>
+    <p class="lede">For the pilot, Tuyeni pays N$&nbsp;20&nbsp;000 into an account with the fuel partner before the first fill-up, so every litre is covered from day one.</p></div>
   </div>
   <div class="phases">
     <div class="ph"><span class="n">01</span><h3>Monthly</h3><p>During the pilot. One payment at the start of each month, with a statement for every fill-up.</p></div>
     <div class="ph"><span class="n">02</span><h3>Weekly</h3><p>Once the system has run without errors and payments go out automatically.</p></div>
-    <div class="ph"><span class="n">03</span><h3>Daily</h3><p>When volumes grow, so Nasan is paid for yesterday’s fuel today.</p></div>
+    <div class="ph"><span class="n">03</span><h3>Daily</h3><p>When volumes grow, so the station is paid for yesterday’s fuel today.</p></div>
   </div>
 </div></section>
 
 <section class="closing"><div class="photo" role="img" aria-label="A long tarred road through open Namibian country"></div><div class="shade"></div>
   <div class="wrap in"><p class="label">Tuyeni Lab Innovations CC, Windhoek</p>
-  <h2 class="h2" style="margin-top:24px;max-width:46rem">Made in Windhoek, for Nasan and Tuyeni drivers.</h2>
+  <h2 class="h2" style="margin-top:24px;max-width:46rem">Made in Windhoek, for the drivers who keep it moving.</h2>
   <div style="margin-top:40px;display:flex;flex-wrap:wrap;gap:12px"><a href="#fill-up" class="btn btn-solid" data-play>Play the fill-up <i data-i="play"></i></a><a href="https://tuyeni.app" class="btn btn-line">tuyeni.app <i data-i="ext"></i></a></div></div>
 </section>
 </main>
-<div id="stepcap" aria-live="polite"><i class="jewel"></i><span class="n"></span><b></b></div>
-<footer><div class="wrap in"><span>Tuyeni Lab Innovations CC (Registration CC/2025/06696)</span><span>A demo with sample data. Fuel is paid from earnings Tuyeni holds for the driver; Nasan is paid by Tuyeni.</span></div></footer>
+<div id="stage" hidden role="dialog" aria-label="The fill-up, full screen">
+  <div class="sbar"><span class="mark"><img src="assets/t-mark.png" alt="" width="26" height="21"><span>Tuyeni</span></span>
+    <div class="stabs" role="tablist"><button data-v="phone">Driver</button><button data-v="till">Till</button><button data-v="board">Station</button></div>
+    <button class="btn btn-line" id="sclose" style="height:36px;padding:0 14px">Close <i data-i="x"></i></button></div>
+  <div class="sbody"><div id="s-devices"></div><div id="s-board"></div></div>
+  <div class="sfoot"><i class="jewel" id="sprog"></i><span class="n" id="sn"></span><b id="st" aria-live="polite">Tap through it yourself, or play it.</b><button class="btn btn-solid" id="splay" style="height:36px;padding:0 16px">Play <i data-i="play"></i></button></div>
+</div>
+<footer><div class="wrap in"><span>Tuyeni Lab Innovations CC (Registration CC/2025/06696)</span><span>A demo with sample data. Fuel is paid from earnings Tuyeni holds for the driver; the station is paid by Tuyeni.</span></div></footer>
 
 <script>
 (function(){
@@ -443,9 +477,12 @@ const km=(a,b)=>{const dLat=(b.lat-a.lat)*Math.PI/180,dLng=(b.lng-a.lng)*Math.PI
 const nearest=()=>STATIONS.map(s=>({...s,km:km(here,s)})).sort((a,b)=>a.km-b.km);
 
 let stepNow=0,playing=false;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const mapsUrl=st=>IOS?`https://maps.apple.com/?daddr=${st.lat},${st.lng}&dirflg=d`:`https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lng}&travelmode=driving`;
 function setStep(n,running){stepNow=n;document.querySelectorAll("#steps .step").forEach(e=>e.classList.toggle("active",+e.dataset.s===n));$("#steps").classList.toggle("running",!!running||n>0);
-  const cap=$("#stepcap"),el=document.querySelector('#steps .step[data-s="'+n+'"] b');cap.classList.toggle("on",playing&&n>0);
-  if(el){cap.querySelector(".n").textContent=n+" of 5";cap.querySelector("b").textContent=el.textContent;cap.querySelector("i").style.width=(n*20)+"%"}}
+  const el=document.querySelector('#steps .step[data-s="'+n+'"] b');
+  if(el){$("#sn").textContent=n+" of 5";$("#st").textContent=el.textContent;$("#sprog").style.width=(n*20)+"%"}
+  else{$("#sn").textContent="";$("#sprog").style.width="0"}}
 
 let dv="home",pick=300,mapObj=null;
 function renderPhone(){
@@ -463,7 +500,7 @@ function renderPhone(){
       <div class="waiting"><span class="pulse"></span>${k.status==="checking"?"The cashier is checking your code":"Waiting for the cashier"}</div>
       <div class="card" style="margin-top:14px;padding:14px"><div style="display:flex;justify-content:space-between;font-size:13px"><span class="c2">Held from your earnings</span><b>${money(k.max)}</b></div>
       <p class="muted" style="font-size:11.5px;margin-top:6px;line-height:1.5">You pay what the pump shows. The rest comes back as soon as the cashier finishes.</p></div>
-      <button class="b-out" id="cancel" style="width:100%;margin-top:10px">Cancel fill-up</button>`;
+      <a class="b-dark" style="width:100%;margin-top:10px" target="_blank" rel="noopener" href="${mapsUrl(ST(k.station))}">${I("route",1.5,15)}Directions to the station</a><button class="b-out" id="cancel" style="width:100%;margin-top:8px">Cancel fill-up</button>`;
   }else if(dv==="receipt"&&done){
     const k=done[1],t=S.tx.find(x=>x.id===k.tx);
     h+=`<div class="card rcpt" style="padding:20px 18px"><div style="width:46px;height:46px;border-radius:50%;background:#EEF8F3;color:var(--a-green);display:grid;place-items:center;margin:0 auto 12px">${I("check",2,20)}</div>
@@ -479,9 +516,9 @@ function renderPhone(){
       <div class="card" style="margin-top:10px"><button class="vrow" id="vbtn"><span style="color:${d.status==="active"?"var(--a-green)":"var(--a-red)"};display:inline-flex">${I("shield")}</span><b>${d.status==="active"?"Checked driver":"Fuel paused"}</b><span class="muted">${d.plate}</span><span class="chev">${I("chev")}</span></button>
       <div class="vlist" id="vlist">${checks(d).map(r=>`<div class="vi">${r[2]?OK:NO}<div><b>${r[0]}</b><span class="muted">${esc(r[1])}</span></div></div>`).join("")}</div></div>
       <div class="card" style="margin-top:10px;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b class="disp" style="font-size:16px">Nasan near you</b><button class="pill" id="loc">${I("pin",1.5,13)}Use my location</button></div>
-      <div id="map"></div><p class="muted" style="font-size:11px;margin-top:6px">Distances ${locLabel}</p>
+      <div id="map"></div><a class="b-out" style="width:100%;margin-top:10px" target="_blank" rel="noopener" href="${mapsUrl(nearest()[0])}">${I("route",1.5,15)}Directions to ${esc(nearest()[0].name)}</a><p class="muted" style="font-size:11px;margin-top:8px">Distances ${locLabel}. Opens ${IOS?"Apple Maps":"Google Maps"}.</p>
       <div style="margin-top:2px">${nearest().slice(0,3).map((s,i)=>`<div class="stn"><span class="k">${i+1}</span><div style="flex:1;min-width:0"><div class="nm">${esc(s.name)}</div><div class="ds">${s.km.toFixed(1)} km, about ${Math.max(2,Math.round(s.km*2.4))} min</div></div>
-        <a class="b-out" style="height:34px;width:34px;padding:0" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" aria-label="Directions">${I("route",1.5,15)}</a>
+        <a class="b-out" style="height:34px;width:34px;padding:0" target="_blank" rel="noopener" href="${mapsUrl(s)}" aria-label="Directions to ${esc(s.name)}">${I("route",1.5,15)}</a>
         <button class="b-dark" style="height:34px;padding:0 12px;font-size:12.5px" data-fill="${s.id}">Fill up</button></div>`).join("")}</div></div>
       <div class="card" style="margin-top:10px;padding:4px 14px"><p class="t-l" style="padding:10px 0 2px">Recent</p>${S.tx.filter(t=>t.driver===d.id).sort((a,b)=>b.t-a.t).slice(0,3).map(t=>`<div class="act"><span class="muted" style="display:inline-flex">${I("pump")}</span><div style="flex:1"><b>Nasan ${esc(ST(t.station).name)}</b><div class="muted" style="font-size:11px">${dstr(t.t)}, ${hhmm(t.t)}, ${t.litres} L</div></div><b>${money0(t.amount)}</b></div>`).join("")}</div>`;
   }
@@ -597,7 +634,7 @@ function problem(p){resetTill(true);
   if(p==="plate"){mk("907316",{driver:"d1"});setTimeout(()=>{const n=$("#pno");if(n)n.click()},1600)}
   if(p==="susp")mk("551208",{driver:"d5"});
   if(p==="reuse"){const u=Object.entries(S.tokens).find(([c,k])=>k.status==="done");if(u){C.code=u[0];check()}else mk("330147",{driver:"d3",status:"done",done:Date.now()-3500e3})}}
-document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>problem(b.dataset.p));
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{if(innerWidth<900){enterStage();setView("till")}problem(b.dataset.p);if(innerWidth<900)setView("till")});
 
 function pStart(){const n=new Date();if(S.schedule==="daily")return new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
   if(S.schedule==="weekly"){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
@@ -638,24 +675,39 @@ const hdr=$("#hdr");const onS=()=>hdr.classList.toggle("scrolled",scrollY>8);add
 setInterval(()=>{const t=hhmm(Date.now());$("#clk").textContent=t;$("#tclk").textContent=t;
   const k=activeTok(S.driver);if(k&&dv==="code"){const l=Math.max(0,k[1].exp-Date.now()),c=$("#cd");if(c)c.textContent=Math.floor(l/60000)+":"+String(Math.floor(l/1000)%60).padStart(2,"0");const b=document.querySelector(".tbar i");if(b)b.style.width=(l/TTL*100)+"%";if(l<=0)renderPhone()}},1000);
 
-const narrow=()=>innerWidth<1180;
-const glow=(id,on)=>{const e=document.getElementById(id);if(!e)return;e.classList.toggle("hl",on);if(on&&narrow()&&id!=="f-board"){const y=e.getBoundingClientRect().top+scrollY-84;scrollTo({top:y,behavior:"smooth"})}};
+const stage=$("#stage");let homes=null,abort=false;
+function setView(v){stage.dataset.view=v;stage.querySelectorAll(".stabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v||(innerWidth>=900&&v==="till"&&b.dataset.v==="phone")));$(".sbody").scrollTop=0;if(v!=="board"&&mapObj)setTimeout(()=>mapObj&&mapObj.invalidateSize(),60)}
+function enterStage(){if(homes)return;const dv_=document.querySelector(".devices"),bd=$("#f-board");
+  homes=[[dv_,dv_.parentNode,dv_.nextSibling],[bd,bd.parentNode,bd.nextSibling]];
+  $("#s-devices").appendChild(dv_);$("#s-board").appendChild(bd);stage.hidden=false;document.body.style.overflow="hidden";setView("phone");
+  try{const r=stage.requestFullscreen&&stage.requestFullscreen();r&&r.catch&&r.catch(()=>{})}catch(e){}}
+function exitStage(){if(!homes)return;abort=true;homes.forEach(([n,par,nx])=>par.insertBefore(n,nx));homes=null;stage.hidden=true;document.body.style.overflow="";
+  ["f-phone","f-till","f-board"].forEach(i=>document.getElementById(i).classList.remove("hl"));
+  try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
+  if(mapObj)setTimeout(()=>mapObj&&mapObj.invalidateSize(),60)}
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&homes&&stage.dataset.fs==="1")exitStage();stage.dataset.fs=document.fullscreenElement?"1":""});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&homes)exitStage()});
+$("#sclose").onclick=exitStage;$("#tryit").onclick=()=>{enterStage();setStep(0)};
+stage.querySelectorAll(".stabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+const glow=(id,on)=>{const e=document.getElementById(id);if(!e)return;e.classList.toggle("hl",on);if(on)setView({"f-phone":"phone","f-till":"till","f-board":"board"}[id])};
+const wait=async ms=>{await sleep(ms);if(abort)throw new Error("stopped")};
 async function play(){
-  if(playing)return;playing=true;const btn=$("#play");btn.disabled=true;
-  document.getElementById("fill-up").scrollIntoView({behavior:"smooth"});
-  Object.values(S.tokens).forEach(k=>{if(k.status==="open"||k.status==="checking")k.status="cancelled"});
-  S.driver="d1";S.till="ind";dv="home";resetTill(true);save();renderAll();await sleep(900);
-  if(!narrow())document.querySelector(".devices").scrollIntoView({behavior:"smooth",block:"center"});setStep(1,true);glow("f-phone",true);await sleep(1300);
-  const vb=$("#vbtn");if(vb)vb.click();await sleep(1700);
-  openSheet("ind");await sleep(1100);pick=400;openSheet("ind");await sleep(1300);
-  const code=issue("ind",400);await sleep(2400);glow("f-phone",false);
-  glow("f-till",true);C.code=code;renderTill();await sleep(800);check();await sleep(2300);
-  C.step="amount";setStep(4,true);renderTill();await sleep(1200);
-  for(const ch of "350"){C.amount+=ch;renderTill();await sleep(320)}await sleep(700);
-  await approve();await sleep(700);glow("f-till",false);glow("f-phone",true);await sleep(2800);glow("f-phone",false);
-  document.getElementById("nasan").scrollIntoView({behavior:"smooth"});glow("f-board",true);await sleep(3200);glow("f-board",false);
-  btn.disabled=false;playing=false;$("#stepcap").classList.remove("on")}
-$("#play").onclick=play;
+  if(playing)return;enterStage();playing=true;abort=false;const btns=[$("#play"),$("#splay")];btns.forEach(b=>b.disabled=true);
+  try{
+    Object.values(S.tokens).forEach(k=>{if(k.status==="open"||k.status==="checking")k.status="cancelled"});
+    S.driver="d1";S.till="ind";dv="home";resetTill(true);save();renderAll();await wait(700);
+    setStep(1,true);glow("f-phone",true);await wait(1500);
+    const vb=$("#vbtn");if(vb)vb.click();await wait(1900);
+    openSheet("ind");await wait(1200);pick=400;openSheet("ind");await wait(1400);
+    const code=issue("ind",400);await wait(2600);glow("f-phone",false);
+    glow("f-till",true);C.code=code;renderTill();await wait(900);check();await wait(2500);
+    C.step="amount";setStep(4,true);renderTill();await wait(500);{const k=document.querySelector("#till .keys");k&&k.scrollIntoView({block:"center",behavior:"smooth"})}await wait(900);
+    for(const ch of "350"){C.amount+=ch;renderTill();await wait(340)}await wait(800);
+    await approve();$(".sbody").scrollTo({top:0,behavior:"smooth"});await wait(1800);glow("f-till",false);glow("f-phone",true);await wait(3000);glow("f-phone",false);
+    glow("f-board",true);$("#st").textContent="The station sees it straight away";await wait(3200);glow("f-board",false);
+  }catch(e){}
+  btns.forEach(b=>b.disabled=false);playing=false;$("#steps").classList.remove("running")}
+$("#play").onclick=play;$("#splay").onclick=play;
 document.querySelectorAll("[data-play]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();play()}));
 $("#reset").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=seed();dv="home";setStep(0);resetTill(true);save();renderAll()};
 renderAll();
