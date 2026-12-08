@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..700&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>window.__gm=function(){window.__gmReady&&window.__gmReady()}</script>
+<script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAG-mZ1S3c0Igb1ySPnW5mJuMGNgiAGezM&v=weekly&loading=async&callback=__gm"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <!-- Photography: Windhoek at night, Hp.Baumeler, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Windhoek_at_night.jpg ; B1 road, Pavel Špindler, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Na_silnici_B1,_oblast_Karas_-_Namibie_-_panoramio.jpg -->
 <style>
@@ -158,9 +158,9 @@ section.sec{position:relative;border-top:1px solid var(--line);padding-bottom:96
 .vlist.on{display:block}
 .vi{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--a-line2);font-size:12px;line-height:1.4}
 .vi b{display:block;font-size:12.5px}
-#map{height:150px;border-radius:12px;margin-top:12px;background:#E7EDF4;border:1px solid var(--a-line);overflow:hidden}
-.leaflet-container{background:#E7EDF4;font-family:Inter}
-.mapfb{height:150px;border-radius:12px;margin-top:12px;border:1px solid var(--a-line);background:#EEF2F7;position:relative;overflow:hidden}
+#map{height:176px;border-radius:12px;margin-top:12px;background:#E7EDF4;border:1px solid var(--a-line);overflow:hidden}
+
+.mapfb{height:176px;border-radius:12px;margin-top:12px;border:1px solid var(--a-line);background:#EEF2F7;position:relative;overflow:hidden}
 .stn{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--a-line2)}
 .stn:first-child{border-top:0}
 .stn .k{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:var(--a-3);width:14px}
@@ -363,7 +363,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <div>
       <div class="devices">
         <div><div class="frame phone" id="f-phone"><div class="scr app"><div class="isl"></div><div class="sb"><span id="clk">--:--</span><span>5G</span></div><div class="body" id="phone"></div><div class="sheet" id="sheet"></div></div></div><p class="cap">Tuyeni app, driver</p></div>
-        <div><div class="frame till" id="f-till"><div class="scr app"><div class="tillbar"><span class="nasan">NASAN</span><span class="r"><span id="tillname">Independence Ave</span><span>Till 2</span><span id="tclk">--:--</span></span></div><div class="tillbody" id="till"></div></div></div><p class="cap">Station till, cashier</p></div>
+        <div><div class="frame till" id="f-till"><div class="scr app"><div class="tillbar"><span class="nasan">NASAN</span><span class="r"><span id="tillname">Tal Valley</span><span>Till 2</span><span id="tclk">--:--</span></span></div><div class="tillbody" id="till"></div></div></div><p class="cap">Station till, cashier</p></div>
       </div>
     </div>
   </div></div>
@@ -446,10 +446,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const PRICE=26.95,MIN=100,DAILY=1500,TTL=5*60*1000;
 
 const STATIONS=[
-  {id:"ind",name:"Independence Ave",lat:-22.5650,lng:17.0836},{id:"kw",name:"Klein Windhoek",lat:-22.5704,lng:17.1036},
-  {id:"eros",name:"Eros",lat:-22.5560,lng:17.0950},{id:"oly",name:"Olympia",lat:-22.5950,lng:17.0950},
-  {id:"kh",name:"Khomasdal",lat:-22.5520,lng:17.0570},{id:"kat",name:"Katutura",lat:-22.5300,lng:17.0630},
-  {id:"pp",name:"Pioneers Park",lat:-22.5920,lng:17.0690},{id:"kk",name:"Kleine Kuppe",lat:-22.6170,lng:17.0910}];
+  {id:"tal",name:"Tal Valley",addr:"202 Mandume Ndemufayo Ave, Windhoek",lat:-22.56685,lng:17.08154},
+  {id:"pp",name:"Pionierspark",addr:"Jordan & Fritsche St, Windhoek",lat:-22.59196,lng:17.06227},
+  {id:"ong",name:"Ongwediva",addr:"Ext 4, Ongwediva",lat:-17.78196,lng:15.7626},
+  {id:"een",name:"Eenhana",addr:"C45, Eenhana",lat:-17.47641,lng:16.32493}];
 const CBD={lat:-22.5700,lng:17.0836};
 const DRIVERS=[
   {id:"d1",name:"Johannes Shikongo",short:"Johannes",plate:"N 48213 W",car:"Toyota Corolla, silver",cls:"Comfort",earn:1240,status:"active",trips:1184},
@@ -457,10 +457,10 @@ const DRIVERS=[
   {id:"d3",name:"Petrus Amutenya",short:"Petrus",plate:"N 1290 W",car:"Toyota Fortuner, black",cls:"Business",earn:2310,status:"active",trips:2031},
   {id:"d4",name:"Selma Haufiku",short:"Selma",plate:"N 5503 W",car:"Suzuki Swift, red",cls:"Economy",earn:80,status:"active",trips:215},
   {id:"d5",name:"Tomas Kandjii",short:"Tomas",plate:"N 9024 W",car:"Honda Fit, grey",cls:"Economy",earn:910,status:"hold",trips:388}];
-const KEY="tuyeni-fuel-nasan-v3";
+const KEY="tuyeni-fuel-v4";
 function seed(){const now=Date.now(),day=864e5;
-  const plan=[["d1","kw",400,1.2],["d2","eros",250,1.5],["d3","kk",600,1.9],["d1","oly",300,2.3],["d3","ind",500,2.8],["d2","kh",220,3.1],["d1","kat",350,3.6],["d3","pp",450,4.2],["d2","kw",300,4.6],["d1","eros",260,5.1],["d3","oly",550,5.5],["d2","ind",180,5.9]];
-  return {driver:"d1",till:"ind",schedule:"monthly",tokens:{},float:20000,tx:plan.map(([d,s,a,ago],i)=>({id:"TF-"+(73120+i),driver:d,station:s,amount:a,litres:+(a/PRICE).toFixed(1),t:now-ago*day,auth:"A"+(481200+i*37)}))}}
+  const plan=[["d1","pp",400,1.2],["d2","tal",250,1.5],["d3","ong",600,1.9],["d1","tal",300,2.3],["d3","tal",500,2.8],["d2","pp",220,3.1],["d1","een",350,3.6],["d3","pp",450,4.2],["d2","tal",300,4.6],["d1","pp",260,5.1],["d3","ong",550,5.5],["d2","tal",180,5.9]];
+  return {driver:"d1",till:"tal",schedule:"monthly",tokens:{},float:20000,tx:plan.map(([d,s,a,ago],i)=>({id:"TF-"+(73120+i),driver:d,station:s,amount:a,litres:+(a/PRICE).toFixed(1),t:now-ago*day,auth:"A"+(481200+i*37)}))}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}if(!S||!S.tx)S=seed();
 let bc=null;try{bc=new BroadcastChannel(KEY);bc.onmessage=()=>{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}renderAll()}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{bc&&bc.postMessage(1)}catch(e){}};
@@ -476,6 +476,7 @@ const lastDone=did=>Object.entries(S.tokens).filter(([c,k])=>k.driver===did&&k.s
 let here=CBD,locLabel="from Windhoek CBD";
 const km=(a,b)=>{const dLat=(b.lat-a.lat)*Math.PI/180,dLng=(b.lng-a.lng)*Math.PI/180;const x=Math.sin(dLat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)**2;return 2*6371*Math.asin(Math.sqrt(x))*1.25};
 const nearest=()=>STATIONS.map(s=>({...s,km:km(here,s)})).sort((a,b)=>a.km-b.km);
+const nearby=()=>{const n=nearest(),c=n.filter(s=>s.km<60);return c.length?c:n.slice(0,1)};
 
 let stepNow=0,playing=false;
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -517,8 +518,8 @@ function renderPhone(){
       <div class="card" style="margin-top:10px"><button class="vrow" id="vbtn"><span style="color:${d.status==="active"?"var(--a-green)":"var(--a-red)"};display:inline-flex">${I("shield")}</span><b>${d.status==="active"?"Checked driver":"Fuel paused"}</b><span class="muted">${d.plate}</span><span class="chev">${I("chev")}</span></button>
       <div class="vlist" id="vlist">${checks(d).map(r=>`<div class="vi">${r[2]?OK:NO}<div><b>${r[0]}</b><span class="muted">${esc(r[1])}</span></div></div>`).join("")}</div></div>
       <div class="card" style="margin-top:10px;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b class="disp" style="font-size:16px">Nasan near you</b><button class="pill" id="loc">${I("pin",1.5,13)}Use my location</button></div>
-      <div id="map"></div><a class="b-out" style="width:100%;margin-top:10px" target="_blank" rel="noopener" href="${mapsUrl(nearest()[0])}">${I("route",1.5,15)}Directions to ${esc(nearest()[0].name)}</a><p class="muted" style="font-size:11px;margin-top:8px">Distances ${locLabel}. Opens ${IOS?"Apple Maps":"Google Maps"}.</p>
-      <div style="margin-top:2px">${nearest().slice(0,3).map((s,i)=>`<div class="stn"><span class="k">${i+1}</span><div style="flex:1;min-width:0"><div class="nm">${esc(s.name)}</div><div class="ds">${s.km.toFixed(1)} km, about ${Math.max(2,Math.round(s.km*2.4))} min</div></div>
+      <div id="map"></div><a class="b-out" style="width:100%;margin-top:10px" target="_blank" rel="noopener" href="${mapsUrl(nearest()[0])}">${I("route",1.5,15)}Directions to ${esc(nearest()[0].name)}</a><p class="muted" style="font-size:11px;margin-top:8px">Distances ${locLabel}. Opens ${IOS?"Apple Maps":"Google Maps"}.${nearest().filter(s=>s.km>=60).length?" Also at "+nearest().filter(s=>s.km>=60).map(s=>esc(s.name)).join(" and ")+".":""}</p>
+      <div style="margin-top:2px">${nearby().slice(0,3).map((s,i)=>`<div class="stn"><span class="k">${i+1}</span><div style="flex:1;min-width:0"><div class="nm">${esc(s.name)}</div><div class="ds">${s.km<60?s.km.toFixed(1)+" km, about "+Math.max(2,Math.round(s.km*2.4))+" min":Math.round(s.km)+" km"} · ${esc(s.addr.split(",")[0])}</div></div>
         <a class="b-out" style="height:34px;width:34px;padding:0" target="_blank" rel="noopener" href="${mapsUrl(s)}" aria-label="Directions to ${esc(s.name)}">${I("route",1.5,15)}</a>
         <button class="b-dark" style="height:34px;padding:0 12px;font-size:12.5px" data-fill="${s.id}">Fill up</button></div>`).join("")}</div></div>
       <div class="card" style="margin-top:10px;padding:4px 14px"><p class="t-l" style="padding:10px 0 2px">Recent</p>${S.tx.filter(t=>t.driver===d.id).sort((a,b)=>b.t-a.t).slice(0,3).map(t=>`<div class="act"><span class="muted" style="display:inline-flex">${I("pump")}</span><div style="flex:1"><b>Nasan ${esc(ST(t.station).name)}</b><div class="muted" style="font-size:11px">${dstr(t.t)}, ${hhmm(t.t)}, ${t.litres} L</div></div><b>${money0(t.amount)}</b></div>`).join("")}</div>`;
@@ -536,13 +537,15 @@ function renderPhone(){
 function checks(d){return[["Identity","ID confirmed",true],["Licence and PrDP",d.status==="hold"?"PrDP expired on 2 December":"Valid",d.status!=="hold"],["Car",d.car+", "+d.plate,true],["Tuyeni account",d.status==="active"?grp(String(d.trips))+" trips completed":"Paused until the PrDP is renewed",d.status==="active"]]}
 function drawQR(code){const q=$("#qr");if(!q)return;q.innerHTML="";try{new QRCode(q,{text:"TUYENI-FUEL:"+code,width:156,height:156,colorDark:"#0E1420",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch(e){q.innerHTML=`<div style="width:156px;height:156px;border-radius:8px;border:1px solid var(--a-line);display:grid;place-items:center;color:var(--a-3)">${I("qr",1.2,72)}</div>`}}
 function drawMap(){const m=$("#map");if(!m)return;
-  if(typeof L==="undefined"){m.className="mapfb";m.innerHTML=fallbackMap();return}
-  if(mapObj){mapObj.remove();mapObj=null}
-  mapObj=L.map(m,{zoomControl:false,attributionControl:false,scrollWheelZoom:false}).setView([here.lat,here.lng],12.3);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{maxZoom:19}).addTo(mapObj);
-  nearest().forEach((s,i)=>L.circleMarker([s.lat,s.lng],{radius:i===0?7:5,color:"#fff",weight:2,fillColor:i===0?"#1A5FE8":"#0E1420",fillOpacity:1}).addTo(mapObj));
-  L.circleMarker([here.lat,here.lng],{radius:6,color:"#fff",weight:3,fillColor:"#3DD4F5",fillOpacity:1}).addTo(mapObj)}
-function fallbackMap(){const near=nearest(),xs=STATIONS.map(s=>s.lng),ys=STATIONS.map(s=>s.lat),x0=Math.min(...xs)-.01,x1=Math.max(...xs)+.01,y0=Math.min(...ys)-.01,y1=Math.max(...ys)+.01;
+  if(!(window.google&&google.maps&&google.maps.Map)){m.className="mapfb";m.innerHTML=fallbackMap();return}
+  const near=nearby(),bnd=new google.maps.LatLngBounds();bnd.extend(here);
+  const dot=(c,sc)=>({path:google.maps.SymbolPath.CIRCLE,scale:sc,fillColor:c,fillOpacity:1,strokeColor:"#fff",strokeWeight:2.5});
+  mapObj=new google.maps.Map(m,{center:here,zoom:13,disableDefaultUI:true,gestureHandling:"cooperative",clickableIcons:false,keyboardShortcuts:false});
+  near.forEach((s,i)=>{const mk=new google.maps.Marker({position:{lat:s.lat,lng:s.lng},map:mapObj,title:"Nasan "+s.name,icon:dot(i?"#0E1420":"#1A5FE8",i?7:9)});mk.addListener("click",()=>openSheet(s.id));bnd.extend({lat:s.lat,lng:s.lng})});
+  new google.maps.Marker({position:here,map:mapObj,title:"You",icon:dot("#3DD4F5",7),zIndex:99});
+  mapObj.fitBounds(bnd,28)}
+window.__gmReady=()=>{if(dv==="home")drawMap()};
+function fallbackMap(){const near=nearby(),xs=near.map(s=>s.lng).concat(here.lng),ys=near.map(s=>s.lat).concat(here.lat),x0=Math.min(...xs)-.01,x1=Math.max(...xs)+.01,y0=Math.min(...ys)-.01,y1=Math.max(...ys)+.01;
   const X=v=>(v-x0)/(x1-x0)*296+1,Y=v=>(y1-v)/(y1-y0)*148+1;
   return `<svg viewBox="0 0 298 150" width="100%" height="100%"><path d="M0 70 C80 60 120 90 298 75M150 0 C140 50 160 100 150 150M40 150 C90 100 200 120 260 0" stroke="#DCE4EE" stroke-width="5" fill="none"/>${near.map((s,i)=>`<circle cx="${X(s.lng)}" cy="${Y(s.lat)}" r="${i?4.5:6}" fill="${i?"#0E1420":"#1A5FE8"}" stroke="#fff" stroke-width="2"/>`).join("")}<circle cx="${X(here.lng)}" cy="${Y(here.lat)}" r="5" fill="#3DD4F5" stroke="#fff" stroke-width="2.5"/></svg>`}
 function openSheet(sid){
@@ -677,7 +680,7 @@ setInterval(()=>{const t=hhmm(Date.now());$("#clk").textContent=t;$("#tclk").tex
   const k=activeTok(S.driver);if(k&&dv==="code"){const l=Math.max(0,k[1].exp-Date.now()),c=$("#cd");if(c)c.textContent=Math.floor(l/60000)+":"+String(Math.floor(l/1000)%60).padStart(2,"0");const b=document.querySelector(".tbar i");if(b)b.style.width=(l/TTL*100)+"%";if(l<=0)renderPhone()}},1000);
 
 const stage=$("#stage");let homes=null,abort=false;
-function setView(v){stage.dataset.view=v;stage.querySelectorAll(".stabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v||(innerWidth>=900&&v==="till"&&b.dataset.v==="phone")));$(".sbody").scrollTop=0;if(v!=="board"&&mapObj)setTimeout(()=>mapObj&&mapObj.invalidateSize(),60)}
+function setView(v){stage.dataset.view=v;stage.querySelectorAll(".stabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v||(innerWidth>=900&&v==="till"&&b.dataset.v==="phone")));$(".sbody").scrollTop=0;}
 function enterStage(){if(homes)return;const dv_=document.querySelector(".devices"),bd=$("#f-board");
   homes=[[dv_,dv_.parentNode,dv_.nextSibling],[bd,bd.parentNode,bd.nextSibling]];
   $("#s-devices").appendChild(dv_);$("#s-board").appendChild(bd);stage.hidden=false;document.body.style.overflow="hidden";setView("phone");
@@ -685,7 +688,7 @@ function enterStage(){if(homes)return;const dv_=document.querySelector(".devices
 function exitStage(){if(!homes)return;abort=true;homes.forEach(([n,par,nx])=>par.insertBefore(n,nx));homes=null;stage.hidden=true;document.body.style.overflow="";
   ["f-phone","f-till","f-board"].forEach(i=>document.getElementById(i).classList.remove("hl"));
   try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
-  if(mapObj)setTimeout(()=>mapObj&&mapObj.invalidateSize(),60)}
+}
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&homes&&stage.dataset.fs==="1")exitStage();stage.dataset.fs=document.fullscreenElement?"1":""});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&homes)exitStage()});
 $("#sclose").onclick=exitStage;$("#tryit").onclick=()=>{enterStage();setStep(0)};
@@ -696,11 +699,11 @@ async function play(){
   if(playing)return;enterStage();playing=true;abort=false;const btns=[$("#play"),$("#splay")];btns.forEach(b=>b.disabled=true);
   try{
     Object.values(S.tokens).forEach(k=>{if(k.status==="open"||k.status==="checking")k.status="cancelled"});
-    S.driver="d1";S.till="ind";dv="home";resetTill(true);save();renderAll();await wait(700);
+    S.driver="d1";S.till="tal";dv="home";resetTill(true);save();renderAll();await wait(700);
     setStep(1,true);glow("f-phone",true);await wait(1500);
     const vb=$("#vbtn");if(vb)vb.click();await wait(1900);
-    openSheet("ind");await wait(1200);pick=400;openSheet("ind");await wait(1400);
-    const code=issue("ind",400);await wait(2600);glow("f-phone",false);
+    openSheet("tal");await wait(1200);pick=400;openSheet("tal");await wait(1400);
+    const code=issue("tal",400);await wait(2600);glow("f-phone",false);
     glow("f-till",true);C.code=code;renderTill();await wait(900);check();await wait(2500);
     C.step="amount";setStep(4,true);renderTill();await wait(500);{const k=document.querySelector("#till .keys");k&&k.scrollIntoView({block:"center",behavior:"smooth"})}await wait(900);
     for(const ch of "350"){C.amount+=ch;renderTill();await wait(340)}await wait(800);
