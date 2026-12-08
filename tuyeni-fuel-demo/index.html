@@ -5,592 +5,648 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0A0E16">
-<title>Tuyeni Pay × Nasan · demo</title>
+<title>Fuel at Nasan | Tuyeni</title>
+<link rel="icon" href="assets/t-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..700&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- Photography: Windhoek at night, Hp.Baumeler, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Windhoek_at_night.jpg ; B1 road, Pavel Špindler, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Na_silnici_B1,_oblast_Karas_-_Namibie_-_panoramio.jpg -->
 <style>
 :root{
-  --canvas:#0A0E16; --ink:#0E1420; --panel:#121A28; --panel2:#182233; --line:#223047; --line2:#2C3B55;
+  --canvas:#0A0E16; --ink:#0E1420; --panel:#121A28; --card:#0D1320;
+  --line:rgba(231,237,244,.09); --line-strong:rgba(231,237,244,.18);
   --paper:#F4F7FB; --mist:#A3ABB8; --muted:#6B7380;
-  --cyan:#3DD4F5; --royal:#1A5FE8; --amber:#F5A623; --ok:#3DD6A3; --bad:#F2545B; --warn:#F5C04A;
-  --r:18px;
+  --cyan:#3DD4F5; --royal:#1A5FE8;
+  --a-bg:#F4F7FB; --a-line:#E7EDF4; --a-line2:#EEF2F7; --a-ink:#0E1420; --a-2:#4A5263; --a-3:#6B7380; --a-red:#E5484D; --a-green:#118A5C;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--canvas);color:var(--paper);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+html{background:var(--canvas);color-scheme:dark;scroll-behavior:smooth}
+body{background:var(--canvas);color:#fff;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:'ss01' on,'cv11' on}
+::selection{background:var(--royal);color:#fff}
+a{color:inherit;text-decoration:none}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.wrap{width:100%;max-width:1360px;margin:0 auto;padding:0 24px}
+@media(min-width:640px){.wrap{padding:0 40px}}
+@media(min-width:1024px){.wrap{padding:0 64px}}
+.label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.18em;color:var(--muted)}
+.display{font-family:'Inter Tight',Inter,sans-serif;font-weight:500;letter-spacing:-.035em;line-height:.96;text-wrap:balance}
+.h2{font-family:'Inter Tight',Inter,sans-serif;font-weight:500;font-size:34px;line-height:1.05;letter-spacing:-.03em;color:#fff;text-wrap:balance}
+@media(min-width:640px){.h2{font-size:44px}}@media(min-width:1024px){.h2{font-size:56px}}
+.lede{font-size:17px;line-height:1.7;color:var(--mist)}@media(min-width:640px){.lede{font-size:19px}}
 .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
-.h{font-family:'Inter Tight',Inter,sans-serif;letter-spacing:-.01em}
-.muted{color:var(--mist)} .faint{color:var(--muted)}
-.ok{color:var(--ok)} .bad{color:var(--bad)} .amber{color:var(--amber)}
+.jewel{background-image:linear-gradient(135deg,#3DD4F5,#1A5FE8)}
+.btn{display:inline-flex;height:44px;align-items:center;justify-content:center;gap:12px;border-radius:2px;padding:0 20px;font-size:13px;font-weight:500;letter-spacing:.02em;transition:background-color .2s,border-color .2s;white-space:nowrap}
+.btn-solid{background:#fff;color:var(--ink)}.btn-solid:hover{background:rgba(244,247,251,.9)}
+.btn-line{border:1px solid var(--line-strong);color:#fff}.btn-line:hover{border-color:rgba(255,255,255,.5)}
+.btn:disabled{opacity:.5;cursor:default}
+.ico{width:16px;height:16px;flex:none}
 
-/* top bar */
-.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:16px;padding:14px 22px;background:rgba(10,14,22,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;font-family:'Inter Tight';font-weight:800;font-size:18px;white-space:nowrap}
-.tmark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--royal),var(--cyan));display:grid;place-items:center;font-weight:800;color:#fff;font-size:16px}
-.brand .x{color:var(--amber);font-weight:700}
-.pill{font-size:12px;color:var(--mist);border:1px solid var(--line2);border-radius:20px;padding:4px 10px;white-space:nowrap}
-.views{margin-left:auto;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
-.views button{padding:7px 14px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--mist)}
-.views button.on{background:var(--paper);color:var(--canvas)}
-.play{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:12px;background:linear-gradient(135deg,var(--royal),var(--cyan));color:#fff;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 6px 24px rgba(26,95,232,.35)}
-.play:disabled{opacity:.6}
+header.top{position:fixed;inset:0 0 auto 0;z-index:50;border-bottom:1px solid transparent;transition:background-color .3s,border-color .3s}
+header.top.scrolled{background:rgba(10,14,22,.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:var(--line)}
+header .in{display:flex;height:72px;align-items:center;justify-content:space-between}
+.mark{display:inline-flex;align-items:center;gap:12px}
+.mark img{height:21px;width:auto}
+.mark span{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.22em;line-height:1}
+.hnav{display:flex;align-items:center;gap:36px}
+.hnav a.n{font-size:13px;letter-spacing:.02em;color:var(--mist);transition:color .2s}
+.hnav a.n:hover{color:#fff}
+@media(max-width:960px){.hnav a.n{display:none}}
 
-/* caption for guided demo */
-.caption{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;z-index:80;background:var(--paper);color:var(--canvas);padding:13px 20px;border-radius:16px;font-weight:600;font-size:15px;box-shadow:0 18px 50px rgba(0,0,0,.5);transition:.35s;max-width:min(680px,92vw);text-align:center}
-.caption.on{opacity:1;transform:translateX(-50%)}
-.caption b{color:var(--royal)}
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;overflow:hidden}
+.hero .photo{position:absolute;inset:0;background:url(assets/photo-windhoek-night.jpg) 50% 55%/cover no-repeat;filter:brightness(1.05) contrast(1.05)}
+.hero .s1{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,14,22,.94) 0%,rgba(10,14,22,.74) 40%,rgba(10,14,22,.15) 75%,rgba(10,14,22,0) 100%)}
+.hero .s2{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,22,.45) 0%,rgba(10,14,22,0) 16%,rgba(10,14,22,0) 40%,rgba(10,14,22,.55) 70%,rgba(10,14,22,.95) 90%,#0A0E16 100%)}
+.hero .grain{position:absolute;inset:0;opacity:.055;mix-blend-mode:overlay;background:url(assets/grain.png)}
+.hero .content{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;padding-top:72px}
+.hero .mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:56px 0}
+.hero h1{margin-top:36px;font-size:54px;color:#fff;line-height:.98}
+@media(min-width:640px){.hero h1{font-size:88px}}@media(min-width:1280px){.hero h1{font-size:112px}}
+.hero p.l{margin-top:32px;max-width:34rem;font-size:16.5px;line-height:1.65;color:rgba(255,255,255,.8);text-shadow:0 1px 18px rgba(10,14,22,.9)}
+@media(min-width:640px){.hero p.l{font-size:19px}}
+.hero .ctas{margin-top:40px;display:flex;flex-wrap:wrap;gap:12px}
+.hin{animation:hin 1.1s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
+@keyframes hin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.doors{display:grid;padding-bottom:40px}
+@media(min-width:640px){.doors{grid-template-columns:1fr 1fr;column-gap:32px}}
+@media(min-width:1280px){.doors{grid-template-columns:repeat(4,1fr);column-gap:0}}
+.door{position:relative;display:flex;align-items:center;gap:16px;border-top:1px solid rgba(255,255,255,.15);padding:20px 0;transition:background-color .3s}
+@media(min-width:1280px){.door{padding:20px}.door:first-child{padding-left:0}}
+.door:hover{background:rgba(255,255,255,.03)}
+.door .bar{position:absolute;left:0;right:0;top:-1px;height:1px;transform:scaleX(0);transform-origin:left;transition:transform .5s ease-out}
+.door:hover .bar{transform:scaleX(1)}
+.door .n{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,.45)}
+.door .t{flex:1;min-width:0}
+.door .t b{display:block;font-family:'Inter Tight',Inter,system-ui,sans-serif;font-size:19px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.door .t span{display:block;margin-top:4px;font-size:13.5px;color:var(--mist)}
+.door .c{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.15);display:grid;place-items:center;transition:.3s;flex:none}
+.door:hover .c{background:#fff;color:var(--ink);border-color:transparent}
 
-/* stage */
-.stage{display:grid;grid-template-columns:390px 420px minmax(520px,1fr);gap:26px;padding:26px 22px 60px;max-width:1560px;margin:0 auto;align-items:start}
-.col h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mist);margin:0 0 12px 4px;display:flex;align-items:center;gap:8px}
-.col h4 .n{width:22px;height:22px;border-radius:50%;background:var(--panel2);border:1px solid var(--line2);display:grid;place-items:center;font-size:11px;color:var(--paper);letter-spacing:0}
-.single .col{display:none} .single .col.show{display:block}
-.single.stage{grid-template-columns:minmax(0,520px);justify-content:center}
-.single .console{min-height:0}
+section.sec{position:relative;border-top:1px solid var(--line);padding-bottom:96px}
+.sechead{display:grid;gap:24px;padding-top:80px}
+@media(min-width:640px){.sechead{padding-top:112px}}
+@media(min-width:1024px){.sechead{grid-template-columns:5fr 7fr}.sechead .label{padding-top:16px}}
+.sechead .label{display:flex;align-items:center;gap:12px;align-self:start}
+.sechead .label .num{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,.7);letter-spacing:0}
+.sechead p.lede{margin-top:20px;max-width:40rem}
+.panel{position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--line);background:var(--card);box-shadow:0 30px 80px -40px rgba(0,0,0,.9);margin-top:56px}
+.panel .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 80% at 80% 50%,rgba(26,95,232,.16),transparent 70%)}
+.panel .topline{position:absolute;left:0;right:0;top:0;height:1px;opacity:.7}
+.panel .inner{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:40px;padding:24px}.panel .inner>*{min-width:0}
+@media(min-width:640px){.panel .inner{padding:40px}}
+@media(min-width:1180px){.panel .inner{grid-template-columns:300px 1fr;gap:40px;padding:48px}}
+.note{margin-top:16px;text-align:center;font-size:11px;letter-spacing:.04em;color:var(--muted)}
 
-/* device frames */
-.phone{width:390px;max-width:100%;height:800px;border-radius:44px;background:#05070B;border:10px solid #1B2433;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 1px #2A3547;overflow:hidden;position:relative;display:flex;flex-direction:column}
-.single .phone{margin:0 auto}
-.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:110px;height:28px;border-radius:20px;background:#000;z-index:5}
-.pscroll{flex:1;overflow-y:auto;padding:46px 16px 20px;scrollbar-width:none}
-.pscroll::-webkit-scrollbar{display:none}
-.till{width:430px;max-width:100%;border-radius:26px;background:#0B1019;border:10px solid #1B2433;box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden}
-.single .till{margin:0 auto}
-.tillhead{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:linear-gradient(90deg,#1c1407,#0B1019);border-bottom:1px solid var(--line)}
-.nasanmark{display:flex;align-items:center;gap:9px;font-family:'Inter Tight';font-weight:800;letter-spacing:.12em;font-size:15px}
-.nasanmark i{width:24px;height:24px;border-radius:7px;background:var(--amber);display:block}
-.tillbody{padding:16px 18px 20px;min-height:700px}
-.console{background:var(--ink);border:1px solid var(--line);border-radius:24px;padding:22px;min-height:800px}
+.steps{margin-top:24px}
+.step{position:relative;display:grid;grid-template-columns:28px 1fr;gap:12px;padding:16px 0;border-top:1px solid var(--line);transition:opacity .3s}
+.step:last-child{border-bottom:1px solid var(--line)}
+.step .sn{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,.45);padding-top:4px}
+.step b{display:block;font-family:'Inter Tight',Inter,system-ui,sans-serif;font-weight:600;font-size:17px;letter-spacing:-.015em}
+.step span.d{display:block;margin-top:3px;font-size:13.5px;line-height:1.55;color:var(--mist)}
+.step .on{position:absolute;left:0;top:-1px;height:1px;width:100%;transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.step.active .on{transform:scaleX(1)}
+.step.active .sn{color:#fff}
+.steps.running .step:not(.active){opacity:.4}
+.ctrl{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px}
+.refuse{margin-top:32px}
+.refuse p{font-size:13px;color:var(--mist);margin-bottom:12px}
+.refuse .rs{display:flex;flex-wrap:wrap;gap:8px}
+.refuse button{font-size:12.5px;padding:7px 13px;border:1px solid var(--line-strong);border-radius:999px;color:rgba(255,255,255,.85);transition:border-color .2s}
+.refuse button:hover{border-color:rgba(255,255,255,.5)}
 
-/* cards */
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.card+.card{margin-top:12px}
-.lbl{font-size:12px;color:var(--mist);font-weight:500}
-.big{font-family:'Inter Tight';font-weight:800;font-size:38px;letter-spacing:-.02em;line-height:1.05}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:14px;font-weight:700;background:var(--panel2);border:1px solid var(--line2)}
-.btn.pri{background:var(--amber);color:#1a1205;border-color:var(--amber)}
-.btn.blue{background:linear-gradient(135deg,var(--royal),var(--cyan));color:#fff;border:0}
-.btn.ghost{background:transparent}
-.btn.full{width:100%}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:20px;padding:4px 10px;background:var(--panel2);border:1px solid var(--line2);color:var(--mist)}
-.chip.ok{color:var(--ok);border-color:rgba(61,214,163,.35);background:rgba(61,214,163,.08)}
-.chip.bad{color:var(--bad);border-color:rgba(242,84,91,.35);background:rgba(242,84,91,.08)}
-.chip.amb{color:var(--amber);border-color:rgba(245,166,35,.35);background:rgba(245,166,35,.08)}
+.devices{display:flex;gap:24px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.frame{border-radius:22px;background:rgba(255,255,255,.04);padding:6px;box-shadow:0 60px 120px -40px rgba(0,0,0,.85),0 0 0 1px rgba(231,237,244,.10);transition:box-shadow .4s}
+.frame.phone{border-radius:44px;padding:7px}
+.frame.hl{box-shadow:0 60px 120px -40px rgba(0,0,0,.85),0 0 0 1px rgba(61,212,245,.6)}
+.cap{margin-top:12px;text-align:center;font-size:11px;letter-spacing:.04em;color:var(--muted)}
 
-/* driver */
-.dtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.who{display:flex;align-items:center;gap:10px}
-.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-family:'Inter Tight';background:linear-gradient(135deg,#2a3a58,#1a2436);color:var(--cyan)}
-.av.lg{width:58px;height:58px;border-radius:16px;font-size:22px}
-.wallet{border-radius:22px;padding:18px;background:radial-gradient(120% 140% at 100% 0%,rgba(61,212,245,.35),transparent 55%),linear-gradient(135deg,#1747c2,#0f2c78);border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden}
-.wallet .big{font-size:40px}
-.wallet .sub{display:flex;flex-wrap:wrap;gap:4px 14px;white-space:nowrap;margin-top:10px;font-size:12.5px;color:rgba(244,247,251,.8)}
-.verified{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(61,214,163,.08);border:1px solid rgba(61,214,163,.25);font-size:13px;font-weight:600;color:var(--ok);width:100%;text-align:left}
-.verified span{margin-left:auto;color:var(--mist);font-weight:500}
-.checks{margin-top:8px;display:none}
-.checks.on{display:block}
-.ck{display:flex;align-items:center;gap:10px;padding:7px 2px;font-size:13px}
-.ck svg{flex:none}
-#map{height:190px;border-radius:14px;margin:10px 0 4px;background:#0d1522;border:1px solid var(--line)}
-.leaflet-container{background:#0d1522}
-.st{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
-.st:first-child{border-top:0}
-.st .num{width:30px;height:30px;border-radius:10px;background:rgba(245,166,35,.12);color:var(--amber);display:grid;place-items:center;font-weight:800;flex:none}
-.st .nm{font-weight:600;font-size:14px}
-.st .ds{font-size:12px;color:var(--mist)}
-.sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--line2);border-radius:26px 26px 0 0;padding:18px 16px 24px;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.app{font-family:Inter,system-ui,sans-serif;color:var(--a-ink);background:var(--a-bg);font-variant-numeric:tabular-nums;text-align:left}
+.app .t-l{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--a-3)}
+.app .muted{color:var(--a-3)}
+.app .c2{color:var(--a-2)}
+.app .card{background:#fff;border:1px solid var(--a-line);border-radius:14px}
+.app .disp{font-family:'Inter Tight',Inter,sans-serif;font-weight:600;letter-spacing:-.02em}
+.app .b-dark{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;background:var(--a-ink);color:#fff;font-size:13.5px;font-weight:600}
+.app .b-dark:disabled{opacity:.3;cursor:not-allowed}
+.app .b-out{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--a-line);background:#fff;color:var(--a-ink);font-size:13.5px;font-weight:600}
+.app .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:1px solid var(--a-line);background:#fff;padding:5px 10px;font-size:11.5px;color:var(--a-2);white-space:nowrap}
+.app .pill.dark{background:var(--a-ink);color:#fff;border-color:var(--a-ink)}
+.app .red{color:var(--a-red)}
+
+.phone .scr{width:330px;height:690px;border-radius:37px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.phone .sb{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:12px;font-weight:600}
+.phone .isl{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:92px;height:26px;border-radius:14px;background:#0A0E16}
+.phone .body{flex:1;overflow-y:auto;padding:4px 16px 18px;scrollbar-width:none}
+.phone .body::-webkit-scrollbar{display:none}
+.apphead{display:flex;align-items:center;justify-content:space-between;padding:4px 0 14px}
+.apphead .m{display:flex;align-items:center;gap:8px}
+.apphead .m img{height:14px}
+.apphead .m span{font-size:11px;font-weight:700;letter-spacing:.2em}
+.wal{padding:18px;border-radius:16px;background:var(--a-ink);color:#fff;position:relative;overflow:hidden}
+.wal .jl{position:absolute;left:0;right:0;top:0;height:2px}
+.wal .amt{font-family:'Inter Tight',Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.03em;font-size:36px;line-height:1.05;margin-top:6px}
+.wal .row{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:rgba(255,255,255,.55)}
+.wal .row b{display:block;color:#fff;font-size:12.5px;font-weight:600;margin-top:2px;white-space:nowrap}
+.vrow{display:flex;align-items:center;gap:8px;width:100%;padding:12px 14px;text-align:left;font-size:12.5px}
+.vrow .chev{margin-left:auto;color:var(--a-3);transition:transform .2s;display:inline-flex}
+.vrow.open .chev{transform:rotate(180deg)}
+.vlist{display:none;padding:0 14px 10px}
+.vlist.on{display:block}
+.vi{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--a-line2);font-size:12px;line-height:1.4}
+.vi b{display:block;font-size:12.5px}
+#map{height:150px;border-radius:12px;margin-top:12px;background:#E7EDF4;border:1px solid var(--a-line);overflow:hidden}
+.leaflet-container{background:#E7EDF4;font-family:Inter}
+.mapfb{height:150px;border-radius:12px;margin-top:12px;border:1px solid var(--a-line);background:#EEF2F7;position:relative;overflow:hidden}
+.stn{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--a-line2)}
+.stn:first-child{border-top:0}
+.stn .k{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:var(--a-3);width:14px}
+.stn .nm{font-size:13.5px;font-weight:600}
+.stn .ds{font-size:11.5px;color:var(--a-3);margin-top:1px}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -20px 40px rgba(14,20,32,.18);padding:12px 18px 26px;transform:translateY(105%);transition:transform .35s cubic-bezier(.22,1,.36,1)}
 .sheet.on{transform:none}
-.amts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
-.amts button{padding:12px 0;border-radius:12px;background:var(--panel2);border:1px solid var(--line2);font-weight:700}
-.amts button.on{background:var(--amber);color:#1a1205;border-color:var(--amber)}
-.codebox{text-align:center;padding:18px 12px;border-radius:20px;background:var(--paper);color:var(--canvas)}
-.code{font-family:'JetBrains Mono';font-weight:700;font-size:44px;letter-spacing:.18em;margin:4px 0}
-#qr{display:flex;justify-content:center;margin:8px 0 4px}
-#qr img,#qr canvas{width:132px!important;height:132px!important}
-.ring{height:6px;border-radius:3px;background:#dfe5ee;overflow:hidden;margin-top:10px}
-.ring i{display:block;height:100%;background:var(--royal);transition:width 1s linear}
-.wait{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:13px;color:var(--mist)}
-.dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--cyan);margin:0 2px;animation:b 1.2s infinite}
-.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
-@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
-.receipt{border-radius:20px;background:var(--paper);color:var(--canvas);padding:18px;position:relative}
-.receipt .tick{width:54px;height:54px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:0 auto 8px}
-.rl{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #cfd6e2;font-size:13.5px}
-.rl:last-child{border-bottom:0}
-.rl span{color:#59606c}
-.act{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
-.act:first-child{border-top:0}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--a-line);margin:0 auto 16px}
+.amts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 10px}
+.amts button{height:46px;border-radius:10px;border:1px solid var(--a-line);background:#fff;font-weight:600;font-size:14.5px;color:var(--a-ink)}
+.amts button.on{background:var(--a-ink);color:#fff;border-color:var(--a-ink)}
+.amts button:disabled{opacity:.3}
+.codecard{padding:20px 16px;text-align:center}
+#qr{display:flex;justify-content:center;margin:14px 0 10px}
+#qr img,#qr canvas{width:156px!important;height:156px!important}
+.code{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:600;font-size:32px;letter-spacing:.16em}
+.tbar{height:3px;border-radius:2px;background:var(--a-line2);overflow:hidden;margin-top:14px}
+.tbar i{display:block;height:100%;transition:width 1s linear}
+.waiting{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-size:12px;color:var(--a-2)}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--royal);animation:pu 1.4s infinite;display:inline-block}
+@keyframes pu{0%,100%{opacity:.25}50%{opacity:1}}
+.rcpt .row2{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--a-line2);font-size:12.5px}
+.act{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--a-line2);font-size:12.5px}
 
-/* cashier */
-.codein{display:flex;gap:8px}
-.codein input{flex:1;min-width:0;background:#070b12;border:1px solid var(--line2);border-radius:14px;padding:14px;font-family:'JetBrains Mono';font-size:24px;letter-spacing:.3em;text-align:center;outline:none}
-.codein input:focus{border-color:var(--cyan)}
-.vlist .ck{opacity:0;transform:translateY(4px);transition:.25s}
-.vlist .ck.in{opacity:1;transform:none}
-.plate{display:inline-flex;align-items:center;gap:10px;background:#fdfdf7;color:#111;border:3px solid #111;border-radius:8px;padding:6px 14px;font-family:'JetBrains Mono';font-weight:700;font-size:24px;letter-spacing:.08em}
-.plate small{font-size:10px;font-family:Inter;font-weight:700;letter-spacing:.06em;color:#1a5fe8;writing-mode:vertical-rl;transform:rotate(180deg)}
-.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.keypad button{padding:14px 0;border-radius:12px;background:var(--panel2);border:1px solid var(--line2);font-size:20px;font-weight:700}
-.amtshow{font-family:'Inter Tight';font-weight:800;font-size:40px;text-align:center;padding:8px 0}
-.alertbox{border-radius:16px;padding:14px;display:flex;gap:12px;align-items:flex-start}
-.alertbox.bad{background:rgba(242,84,91,.1);border:1px solid rgba(242,84,91,.35)}
-.alertbox.ok{background:rgba(61,214,163,.1);border:1px solid rgba(61,214,163,.35)}
-.alertbox b{display:block;font-size:15px}
-.probs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.probs button{font-size:12px;padding:6px 10px;border-radius:20px;border:1px dashed var(--line2);color:var(--mist)}
-.slip{font-family:'JetBrains Mono';font-size:12.5px;background:#f7f5ef;color:#222;border-radius:4px;padding:14px 16px;line-height:1.6;box-shadow:0 8px 20px rgba(0,0,0,.4);position:relative}
-.slip:after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:radial-gradient(circle at 6px -2px,transparent 6px,#f7f5ef 6.5px) 0 0/12px 8px repeat-x}
-.slip .c{text-align:center}
+.till .scr{width:380px;border-radius:16px;overflow:hidden;height:690px;display:flex;flex-direction:column}
+.tillbar{display:flex;align-items:center;justify-content:space-between;height:52px;flex:none;padding:0 18px;background:var(--a-ink);color:#fff}
+.nasan{font-size:13px;font-weight:700;letter-spacing:.26em}
+.tillbar .r{display:flex;align-items:center;gap:14px;font-size:12px;color:rgba(255,255,255,.65)}
+.tillbody{padding:16px;flex:1;overflow-y:auto;scrollbar-width:none}
+.tillbody::-webkit-scrollbar{display:none}
+.codein{display:flex;gap:8px;margin-top:14px}
+.codein input{flex:1;min-width:0;height:54px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-bg);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:22px;letter-spacing:.32em;text-align:center;outline:none;color:var(--a-ink)}
+.codein input:focus{border-color:var(--royal)}
+.chk{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--a-line2);font-size:13px;opacity:0;transform:translateY(3px);transition:.25s}
+.chk:first-child{border-top:0}
+.chk.in{opacity:1;transform:none}
+.plate{display:inline-flex;align-items:center;gap:10px;border:2px solid var(--a-ink);border-radius:6px;padding:5px 12px;font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:600;font-size:20px;letter-spacing:.06em;background:#fff;white-space:nowrap}
+.plate small{font-family:Inter,system-ui,sans-serif;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--a-3)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.keys button{height:44px;border-radius:10px;border:1px solid var(--a-line);background:#fff;font-size:17px;font-weight:600;color:var(--a-ink)}
+.bigamt{font-family:'Inter Tight',Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.03em;font-size:38px;text-align:center;margin-top:4px}
+.msg{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:12.5px;line-height:1.5;margin-top:14px}
+.msg b{display:block;font-size:13.5px;margin-bottom:2px}
+.msg.bad{background:#FDF1F1;border:1px solid #F6D3D4}
+.msg.good{background:#EEF8F3;border:1px solid #CFEBDD}
+.slip{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;line-height:1.7;background:#fff;border:1px dashed #CBD3DE;border-radius:8px;padding:14px 16px;margin-top:12px;color:#222;white-space:pre}
 
-/* console */
-.chead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
-.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:3px}
-.seg button{padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mist)}
-.seg button.on{background:var(--paper);color:var(--canvas)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-.kpi .v{font-family:'Inter Tight';font-weight:800;font-size:24px;margin-top:2px}
-.owe{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
-.floatbar{height:12px;border-radius:6px;background:var(--panel2);overflow:hidden;margin:10px 0 6px}
-.floatbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--cyan));transition:width .6s}
-.feed .fi{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);font-size:13.5px}
-.feed .fi:first-child{border-top:0}
-.feed .fi.new{animation:flash 2.2s ease}
-@keyframes flash{0%{background:rgba(245,166,35,.25)}100%{background:transparent}}
-.bars .b b{white-space:nowrap}
-.bars .b{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;padding:6px 0;font-size:13px}
-.bars .t{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden}
-.bars .t i{display:block;height:100%;background:var(--amber);border-radius:4px}
-.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ctl>div{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--mist);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
-.ctl b{color:var(--paper);display:block;font-size:13px}
-.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}
-.foot{max-width:1560px;margin:0 auto;padding:0 22px 40px;color:var(--muted);font-size:12.5px}
-.pulse{box-shadow:0 0 0 0 rgba(61,212,245,.6);animation:pl 1.6s infinite}
-@keyframes pl{70%{box-shadow:0 0 0 14px rgba(61,212,245,0)}100%{box-shadow:0 0 0 0 rgba(61,212,245,0)}}
-.hl{outline:2px solid var(--cyan);outline-offset:3px;border-radius:14px;transition:outline-color .3s}
+.boardwrap{margin-top:56px}
+.board{display:flex;border-radius:18px;overflow:hidden;min-height:560px}
+.side{width:200px;flex:none;background:#fff;border-right:1px solid var(--a-line);padding:20px 16px;display:flex;flex-direction:column}
+.side .co{display:flex;align-items:center;gap:10px;padding:0 8px}
+.side .proj{margin-top:22px;border-radius:10px;background:var(--a-bg);padding:10px 12px}
+.side nav{margin-top:18px;display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+.side nav div{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:8px;color:var(--a-2)}
+.side nav div.on{background:var(--a-ink);color:#fff;font-weight:600}
+.side .foot{margin-top:auto;font-size:10.5px;line-height:1.6;color:var(--a-3);padding:0 8px}
+.main{flex:1;min-width:0;padding:24px 28px}
+.mhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.seg button{border-radius:999px;border:1px solid var(--a-line);background:#fff;padding:6px 12px;font-size:11.5px;color:var(--a-2);display:inline-flex;align-items:center;gap:6px}
+.seg button.on{background:var(--a-ink);border-color:var(--a-ink);color:#fff;font-weight:600}
+.tbl .tr{display:grid;grid-template-columns:120px 1fr 130px 90px;gap:14px;align-items:center;padding:12px 18px;border-top:1px solid var(--a-line2);font-size:12.5px}
+.tbl .tr:first-child{border-top:0}
+.tbl .tr.h{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--a-3);font-weight:600;padding:10px 18px}
+.tbl .tr.new{animation:nw 2.4s ease}
+@keyframes nw{0%{background:#E6F6FC}100%{background:#fff}}
+.cards3{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:14px;margin-top:14px}
+.bars .b{display:grid;grid-template-columns:108px 1fr 52px;gap:10px;align-items:center;font-size:11.5px;padding:5px 0}
+.bars .t{height:6px;border-radius:3px;background:var(--a-line2);overflow:hidden}
+.bars .t i{display:block;height:100%;border-radius:3px;background:#9AA6B6}
+.bars .b:first-child .t i{background-image:linear-gradient(135deg,#3DD4F5,#1A5FE8)}
+.flt{height:6px;border-radius:3px;background:var(--a-line2);overflow:hidden;margin:12px 0 8px}
+.flt i{display:block;height:100%;background:var(--a-ink);border-radius:3px;transition:width .6s}
 
-@media (max-width:1420px){.stage:not(.single){grid-template-columns:390px 430px;}.stage:not(.single) .console{grid-column:1/-1}}
-@media (max-width:900px){
-  .top{flex-wrap:wrap;padding:12px 14px}.views{margin-left:0;order:3;width:100%}.views button{flex:1}
-  .stage{padding:16px 10px 40px}
-  .phone{height:auto;min-height:760px;border-radius:30px;border-width:6px}
-  .kpis{grid-template-columns:1fr 1fr}.owe,.grid2,.ctl{grid-template-columns:1fr}
-  .bars .b{grid-template-columns:110px 1fr auto}
+.rows{margin-top:56px;display:grid}
+@media(min-width:900px){.rows{grid-template-columns:1fr 1fr;column-gap:64px}}
+.rw{display:grid;grid-template-columns:190px 1fr;gap:24px;padding:26px 0;border-top:1px solid var(--line)}
+.rw b{font-family:'Inter Tight',Inter,system-ui,sans-serif;font-weight:600;font-size:18px;letter-spacing:-.02em}
+.rw p{font-size:15px;line-height:1.7;color:var(--mist)}
+@media(max-width:640px){.rw{grid-template-columns:1fr;gap:6px}}
+
+.phases{margin-top:56px;display:grid;border-top:1px solid var(--line)}
+@media(min-width:900px){.phases{grid-template-columns:repeat(3,1fr)}}
+.ph{padding:32px 0;border-bottom:1px solid var(--line)}
+@media(min-width:900px){.ph{padding:36px 32px 8px 0;border-bottom:0}.ph+.ph{padding-left:32px;border-left:1px solid var(--line)}}
+.ph .n{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;color:rgba(255,255,255,.45)}
+.ph h3{font-family:'Inter Tight',Inter,system-ui,sans-serif;font-weight:500;letter-spacing:-.03em;font-size:44px;margin-top:24px}
+.ph p{margin-top:12px;font-size:15px;line-height:1.7;color:var(--mist);max-width:24rem}
+
+.closing{position:relative;overflow:hidden;border-top:1px solid var(--line)}
+.closing .photo{position:absolute;inset:0;background:url(assets/photo-road.jpg) center 60%/cover;opacity:.5}
+.closing .shade{position:absolute;inset:0;background:linear-gradient(90deg,#0A0E16 25%,rgba(10,14,22,.55) 70%,rgba(10,14,22,.25))}
+.closing .in{position:relative;padding:128px 0}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;font-size:12.5px;color:var(--muted)}
+footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+@media(max-width:1179px){.devices{justify-content:flex-start}}
+@media(max-width:780px){
+  .devices>div{width:100%}.frame{width:100%}.frame.phone{max-width:344px;margin:0 auto}.phone .scr{width:100%}.till .scr{width:100%}
+  .board{flex-direction:column}.side{width:100%;border-right:0;border-bottom:1px solid var(--a-line);padding:14px 16px}.side nav,.side .foot,.side .proj{display:none}
+  .main{padding:18px}.cards3{grid-template-columns:1fr}.tbl .tr{grid-template-columns:1fr 80px}.tbl .tr>:nth-child(1),.tbl .tr>:nth-child(3){display:none}
 }
+@media(max-width:640px){
+  .panel .inner{padding:20px 12px}.frame.phone{padding:5px;border-radius:40px}.frame{padding:4px}.phone .scr{border-radius:35px}
+  .tillbar .r span:first-child{display:none}
+  .phone .body{padding:4px 12px 16px}
+  .stn .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stn .ds{white-space:nowrap}
+}
+.vrow b,.vrow .muted{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand"><div class="tmark">T</div>Tuyeni Pay <span class="x">×</span> Nasan</div>
-  <span class="pill">Demo · sample data</span>
-  <nav class="views" id="views">
-    <button data-v="all" class="on">All three, live</button>
-    <button data-v="driver">Driver</button>
-    <button data-v="cashier">Cashier</button>
-    <button data-v="nasan">Nasan</button>
+<header class="top" id="hdr"><div class="wrap in">
+  <a href="https://tuyeni.app" class="mark" aria-label="Tuyeni home"><img src="assets/t-mark.png" alt="" width="26" height="21"><span>Tuyeni</span></a>
+  <nav class="hnav" aria-label="Page">
+    <a class="n" href="#fill-up">The fill-up</a><a class="n" href="#nasan">Nasan’s view</a><a class="n" href="#checks">Checks</a><a class="n" href="#paid">How Nasan is paid</a>
+    <a class="btn btn-line" style="height:36px;padding:0 16px" href="#fill-up" data-play>Play the fill-up</a>
   </nav>
-  <button class="play" id="play"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg>Play demo</button>
-</header>
+</div></header>
 
-<main class="stage" id="stage">
-  <section class="col show" id="c-driver">
-    <h4><span class="n">1</span>Driver’s phone · Tuyeni app</h4>
-    <div class="phone" id="phone"><div class="notch"></div><div class="pscroll" id="pscroll"></div><div class="sheet" id="sheet"></div></div>
-  </section>
-  <section class="col show" id="c-cashier">
-    <h4><span class="n">2</span>Nasan cashier · till</h4>
-    <div class="till"><div class="tillhead"><div class="nasanmark"><i></i>NASAN</div><span class="chip" id="tillclock">--:--</span></div><div class="tillbody" id="till"></div></div>
-  </section>
-  <section class="col show" id="c-nasan">
-    <h4><span class="n">3</span>Nasan finance · head office</h4>
-    <div class="console" id="console"></div>
-  </section>
+<main>
+<section class="hero">
+  <div class="photo" role="img" aria-label="Windhoek lights at night"></div>
+  <div class="s1"></div><div class="s2"></div><div class="grain"></div>
+  <div class="wrap content">
+    <div class="mid">
+      <p class="label hin" style="display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.6)"><span class="jewel" style="height:1px;width:32px"></span>Tuyeni<span style="color:rgba(255,255,255,.25)">/</span>Fuel at Nasan</p>
+      <h1 class="display hin" style="--d:80ms">Fuel at any hour.<br>Paid from earnings.</h1>
+      <p class="l hin" style="--d:200ms">Most of a driver’s earnings arrive by card, and after 5 pm they can’t get to that money. With Tuyeni, a driver fills up at any Nasan and pays from the earnings Tuyeni already holds for them. Nasan is paid by Tuyeni, in one transfer.</p>
+      <div class="ctas hin" style="--d:260ms"><a href="#fill-up" class="btn btn-solid" data-play>Play the fill-up <i data-i="arrow"></i></a><a href="#nasan" class="btn btn-line">See Nasan’s view</a></div>
+    </div>
+    <nav class="doors hin" style="--d:320ms" aria-label="On this page">
+      <a class="door" href="#fill-up"><span class="bar jewel"></span><span class="n">01</span><span class="t"><b>The fill-up</b><span>Driver’s phone and Nasan’s till</span></span><span class="c"><i data-i="arrow"></i></span></a>
+      <a class="door" href="#nasan"><span class="bar jewel"></span><span class="n">02</span><span class="t"><b>Nasan’s view</b><span>Every fill-up, as it happens</span></span><span class="c"><i data-i="arrow"></i></span></a>
+      <a class="door" href="#checks"><span class="bar jewel"></span><span class="n">03</span><span class="t"><b>Checks</b><span>Before fuel leaves the pump</span></span><span class="c"><i data-i="arrow"></i></span></a>
+      <a class="door" href="#paid"><span class="bar jewel"></span><span class="n">04</span><span class="t"><b>How Nasan is paid</b><span>Monthly, then weekly, then daily</span></span><span class="c"><i data-i="arrow"></i></span></a>
+    </nav>
+  </div>
+</section>
+
+<section class="sec" id="fill-up"><div class="wrap">
+  <div class="sechead">
+    <p class="label"><span class="num">01</span><span class="jewel" style="height:1px;width:40px"></span>The fill-up</p>
+    <div><h2 class="h2">One fill-up, from the driver’s phone to Nasan’s till.</h2>
+    <p class="lede">Try it, or press play. The phone and the till are connected: what happens on one shows up on the other.</p></div>
+  </div>
+  <div class="panel"><div class="glow"></div><div class="topline jewel"></div><div class="inner">
+    <div>
+      <p class="label">What happens</p>
+      <div class="steps" id="steps">
+        <div class="step" data-s="1"><span class="on jewel"></span><span class="sn">1</span><div><b>The driver opens Fuel</b><span class="d">Tuyeni shows what they can spend and the nearest Nasan.</span></div></div>
+        <div class="step" data-s="2"><span class="on jewel"></span><span class="sn">2</span><div><b>Money is set aside</b><span class="d">The driver picks an amount. Tuyeni holds it and issues a code that works once.</span></div></div>
+        <div class="step" data-s="3"><span class="on jewel"></span><span class="sn">3</span><div><b>The cashier checks the code</b><span class="d">Driver, account, station and money are confirmed at the till.</span></div></div>
+        <div class="step" data-s="4"><span class="on jewel"></span><span class="sn">4</span><div><b>Plate and pump amount</b><span class="d">The cashier matches the car and enters what the pump shows.</span></div></div>
+        <div class="step" data-s="5"><span class="on jewel"></span><span class="sn">5</span><div><b>Paid</b><span class="d">The driver pays from earnings. What wasn’t used goes straight back.</span></div></div>
+      </div>
+      <div class="ctrl"><button class="btn btn-solid" id="play">Play the fill-up <i data-i="play"></i></button><button class="btn btn-line" id="reset">Start again</button></div>
+      <div class="refuse"><p>Fuel is refused when something is wrong. Try one:</p>
+        <div class="rs"><button data-p="expired">Code expired</button><button data-p="funds">Not enough money</button><button data-p="plate">Wrong car</button><button data-p="susp">Permit expired</button><button data-p="reuse">Code used twice</button></div></div>
+    </div>
+    <div>
+      <div class="devices">
+        <div><div class="frame phone" id="f-phone"><div class="scr app"><div class="isl"></div><div class="sb"><span id="clk">--:--</span><span>5G</span></div><div class="body" id="phone"></div><div class="sheet" id="sheet"></div></div></div><p class="cap">Tuyeni app, driver</p></div>
+        <div><div class="frame till" id="f-till"><div class="scr app"><div class="tillbar"><span class="nasan">NASAN</span><span class="r"><span id="tillname">Independence Ave</span><span>Till 2</span><span id="tclk">--:--</span></span></div><div class="tillbody" id="till"></div></div></div><p class="cap">Nasan till, cashier</p></div>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Drivers, stations, balances and the pump price are sample data.</p>
+</div></section>
+
+<section class="sec" id="nasan"><div class="wrap">
+  <div class="sechead">
+    <p class="label"><span class="num">02</span><span class="jewel" style="height:1px;width:40px"></span>Nasan’s view</p>
+    <div><h2 class="h2">Every fill-up, as it happens.</h2>
+    <p class="lede">Head office sees each Tuyeni fill-up with driver, car, station and litres, what Tuyeni owes, and the float Tuyeni has paid in up front.</p></div>
+  </div>
+  <div class="boardwrap"><div class="frame" id="f-board"><div class="board app" id="board"></div></div>
+  <p class="note">Nasan owner view. Illustration with sample data.</p></div>
+</div></section>
+
+<section class="sec" id="checks"><div class="wrap">
+  <div class="sechead">
+    <p class="label"><span class="num">03</span><span class="jewel" style="height:1px;width:40px"></span>Checks</p>
+    <div><h2 class="h2">Nothing leaves the pump until it adds up.</h2></div>
+  </div>
+  <div class="rows">
+    <div class="rw"><b>Known drivers</b><p>Every driver is checked before fuel is allowed: ID, licence, professional driving permit and the car they drive.</p></div>
+    <div class="rw"><b>Money first</b><p>The amount is held from the driver’s earnings before the pump starts. Nasan never gives fuel on credit to a driver.</p></div>
+    <div class="rw"><b>Codes that work once</b><p>A code is for one fill-up, at one station, for five minutes.</p></div>
+    <div class="rw"><b>The right car</b><p>The cashier matches the number plate. If it doesn’t match, the code is cancelled.</p></div>
+    <div class="rw"><b>Limits</b><p>At least N$&nbsp;100 per fill-up and no more than N$&nbsp;1&nbsp;500 a day per driver.</p></div>
+    <div class="rw"><b>A full record</b><p>Every check, approval and refusal is kept, and lines up with Nasan’s till slips.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" id="paid"><div class="wrap">
+  <div class="sechead">
+    <p class="label"><span class="num">04</span><span class="jewel" style="height:1px;width:40px"></span>How Nasan is paid</p>
+    <div><h2 class="h2">One transfer from Tuyeni. More often as it grows.</h2>
+    <p class="lede">For the pilot, Tuyeni pays N$&nbsp;20&nbsp;000 into an account with Nasan before the first fill-up, so every litre is covered from day one.</p></div>
+  </div>
+  <div class="phases">
+    <div class="ph"><span class="n">01</span><h3>Monthly</h3><p>During the pilot. One payment at the start of each month, with a statement for every fill-up.</p></div>
+    <div class="ph"><span class="n">02</span><h3>Weekly</h3><p>Once the system has run without errors and payments go out automatically.</p></div>
+    <div class="ph"><span class="n">03</span><h3>Daily</h3><p>When volumes grow, so Nasan is paid for yesterday’s fuel today.</p></div>
+  </div>
+</div></section>
+
+<section class="closing"><div class="photo" role="img" aria-label="A long tarred road through open Namibian country"></div><div class="shade"></div>
+  <div class="wrap in"><p class="label">Tuyeni Lab Innovations CC, Windhoek</p>
+  <h2 class="h2" style="margin-top:24px;max-width:46rem">Made in Windhoek, for Nasan and Tuyeni drivers.</h2>
+  <div style="margin-top:40px;display:flex;flex-wrap:wrap;gap:12px"><a href="#fill-up" class="btn btn-solid" data-play>Play the fill-up <i data-i="play"></i></a><a href="https://tuyeni.app" class="btn btn-line">tuyeni.app <i data-i="ext"></i></a></div></div>
+</section>
 </main>
-<p class="foot">A demo by Tuyeni Lab Innovations CC. Drivers, stations, balances and the pump price are sample data. Fuel is paid from earnings Tuyeni already holds for the driver; Nasan is paid by Tuyeni.</p>
-<div class="caption" id="caption"></div>
+<footer><div class="wrap in"><span>Tuyeni Lab Innovations CC (Registration CC/2025/06696)</span><span>A demo with sample data. Fuel is paid from earnings Tuyeni holds for the driver; Nasan is paid by Tuyeni.</span></div></footer>
 
 <script>
 (function(){
 "use strict";
-/* ---------- helpers ---------- */
+const P={arrow:'M5 12h14M13 6l6 6-6 6',ext:'M7 17L17 7M8 7h9v9',check:'M5 12.5l4.5 4.5L19 7.5',x:'M6 6l12 12M18 6L6 18',chev:'M6 9l6 6 6-6',
+  pin:'M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',shield:'M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6zM8.8 12l2.2 2.2 4.2-4.4',
+  pump:'M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h14M7 9h6M15 8l3 3v6a1.5 1.5 0 003 0V9l-3-3',qr:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2v2h-2zM18 14h2v2h-2z',
+  dl:'M12 4v11M7 10l5 5 5-5M5 20h14',play:'M7 5l12 7-12 7z',route:'M6 19a2 2 0 100-4 2 2 0 000 4zM18 9a2 2 0 100-4 2 2 0 000 4zM6 15V9a4 4 0 014-4h2M18 9v6a4 4 0 01-4 4h-2'};
+const I=(n,w=1.5,sz=16)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="square" width="${sz}" height="${sz}" style="flex:none" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+document.querySelectorAll("i[data-i]").forEach(e=>e.outerHTML=I(e.dataset.i));
+const OK=`<span style="color:var(--a-green);display:inline-flex">${I("check",2)}</span>`,NO=`<span style="color:var(--a-red);display:inline-flex">${I("x",2)}</span>`;
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g," ");
-const money=n=>{const [i,d]=Math.abs(Number(n)).toFixed(2).split(".");return (n<0?"−":"")+"N$ "+grp(i)+"."+d};
-const money0=n=>(n<0?"−":"")+"N$ "+grp(String(Math.round(Math.abs(n))));
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,"\u202F");
+const money=n=>{const [i,d]=Math.abs(Number(n)).toFixed(2).split(".");return (n<0?"−":"")+"N$\u00A0"+grp(i)+"."+d};
+const money0=n=>(n<0?"−":"")+"N$\u00A0"+grp(String(Math.round(Math.abs(n))));
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const fmtT=t=>{const d=new Date(t);return d.getDate()+" "+MON[d.getMonth()]+", "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const dstr=t=>{const d=new Date(t);return d.getDate()+" "+MON[d.getMonth()]};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const TICK='<svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#3DD6A3"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#06231a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const CROSS='<svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F2545B"/><path d="M8 8l8 8M16 8l-8 8" stroke="#2a0607" stroke-width="2.6" stroke-linecap="round"/></svg>';
-const PRICE=26.95; // sample pump price, N$/L (ULP 95, Windhoek)
-const MIN=100, DAILY_LIMIT=1500, CODE_TTL=5*60*1000;
+const PRICE=26.95,MIN=100,DAILY=1500,TTL=5*60*1000;
 
-/* ---------- reference data ---------- */
 const STATIONS=[
-  {id:"ind",name:"Nasan Independence Ave",lat:-22.5650,lng:17.0836},
-  {id:"kw",name:"Nasan Klein Windhoek",lat:-22.5704,lng:17.1036},
-  {id:"eros",name:"Nasan Eros",lat:-22.5560,lng:17.0950},
-  {id:"oly",name:"Nasan Olympia",lat:-22.5950,lng:17.0950},
-  {id:"kh",name:"Nasan Khomasdal",lat:-22.5520,lng:17.0570},
-  {id:"kat",name:"Nasan Katutura",lat:-22.5300,lng:17.0630},
-  {id:"pp",name:"Nasan Pioneers Park",lat:-22.5920,lng:17.0690},
-  {id:"kk",name:"Nasan Kleine Kuppe",lat:-22.6170,lng:17.0910}
-];
+  {id:"ind",name:"Independence Ave",lat:-22.5650,lng:17.0836},{id:"kw",name:"Klein Windhoek",lat:-22.5704,lng:17.1036},
+  {id:"eros",name:"Eros",lat:-22.5560,lng:17.0950},{id:"oly",name:"Olympia",lat:-22.5950,lng:17.0950},
+  {id:"kh",name:"Khomasdal",lat:-22.5520,lng:17.0570},{id:"kat",name:"Katutura",lat:-22.5300,lng:17.0630},
+  {id:"pp",name:"Pioneers Park",lat:-22.5920,lng:17.0690},{id:"kk",name:"Kleine Kuppe",lat:-22.6170,lng:17.0910}];
 const CBD={lat:-22.5700,lng:17.0836};
 const DRIVERS=[
-  {id:"d1",name:"Johannes Shikongo",short:"Johannes",plate:"N 48213 W",car:"Toyota Corolla · silver",cls:"Comfort",earn:1240,status:"active",rating:4.92,trips:1184,docs:"ok"},
-  {id:"d2",name:"Maria Nghipondoka",short:"Maria",plate:"N 7741 W",car:"VW Polo · white",cls:"Economy",earn:685.5,status:"active",rating:4.88,trips:642,docs:"ok"},
-  {id:"d3",name:"Petrus Amutenya",short:"Petrus",plate:"N 1290 W",car:"Toyota Fortuner · black",cls:"Business",earn:2310,status:"active",rating:4.95,trips:2031,docs:"ok"},
-  {id:"d4",name:"Selma Haufiku",short:"Selma",plate:"N 5503 W",car:"Suzuki Swift · red",cls:"Economy",earn:80,status:"active",rating:4.81,trips:215,docs:"ok"},
-  {id:"d5",name:"Tomas Kandjii",short:"Tomas",plate:"N 9024 W",car:"Honda Fit · grey",cls:"Economy",earn:910,status:"suspended",rating:4.6,trips:388,docs:"prdp"}
-];
-
-/* ---------- state ---------- */
-const KEY="tuyeni-pay-nasan-v2";
-function seed(){
-  const now=Date.now(),day=864e5,tx=[];
+  {id:"d1",name:"Johannes Shikongo",short:"Johannes",plate:"N 48213 W",car:"Toyota Corolla, silver",cls:"Comfort",earn:1240,status:"active",trips:1184},
+  {id:"d2",name:"Maria Nghipondoka",short:"Maria",plate:"N 7741 W",car:"VW Polo, white",cls:"Economy",earn:685.5,status:"active",trips:642},
+  {id:"d3",name:"Petrus Amutenya",short:"Petrus",plate:"N 1290 W",car:"Toyota Fortuner, black",cls:"Business",earn:2310,status:"active",trips:2031},
+  {id:"d4",name:"Selma Haufiku",short:"Selma",plate:"N 5503 W",car:"Suzuki Swift, red",cls:"Economy",earn:80,status:"active",trips:215},
+  {id:"d5",name:"Tomas Kandjii",short:"Tomas",plate:"N 9024 W",car:"Honda Fit, grey",cls:"Economy",earn:910,status:"hold",trips:388}];
+const KEY="tuyeni-fuel-nasan-v3";
+function seed(){const now=Date.now(),day=864e5;
   const plan=[["d1","kw",400,1.2],["d2","eros",250,1.5],["d3","kk",600,1.9],["d1","oly",300,2.3],["d3","ind",500,2.8],["d2","kh",220,3.1],["d1","kat",350,3.6],["d3","pp",450,4.2],["d2","kw",300,4.6],["d1","eros",260,5.1],["d3","oly",550,5.5],["d2","ind",180,5.9]];
-  plan.forEach(([d,s,a,ago],i)=>tx.push({id:"TP-"+(73120+i),driver:d,station:s,amount:a,litres:+(a/PRICE).toFixed(1),t:now-ago*day,auth:"A"+(481200+i*37),cashier:"Till 2"}));
-  return {driver:"d1",till:"ind",schedule:"monthly",tokens:{},tx:tx,float:20000,spent:{}};
-}
-let S; try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
-if(!S||!S.tx) S=seed();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}; try{bc&&bc.postMessage("sync")}catch(e){}};
-let bc=null; try{bc=new BroadcastChannel(KEY); bc.onmessage=()=>{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} renderAll()}}catch(e){}
-
-const D=id=>DRIVERS.find(d=>d.id===id), ST=id=>STATIONS.find(s=>s.id===id);
-const spentToday=did=>S.tx.filter(t=>t.driver===did&&new Date(t.t).toDateString()===new Date().toDateString()).reduce((a,t)=>a+t.amount,0);
-const held=did=>Object.values(S.tokens).filter(k=>k.driver===did&&k.status==="open"&&k.exp>Date.now()).reduce((a,k)=>a+k.max,0);
-const balance=did=>{const d=D(did);return d.earn-S.tx.filter(t=>t.driver===did&&t.t>Date.now()-0.5*864e5&&t.live).reduce((a,t)=>a+t.amount,0)};
+  return {driver:"d1",till:"ind",schedule:"monthly",tokens:{},float:20000,tx:plan.map(([d,s,a,ago],i)=>({id:"TF-"+(73120+i),driver:d,station:s,amount:a,litres:+(a/PRICE).toFixed(1),t:now-ago*day,auth:"A"+(481200+i*37)}))}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}if(!S||!S.tx)S=seed();
+let bc=null;try{bc=new BroadcastChannel(KEY);bc.onmessage=()=>{try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}renderAll()}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{bc&&bc.postMessage(1)}catch(e){}};
+const D=id=>DRIVERS.find(d=>d.id===id),ST=id=>STATIONS.find(s=>s.id===id);
+const isToday=t=>new Date(t).toDateString()===new Date().toDateString();
+const spentToday=did=>S.tx.filter(t=>t.driver===did&&isToday(t.t)).reduce((a,t)=>a+t.amount,0);
+const live=k=>(k.status==="open"||k.status==="checking")&&k.exp>Date.now();
+const held=did=>Object.values(S.tokens).filter(k=>k.driver===did&&live(k)).reduce((a,k)=>a+k.max,0);
+const balance=did=>D(did).earn-S.tx.filter(t=>t.driver===did&&t.live).reduce((a,t)=>a+t.amount,0);
 const available=did=>Math.max(0,balance(did)-held(did));
-const activeToken=did=>Object.entries(S.tokens).find(([c,k])=>k.driver===did&&(k.status==="open"||k.status==="checking")&&k.exp>Date.now());
+const activeTok=did=>Object.entries(S.tokens).find(([c,k])=>k.driver===did&&live(k));
 const lastDone=did=>Object.entries(S.tokens).filter(([c,k])=>k.driver===did&&k.status==="done").sort((a,b)=>b[1].done-a[1].done)[0];
-
-/* ---------- distances ---------- */
-let here=CBD, locLabel="from Windhoek CBD";
-const km=(a,b)=>{const R=6371,dLat=(b.lat-a.lat)*Math.PI/180,dLng=(b.lng-a.lng)*Math.PI/180;const x=Math.sin(dLat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(x))*1.25};
+let here=CBD,locLabel="from Windhoek CBD";
+const km=(a,b)=>{const dLat=(b.lat-a.lat)*Math.PI/180,dLng=(b.lng-a.lng)*Math.PI/180;const x=Math.sin(dLat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)**2;return 2*6371*Math.asin(Math.sqrt(x))*1.25};
 const nearest=()=>STATIONS.map(s=>({...s,km:km(here,s)})).sort((a,b)=>a.km-b.km);
 
-/* =========================================================
-   1. DRIVER APP
-   ========================================================= */
-let dView="home", sheetStation=null, pickAmt=300, mapObj=null;
-function renderDriver(){
-  const d=D(S.driver), tok=activeToken(d.id), done=lastDone(d.id);
-  const el=$("#pscroll");
-  if(tok&&dView!=="home") dView="code";
-  if(dView==="code"&&!tok) dView=(done&&Date.now()-done[1].done<120000)?"receipt":"home";
-  let h=`<div class="dtop"><div class="who"><div class="av">${d.short[0]}</div><div><div style="font-weight:700">${esc(d.name)}</div><div class="faint" style="font-size:12px">${d.cls} · ${d.plate}</div></div></div>
-    <select id="dsel" class="chip" style="padding:6px 8px">${DRIVERS.map(x=>`<option value="${x.id}" ${x.id===d.id?"selected":""}>${x.short}</option>`).join("")}</select></div>`;
-  if(dView==="code"&&tok){
-    const [code,k]=tok, left=Math.max(0,k.exp-Date.now()), st=ST(k.station);
-    h+=`<div class="lbl" style="margin:4px 2px 10px">Fill-up at <b style="color:var(--paper)">${esc(st.name)}</b></div>
-      <div class="codebox"><div style="font-size:13px;color:#4b5563;font-weight:600">Show this to the cashier</div>
+let stepNow=0;
+function setStep(n,running){stepNow=n;document.querySelectorAll("#steps .step").forEach(e=>e.classList.toggle("active",+e.dataset.s===n));$("#steps").classList.toggle("running",!!running||n>0)}
+
+let dv="home",pick=300,mapObj=null;
+function renderPhone(){
+  const d=D(S.driver),tok=activeTok(d.id),done=lastDone(d.id),el=$("#phone");
+  if(tok)dv="code";else if(dv==="code")dv=(done&&Date.now()-done[1].done<180000)?"receipt":"home";
+  let h=`<div class="apphead"><div class="m"><img src="assets/t-mark.png" alt=""><span>TUYENI</span></div>
+    <select id="dsel" class="pill" aria-label="Sample driver">${DRIVERS.map(x=>`<option value="${x.id}" ${x.id===d.id?"selected":""}>${x.short}</option>`).join("")}</select></div>`;
+  if(dv==="code"&&tok){
+    const [code,k]=tok,left=Math.max(0,k.exp-Date.now());
+    h+=`<p class="t-l">Fill-up at Nasan ${esc(ST(k.station).name)}</p>
+      <div class="card codecard" style="margin-top:10px"><div style="font-size:13.5px;font-weight:600">Show this at the till</div>
       <div id="qr"></div><div class="code">${code.slice(0,3)} ${code.slice(3)}</div>
-      <div style="font-size:13px;color:#4b5563">Up to <b>${money0(k.max)}</b> reserved · code works once</div>
-      <div class="ring"><i style="width:${left/CODE_TTL*100}%"></i></div>
-      <div style="font-size:12px;color:#6b7280;margin-top:6px">Expires in <b id="cd">${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,"0")}</b></div></div>
-      <div class="wait">${k.status==="checking"?'<span class="dots"><i></i><i></i><i></i></span> Cashier is checking your code':'<span class="dots"><i></i><i></i><i></i></span> Waiting for the cashier'}</div>
-      <div class="card" style="margin-top:14px"><div class="row"><span class="lbl">Reserved from your earnings</span><b>${money0(k.max)}</b></div>
-      <div class="faint" style="font-size:12px;margin-top:6px">Only what the pump shows is paid. The rest is released straight after.</div></div>
-      <button class="btn ghost full" id="cancel" style="margin-top:10px;color:var(--mist)">Cancel fill-up</button>`;
-  } else if(dView==="receipt"&&done){
-    const [code,k]=done, t=S.tx.find(x=>x.id===k.tx), st=ST(k.station);
-    h+=`<div class="receipt"><div class="tick">${TICK.replace('width="18" height="18"','width="30" height="30"')}</div>
-      <div class="h" style="text-align:center;font-weight:800;font-size:22px">Paid ${money(t.amount)}</div>
-      <div style="text-align:center;color:#59606c;font-size:13px;margin-bottom:10px">${t.litres} L at ${esc(st.name)}</div>
-      <div class="rl"><span>Paid from</span><b>Tuyeni earnings</b></div>
-      <div class="rl"><span>Reserved / released</span><b>${money0(k.max)} / ${money(k.max-t.amount)}</b></div>
-      <div class="rl"><span>Reference</span><b class="mono">${t.id}</b></div>
-      <div class="rl"><span>Time</span><b>${hhmm(t.t)}</b></div>
-      <div class="rl"><span>Available now</span><b>${money(available(d.id))}</b></div></div>
-      <button class="btn full" id="dhome" style="margin-top:12px">Done</button>`;
-  } else {
-    const av=available(d.id), bal=balance(d.id), hold=held(d.id);
-    h+=`<div class="wallet"><div class="lbl" style="color:rgba(244,247,251,.85)">Available for fuel</div><div class="big">${money(av)}</div>
-      <div class="sub"><span>Earnings ${money0(bal)}</span><span>Reserved ${money0(hold)}</span><span>Today ${money0(spentToday(d.id))} / ${money0(DAILY_LIMIT)}</span></div></div>
-      <button class="verified" id="vbtn">${d.status==="active"?TICK:CROSS} ${d.status==="active"?"Verified Tuyeni driver":"Account on hold"}<span>${d.status==="active"?"5 checks":"see why"} ▾</span></button>
-      <div class="checks" id="checks">${checksHtml(d,true)}</div>
-      <div class="card" style="margin-top:12px;padding:14px"><div class="row"><b class="h" style="font-size:17px">Nearest Nasan</b><button class="chip" id="loc">◎ Use my location</button></div>
-      <div id="map"></div><div class="faint" style="font-size:11.5px">Distances ${locLabel}</div>
-      <div style="margin-top:6px">${nearest().slice(0,4).map((s,i)=>`<div class="st"><div class="num">${i+1}</div><div style="flex:1;min-width:0"><div class="nm">${esc(s.name)}</div><div class="ds">${s.km.toFixed(1)} km · about ${Math.max(2,Math.round(s.km*2.4))} min</div></div>
-        <a class="btn" style="padding:8px 10px;font-size:13px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">Go</a>
-        <button class="btn pri" style="padding:8px 12px;font-size:13px" data-fill="${s.id}">Fill up</button></div>`).join("")}</div></div>
-      <div class="card"><b class="h" style="font-size:16px">Fuel activity</b><div style="margin-top:6px">${S.tx.filter(t=>t.driver===d.id).sort((a,b)=>b.t-a.t).slice(0,4).map(t=>`<div class="act"><div class="num" style="width:30px;height:30px;border-radius:10px;background:rgba(245,166,35,.12);color:var(--amber);display:grid;place-items:center">⛽</div><div style="flex:1"><div style="font-weight:600">${esc(ST(t.station).name.replace("Nasan ",""))}</div><div class="faint" style="font-size:12px">${fmtT(t.t)} · ${t.litres} L</div></div><b>−${money0(t.amount)}</b></div>`).join("")}</div></div>`;
+      <div class="tbar"><i class="jewel" style="width:${left/TTL*100}%"></i></div>
+      <div class="muted" style="font-size:11.5px;margin-top:8px">Works once. Expires in <b id="cd" style="color:var(--a-ink)">${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,"0")}</b></div></div>
+      <div class="waiting"><span class="pulse"></span>${k.status==="checking"?"The cashier is checking your code":"Waiting for the cashier"}</div>
+      <div class="card" style="margin-top:14px;padding:14px"><div style="display:flex;justify-content:space-between;font-size:13px"><span class="c2">Held from your earnings</span><b>${money(k.max)}</b></div>
+      <p class="muted" style="font-size:11.5px;margin-top:6px;line-height:1.5">You pay what the pump shows. The rest comes back as soon as the cashier finishes.</p></div>
+      <button class="b-out" id="cancel" style="width:100%;margin-top:10px">Cancel fill-up</button>`;
+  }else if(dv==="receipt"&&done){
+    const k=done[1],t=S.tx.find(x=>x.id===k.tx);
+    h+=`<div class="card rcpt" style="padding:20px 18px"><div style="width:46px;height:46px;border-radius:50%;background:#EEF8F3;color:var(--a-green);display:grid;place-items:center;margin:0 auto 12px">${I("check",2,20)}</div>
+      <div class="disp" style="text-align:center;font-size:28px">${money(t.amount)}</div><p class="muted" style="text-align:center;font-size:12.5px;margin:2px 0 14px">${t.litres} litres at Nasan ${esc(ST(t.station).name)}</p>
+      <div class="row2"><span class="c2">Paid from</span><b>Tuyeni earnings</b></div><div class="row2"><span class="c2">Held, then returned</span><b>${money(k.max-t.amount)}</b></div>
+      <div class="row2"><span class="c2">Reference</span><b class="mono">${t.id}</b></div><div class="row2"><span class="c2">Time</span><b>${hhmm(t.t)}</b></div>
+      <div class="row2"><span class="c2">Left to spend</span><b>${money(available(d.id))}</b></div></div>
+      <button class="b-dark" id="dhome" style="width:100%;margin-top:12px">Done</button>`;
+  }else{
+    const av=available(d.id);
+    h+=`<div class="wal"><div class="jl jewel"></div><div style="font-size:11.5px;color:rgba(255,255,255,.6)">You can spend on fuel</div><div class="amt">${money(av)}</div>
+      <div class="row"><div>Earnings<b>${money0(balance(d.id))}</b></div><div>Held<b>${money0(held(d.id))}</b></div><div>Today<b>${money0(spentToday(d.id))} / ${grp(String(DAILY))}</b></div></div></div>
+      <div class="card" style="margin-top:10px"><button class="vrow" id="vbtn"><span style="color:${d.status==="active"?"var(--a-green)":"var(--a-red)"};display:inline-flex">${I("shield")}</span><b>${d.status==="active"?"Checked driver":"Fuel paused"}</b><span class="muted">${d.plate}</span><span class="chev">${I("chev")}</span></button>
+      <div class="vlist" id="vlist">${checks(d).map(r=>`<div class="vi">${r[2]?OK:NO}<div><b>${r[0]}</b><span class="muted">${esc(r[1])}</span></div></div>`).join("")}</div></div>
+      <div class="card" style="margin-top:10px;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b class="disp" style="font-size:16px">Nasan near you</b><button class="pill" id="loc">${I("pin",1.5,13)}Use my location</button></div>
+      <div id="map"></div><p class="muted" style="font-size:11px;margin-top:6px">Distances ${locLabel}</p>
+      <div style="margin-top:2px">${nearest().slice(0,3).map((s,i)=>`<div class="stn"><span class="k">${i+1}</span><div style="flex:1;min-width:0"><div class="nm">Nasan ${esc(s.name)}</div><div class="ds">${s.km.toFixed(1)} km, about ${Math.max(2,Math.round(s.km*2.4))} min</div></div>
+        <a class="b-out" style="height:34px;width:34px;padding:0" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" aria-label="Directions">${I("route",1.5,15)}</a>
+        <button class="b-dark" style="height:34px;padding:0 12px;font-size:12.5px" data-fill="${s.id}">Fill up</button></div>`).join("")}</div></div>
+      <div class="card" style="margin-top:10px;padding:4px 14px"><p class="t-l" style="padding:10px 0 2px">Recent</p>${S.tx.filter(t=>t.driver===d.id).sort((a,b)=>b.t-a.t).slice(0,3).map(t=>`<div class="act"><span class="muted" style="display:inline-flex">${I("pump")}</span><div style="flex:1"><b>Nasan ${esc(ST(t.station).name)}</b><div class="muted" style="font-size:11px">${dstr(t.t)}, ${hhmm(t.t)}, ${t.litres} L</div></div><b>${money0(t.amount)}</b></div>`).join("")}</div>`;
   }
   el.innerHTML=h;
-  $("#dsel").onchange=e=>{S.driver=e.target.value;dView="home";save();renderAll()};
-  const vb=$("#vbtn"); if(vb) vb.onclick=()=>$("#checks").classList.toggle("on");
+  $("#dsel").onchange=e=>{S.driver=e.target.value;dv="home";save();renderAll()};
+  const vb=$("#vbtn");if(vb)vb.onclick=()=>{vb.classList.toggle("open");$("#vlist").classList.toggle("on")};
   el.querySelectorAll("[data-fill]").forEach(b=>b.onclick=()=>openSheet(b.dataset.fill));
-  const lc=$("#loc"); if(lc) lc.onclick=useLocation;
-  const cn=$("#cancel"); if(cn) cn.onclick=()=>{const t=activeToken(S.driver); if(t){S.tokens[t[0]].status="cancelled";save()} dView="home";renderAll()};
-  const dh=$("#dhome"); if(dh) dh.onclick=()=>{dView="home";renderDriver()};
-  if(dView==="code"&&tok){ drawQR(tok[0]); }
-  if(dView==="home") drawMap();
+  const lc=$("#loc");if(lc)lc.onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{here={lat:p.coords.latitude,lng:p.coords.longitude};locLabel="from where you are";renderPhone()},()=>{},{timeout:8000});
+  const cn=$("#cancel");if(cn)cn.onclick=()=>{const t=activeTok(S.driver);if(t){S.tokens[t[0]].status="cancelled";save()}dv="home";setStep(0);renderAll()};
+  const dh=$("#dhome");if(dh)dh.onclick=()=>{dv="home";setStep(0);renderPhone()};
+  if(dv==="code"&&tok)drawQR(tok[0]);
+  if(dv==="home")drawMap();
 }
-function checksHtml(d,compact){
-  const rows=[["Identity","ID verified against Home Affairs record",true],["Driving licence & PrDP",d.docs==="prdp"?"PrDP expired 2 Dec":"Valid until 2028",d.docs!=="prdp"],["Vehicle",d.car+" · "+d.plate,true],["Tuyeni account",d.status==="active"?`Active · ${d.trips.toLocaleString()} trips · ★ ${d.rating}`:"On hold until documents are renewed",d.status==="active"],["Fuel rules","Min N$ 100 per fill-up · N$ 1 500 a day",true]];
-  return rows.map(r=>`<div class="ck">${r[2]?TICK:CROSS}<div><div style="font-weight:600">${r[0]}</div><div class="faint" style="font-size:12px">${esc(r[1])}</div></div></div>`).join("");
-}
-function drawQR(code){
-  const q=$("#qr"); if(!q) return; q.innerHTML="";
-  try{ new QRCode(q,{text:"TUYENIPAY:"+code,width:132,height:132,colorDark:"#0A0E16",colorLight:"#F4F7FB",correctLevel:QRCode.CorrectLevel.M}); }
-  catch(e){ q.innerHTML='<div style="width:132px;height:132px;border-radius:12px;background:repeating-conic-gradient(#0A0E16 0 25%,#F4F7FB 0 50%) 0 0/22px 22px"></div>'; }
-}
-function drawMap(){
-  const m=$("#map"); if(!m) return;
-  if(typeof L==="undefined"){m.style.display="none";return}
+function checks(d){return[["Identity","ID confirmed",true],["Licence and PrDP",d.status==="hold"?"PrDP expired on 2 December":"Valid",d.status!=="hold"],["Car",d.car+", "+d.plate,true],["Tuyeni account",d.status==="active"?grp(String(d.trips))+" trips completed":"Paused until the PrDP is renewed",d.status==="active"]]}
+function drawQR(code){const q=$("#qr");if(!q)return;q.innerHTML="";try{new QRCode(q,{text:"TUYENI-FUEL:"+code,width:156,height:156,colorDark:"#0E1420",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch(e){q.innerHTML=`<div style="width:156px;height:156px;border-radius:8px;border:1px solid var(--a-line);display:grid;place-items:center;color:var(--a-3)">${I("qr",1.2,72)}</div>`}}
+function drawMap(){const m=$("#map");if(!m)return;
+  if(typeof L==="undefined"){m.className="mapfb";m.innerHTML=fallbackMap();return}
   if(mapObj){mapObj.remove();mapObj=null}
-  mapObj=L.map(m,{zoomControl:false,attributionControl:false}).setView([here.lat,here.lng],12.4);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:19}).addTo(mapObj);
-  L.circleMarker([here.lat,here.lng],{radius:7,color:"#fff",weight:3,fillColor:"#3DD4F5",fillOpacity:1}).addTo(mapObj);
-  nearest().forEach((s,i)=>L.circleMarker([s.lat,s.lng],{radius:i<4?8:5,color:"#0A0E16",weight:2,fillColor:"#F5A623",fillOpacity:i<4?1:.6}).addTo(mapObj).bindTooltip(s.name.replace("Nasan ",""),{permanent:i===0,direction:"top",className:""}));
-}
-function useLocation(){
-  if(!navigator.geolocation){return}
-  navigator.geolocation.getCurrentPosition(p=>{here={lat:p.coords.latitude,lng:p.coords.longitude};locLabel="from where you are";renderDriver()},()=>{},{timeout:8000});
-}
+  mapObj=L.map(m,{zoomControl:false,attributionControl:false,scrollWheelZoom:false}).setView([here.lat,here.lng],12.3);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{maxZoom:19}).addTo(mapObj);
+  nearest().forEach((s,i)=>L.circleMarker([s.lat,s.lng],{radius:i===0?7:5,color:"#fff",weight:2,fillColor:i===0?"#1A5FE8":"#0E1420",fillOpacity:1}).addTo(mapObj));
+  L.circleMarker([here.lat,here.lng],{radius:6,color:"#fff",weight:3,fillColor:"#3DD4F5",fillOpacity:1}).addTo(mapObj)}
+function fallbackMap(){const near=nearest(),xs=STATIONS.map(s=>s.lng),ys=STATIONS.map(s=>s.lat),x0=Math.min(...xs)-.01,x1=Math.max(...xs)+.01,y0=Math.min(...ys)-.01,y1=Math.max(...ys)+.01;
+  const X=v=>(v-x0)/(x1-x0)*296+1,Y=v=>(y1-v)/(y1-y0)*148+1;
+  return `<svg viewBox="0 0 298 150" width="100%" height="100%"><path d="M0 70 C80 60 120 90 298 75M150 0 C140 50 160 100 150 150M40 150 C90 100 200 120 260 0" stroke="#DCE4EE" stroke-width="5" fill="none"/>${near.map((s,i)=>`<circle cx="${X(s.lng)}" cy="${Y(s.lat)}" r="${i?4.5:6}" fill="${i?"#0E1420":"#1A5FE8"}" stroke="#fff" stroke-width="2"/>`).join("")}<circle cx="${X(here.lng)}" cy="${Y(here.lat)}" r="5" fill="#3DD4F5" stroke="#fff" stroke-width="2.5"/></svg>`}
 function openSheet(sid){
-  sheetStation=sid; const d=D(S.driver), av=available(d.id), st=ST(sid);
-  const left=Math.max(0,DAILY_LIMIT-spentToday(d.id));
-  const cap=Math.min(av,left);
-  pickAmt=Math.min(pickAmt,Math.floor(cap/50)*50)||Math.floor(cap/50)*50;
-  const opts=[100,200,300,500];
-  $("#sheet").innerHTML=`<div style="width:40px;height:5px;border-radius:3px;background:var(--line2);margin:-6px auto 12px"></div>
-    <div class="lbl">Fill up at</div><div class="h" style="font-weight:800;font-size:20px">${esc(st.name)}</div>
-    <div class="lbl" style="margin-top:12px">Reserve up to</div>
-    <div class="amts">${opts.map(a=>`<button data-a="${a}" class="${a===pickAmt?"on":""}" ${a>cap?"disabled style='opacity:.35'":""}>${a}</button>`).join("")}</div>
-    <div class="faint" style="font-size:12px">You pay only what the pump shows. Minimum N$ 100. Available ${money(av)}.</div>
-    ${d.status!=="active"?`<div class="alertbox bad" style="margin-top:12px">${CROSS}<div><b>Fuel is paused on your account</b><span class="muted" style="font-size:13px">Your PrDP expired. Upload the renewal in Profile.</span></div></div>`:
-      cap<MIN?`<div class="alertbox bad" style="margin-top:12px">${CROSS}<div><b>Not enough available</b><span class="muted" style="font-size:13px">You need at least N$ 100 in earnings to fill up.</span></div></div>`:""}
-    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="sx" style="flex:1">Back</button><button class="btn pri" id="sgo" style="flex:2" ${d.status!=="active"||cap<MIN?"disabled":""}>Get fill-up code</button></div>`;
-  $("#sheet").classList.add("on");
-  $("#sheet").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{if(+b.dataset.a<=cap){pickAmt=+b.dataset.a;openSheet(sid)}});
-  $("#sx").onclick=closeSheet;
-  $("#sgo").onclick=()=>issueToken(sid,pickAmt);
-}
-function closeSheet(){$("#sheet").classList.remove("on")}
-function issueToken(sid,max){
-  const d=D(S.driver); let code;
-  do{code=String(Math.floor(100000+Math.random()*900000))}while(S.tokens[code]);
-  S.tokens[code]={driver:d.id,station:sid,max:max,created:Date.now(),exp:Date.now()+CODE_TTL,status:"open"};
-  closeSheet(); dView="code"; save(); renderAll(); return code;
-}
+  const d=D(S.driver),av=available(d.id),cap=Math.min(av,Math.max(0,DAILY-spentToday(d.id)));
+  if(pick>cap)pick=[500,300,200,100].find(a=>a<=cap)||100;
+  const blocked=d.status!=="active"?["Fuel is paused","Your PrDP expired on 2 December. Upload the renewal in Profile."]:cap<MIN?["Not enough to fill up","You need at least N$ 100 in earnings. You have "+money(av)+"."]:null;
+  $("#sheet").innerHTML=`<div class="grab"></div><p class="t-l">Fill up at</p><div class="disp" style="font-size:21px;margin-top:3px">Nasan ${esc(ST(sid).name)}</div>
+    <p class="c2" style="font-size:12.5px;margin-top:16px">How much should Tuyeni hold?</p>
+    <div class="amts">${[100,200,300,500].map(a=>`<button data-a="${a}" class="${a===pick?"on":""}" ${a>cap?"disabled":""}>${a}</button>`).join("")}</div>
+    <p class="muted" style="font-size:11.5px">You only pay what the pump shows. Minimum N$ 100.</p>
+    ${blocked?`<div class="msg bad">${NO}<div><b>${blocked[0]}</b>${esc(blocked[1])}</div></div>`:""}
+    <div style="display:flex;gap:8px;margin-top:16px"><button class="b-out" id="sx" style="flex:1">Back</button><button class="b-dark" id="sgo" style="flex:2" ${blocked?"disabled":""}>Get fill-up code</button></div>`;
+  $("#sheet").classList.add("on");setStep(2);
+  $("#sheet").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{pick=+b.dataset.a;openSheet(sid)});
+  $("#sx").onclick=()=>{$("#sheet").classList.remove("on");setStep(1)};
+  $("#sgo").onclick=()=>issue(sid,pick)}
+function issue(sid,max){let code;do{code=String(Math.floor(100000+Math.random()*900000))}while(S.tokens[code]);
+  S.tokens[code]={driver:S.driver,station:sid,max,created:Date.now(),exp:Date.now()+TTL,status:"open"};
+  $("#sheet").classList.remove("on");dv="code";S.till=sid;setStep(2);resetTill(true);save();renderAll();return code}
 
-/* =========================================================
-   2. CASHIER TILL
-   ========================================================= */
-let C={step:"enter",code:"",msg:null,amount:"",plateOk:null,lastAuth:null};
+let C={step:"enter",code:"",msg:null,amount:"",last:null};
 function renderTill(){
-  const el=$("#till"), st=ST(S.till);
-  let h=`<div class="row" style="margin-bottom:12px"><div><div class="lbl">This till</div><select id="tsel" style="background:transparent;border:0;font-weight:700;font-size:16px;padding:2px 0">${STATIONS.map(s=>`<option value="${s.id}" ${s.id===S.till?"selected":""} style="background:#0B1019">${esc(s.name)}</option>`).join("")}</select></div><span class="chip amb">Till 2 · Cashier: Anna</span></div>`;
+  const el=$("#till");$("#tillname").textContent=ST(S.till).name;
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center"><p class="t-l">Tuyeni fill-up</p>
+    <select id="tsel" class="pill" aria-label="Station">${STATIONS.map(s=>`<option value="${s.id}" ${s.id===S.till?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div>`;
   if(C.step==="enter"){
-    const waiting=Object.entries(S.tokens).filter(([c,k])=>k.station===S.till&&k.status==="open"&&k.exp>Date.now());
-    h+=`<div class="card"><b class="h" style="font-size:18px">Tuyeni fill-up</b><div class="faint" style="font-size:13px;margin:2px 0 12px">Scan the driver’s QR or type their 6-digit code.</div>
-      <div class="codein"><input id="cin" inputmode="numeric" maxlength="6" placeholder="••••••" value="${esc(C.code)}" autocomplete="off"><button class="btn blue" id="ccheck">Check</button></div>
-      <button class="btn full" id="scan" style="margin-top:10px">${waiting.length?`<span class="dots"><i></i><i></i><i></i></span> Scan driver QR · ${waiting.length} waiting`:"⌁ Scan driver QR"}</button>
-      ${C.msg?`<div class="alertbox bad" style="margin-top:12px">${CROSS}<div><b>${esc(C.msg[0])}</b><span class="muted" style="font-size:13px">${esc(C.msg[1])}</span></div></div>`:""}
-      <div class="lbl" style="margin-top:14px">Try a problem case</div>
-      <div class="probs"><button data-p="expired">Expired code</button><button data-p="funds">Not enough funds</button><button data-p="plate">Wrong car</button><button data-p="susp">Account on hold</button><button data-p="reuse">Code used twice</button></div></div>`;
-  } else if(C.step==="verify"||C.step==="amount"){
-    const k=S.tokens[C.code], d=D(k.driver);
-    h+=`<div class="card"><div class="row"><div class="who"><div class="av lg">${d.short[0]}</div><div><div style="font-weight:800;font-size:17px">${esc(d.name)}</div><div class="faint" style="font-size:12.5px">${d.cls} · ★ ${d.rating} · ${d.trips.toLocaleString()} trips</div></div></div><span class="chip ok">Code ${C.code.slice(0,3)} ${C.code.slice(3)}</span></div>
-      <div class="vlist" id="vlist" style="margin-top:10px">
-        ${[["Driver identity verified",""],["Account active · fuel allowed",""],["Code valid · "+Math.ceil((k.exp-Date.now())/60000)+" min left · single use",""],["Code issued for this station",""],[money0(k.max)+" reserved from earnings",""]].map(r=>`<div class="ck">${TICK}<div style="font-weight:600">${r[0]}</div></div>`).join("")}
-      </div></div>
-      <div class="card" style="margin-top:12px;text-align:center"><div class="lbl">Check the car at the pump</div>
-      <div style="margin:10px 0"><span class="plate"><small>NAM</small>${d.plate}</span></div><div class="faint" style="font-size:12.5px">${esc(d.car)}</div>
-      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="pno" style="flex:1">Doesn’t match</button><button class="btn ${C.plateOk?"blue":""}" id="pyes" style="flex:1">${C.plateOk?"✓ Plate matches":"Plate matches"}</button></div></div>`;
-    if(C.step==="amount"){
-      const a=+C.amount||0, err=a&&a<MIN?"Minimum is N$ 100":a>k.max?"More than the "+money0(k.max)+" reserved":null;
-      h+=`<div class="card" style="margin-top:12px"><div class="lbl" style="text-align:center">Amount on the pump</div>
-        <div class="amtshow">N$ ${a?a.toLocaleString("en-ZA"):"0"}<span class="faint" style="font-size:16px;font-weight:600"> · ${(a/PRICE).toFixed(1)} L</span></div>
-        <div class="keypad">${[1,2,3,4,5,6,7,8,9,"C",0,"⌫"].map(x=>`<button data-k="${x}">${x}</button>`).join("")}</div>
-        ${err?`<div class="bad" style="text-align:center;font-size:13px;margin-top:8px">${err}</div>`:""}
-        <button class="btn pri full" id="auth" style="margin-top:12px;font-size:16px;padding:15px" ${!a||err?"disabled":""}>Authorise ${a?money(a):""}</button></div>`;
-    }
-    h+=`<button class="btn ghost full" id="cback" style="margin-top:8px;color:var(--mist)">Cancel</button>`;
-  } else if(C.step==="processing"){
-    h+=`<div class="card" style="text-align:center;padding:50px 16px"><div class="dots" style="margin-bottom:12px"><i></i><i></i><i></i></div><b class="h" style="font-size:18px">Debiting Tuyeni earnings…</b><div class="faint" style="font-size:13px;margin-top:4px">Secured · authorisation from Tuyeni</div></div>`;
-  } else if(C.step==="done"){
-    const t=C.lastAuth, d=D(t.driver);
-    h+=`<div class="alertbox ok">${TICK}<div><b>Approved · ${money(t.amount)}</b><span class="muted" style="font-size:13px">Paid by Tuyeni. Hand over the fuel; no cash or card needed.</span></div></div>
-      <div class="slip" style="margin:16px 6px 20px"><div class="c"><b>NASAN</b><br>${esc(ST(t.station).name.replace("Nasan ",""))} · Till 2</div><br>
-      TUYENI PAY · FUEL<br>Driver : ${esc(d.name)}<br>Vehicle: ${d.plate}<br>Litres : ${t.litres} L @ ${PRICE.toFixed(2)}<br>Amount : ${money(t.amount)}<br>Auth   : ${t.auth}<br>Ref    : ${t.id}<br>Time   : ${fmtT(t.t)}<br><br><div class="c">Settled by Tuyeni · no cash</div></div>
-      <button class="btn blue full" id="cnext">Next customer</button>`;
+    const waiting=Object.entries(S.tokens).filter(([c,k])=>k.station===S.till&&k.status==="open"&&k.exp>Date.now()).length;
+    h+=`<div class="card" style="padding:18px 16px;margin-top:12px"><div class="disp" style="font-size:21px">Scan or type the driver’s code</div>
+      <p class="muted" style="font-size:12.5px;margin-top:4px">It’s on the Tuyeni app, under the QR.</p>
+      <div class="codein"><input id="cin" inputmode="numeric" maxlength="6" placeholder="000000" value="${esc(C.code)}" autocomplete="off" aria-label="Code"><button class="b-dark" id="ccheck" style="height:54px;padding:0 20px">Check</button></div>
+      <button class="b-out" id="scan" style="width:100%;margin-top:8px;height:46px">${I("qr")}Scan QR${waiting?`<span class="pill dark" style="padding:2px 8px">${waiting} waiting</span>`:""}</button>
+      ${C.msg?`<div class="msg bad">${NO}<div><b>${esc(C.msg[0])}</b>${esc(C.msg[1])}</div></div>`:""}</div>`;
+  }else if(C.step==="verify"||C.step==="amount"){
+    const k=S.tokens[C.code],d=D(k.driver);
+    h+=`<div class="card" style="padding:14px 16px;margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div class="disp" style="font-size:18px">${esc(d.name)}</div><div class="muted" style="font-size:12px">Tuyeni ${d.cls}, ${grp(String(d.trips))} trips</div></div><span class="pill">Code ${C.code.slice(0,3)} ${C.code.slice(3)}</span></div>
+      <div id="chks" style="margin-top:8px">${["Driver checked","Account allows fuel","Code valid, "+Math.ceil((k.exp-Date.now())/60000)+" min left","Code is for this station",money0(k.max)+" held from earnings"].map(t=>`<div class="chk">${OK}<span>${t}</span></div>`).join("")}</div></div>
+      <div class="card" style="padding:14px 16px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div><p class="t-l">Check the car</p><div style="margin-top:8px"><span class="plate"><small>NAM</small>${d.plate}</span></div><p class="muted" style="font-size:11.5px;margin-top:6px">${esc(d.car)}</p></div>
+        <div style="display:flex;flex-direction:column;gap:6px">${C.step==="amount"?`<span class="pill" style="color:var(--a-green)">${I("check",2,13)}Matches</span>`:`<button class="b-dark" id="pyes">Matches</button><button class="b-out" id="pno">Doesn’t match</button>`}</div></div>`;
+    if(C.step==="amount"){const a=+C.amount||0,err=a&&a<MIN?"The minimum is N$ 100":a>k.max?"More than the "+money0(k.max)+" held":null;
+      h+=`<div class="card" style="padding:14px 16px;margin-top:10px"><p class="t-l" style="text-align:center">Amount on the pump</p>
+        <div class="bigamt">N$ ${a?grp(String(a)):"0"}</div><p class="muted" style="text-align:center;font-size:12px">${(a/PRICE).toFixed(1)} litres at N$ ${PRICE.toFixed(2)}</p>
+        <div class="keys">${[1,2,3,4,5,6,7,8,9,"C",0,"del"].map(x=>`<button data-k="${x}" ${x==="del"?'aria-label="Delete"':""}>${x==="del"?I("arrow",1.5,18).replace("<path",'<path transform="rotate(180 12 12)"'):x}</button>`).join("")}</div>
+        ${err?`<p class="red" style="text-align:center;font-size:12.5px;margin-top:8px">${err}</p>`:""}
+        <button class="b-dark" id="auth" style="width:100%;height:50px;margin-top:10px;font-size:15px" ${!a||err?"disabled":""}>Approve ${a?money(a):""}</button></div>`}
+    h+=`<button class="b-out" id="cback" style="width:100%;margin-top:10px">Cancel</button>`;
+  }else if(C.step==="processing"){
+    h+=`<div class="card" style="padding:70px 16px;margin-top:12px;text-align:center"><div class="waiting" style="margin:0 0 10px"><span class="pulse"></span><span class="pulse" style="animation-delay:.2s"></span><span class="pulse" style="animation-delay:.4s"></span></div><div class="disp" style="font-size:18px">Taking payment from Tuyeni</div></div>`;
+  }else if(C.step==="done"){const t=C.last,d=D(t.driver);
+    h+=`<div class="msg good">${OK}<div><b>Approved, ${money(t.amount)}</b>Paid by Tuyeni. Give the fuel; no cash or card needed.</div></div>
+      <div class="slip">        NASAN\n   ${esc(ST(t.station).name)}, Till 2\n\nTUYENI FUEL\nDriver    ${esc(d.name)}\nCar       ${d.plate}\nLitres    ${t.litres}\nAmount    ${money(t.amount)}\nApproval  ${t.auth}\nRef       ${t.id}\nTime      ${dstr(t.t)} ${hhmm(t.t)}</div>
+      <button class="b-dark" id="cnext" style="width:100%;margin-top:12px;height:46px">Next customer</button>`;
   }
-  const today=S.tx.filter(t=>t.station===S.till&&new Date(t.t).toDateString()===new Date().toDateString()).sort((a,b)=>b.t-a.t);
-  h+=`<div class="card" style="margin-top:14px"><div class="row"><b class="h" style="font-size:15px">Today at this till</b><span class="chip">${today.length} · ${money0(today.reduce((a,t)=>a+t.amount,0))}</span></div>
-    ${today.length?today.slice(0,4).map(t=>`<div class="act"><div class="av" style="width:30px;height:30px;font-size:13px">${D(t.driver).short[0]}</div><div style="flex:1">${esc(D(t.driver).name)}<div class="faint" style="font-size:12px">${hhmm(t.t)} · ${t.litres} L · ${t.auth}</div></div><b>${money0(t.amount)}</b></div>`).join(""):`<div class="faint" style="font-size:13px;margin-top:6px">No Tuyeni fill-ups at this till yet today.</div>`}</div>`;
+  const today=S.tx.filter(t=>t.station===S.till&&isToday(t.t)).sort((a,b)=>b.t-a.t);
+  h+=`<div class="card" style="padding:4px 16px;margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px"><p class="t-l">Today at this till</p><span class="muted" style="font-size:12px">${today.length} fill-up${today.length===1?"":"s"}, ${money0(today.reduce((a,t)=>a+t.amount,0))}</span></div>
+    ${today.length?today.slice(0,3).map(t=>`<div class="act"><div style="flex:1"><b>${esc(D(t.driver).name)}</b><div class="muted" style="font-size:11px">${hhmm(t.t)}, ${t.litres} L, ${t.auth}</div></div><b>${money0(t.amount)}</b></div>`).join(""):`<p class="muted" style="font-size:12.5px;padding:6px 0 12px">None yet today.</p>`}</div>`;
   el.innerHTML=h;
   $("#tsel").onchange=e=>{S.till=e.target.value;save();resetTill()};
-  const cin=$("#cin"); if(cin){cin.oninput=e=>{C.code=e.target.value.replace(/\D/g,"").slice(0,6);e.target.value=C.code}; cin.onkeydown=e=>{if(e.key==="Enter")checkCode()}}
-  const cc=$("#ccheck"); if(cc) cc.onclick=checkCode;
-  const sc=$("#scan"); if(sc) sc.onclick=scan;
-  el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>problem(b.dataset.p));
-  const py=$("#pyes"); if(py) py.onclick=()=>{C.plateOk=true;C.step="amount";renderTill()};
-  const pn=$("#pno"); if(pn) pn.onclick=()=>{fail(["Wrong car — fill-up refused","The plate doesn’t match the driver’s registered vehicle. The code has been cancelled and Tuyeni is alerted."],true)};
-  el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==="C")C.amount="";else if(k==="⌫")C.amount=C.amount.slice(0,-1);else if(C.amount.length<5)C.amount+=k;renderTill()});
-  const au=$("#auth"); if(au) au.onclick=authorise;
-  const cb=$("#cback"); if(cb) cb.onclick=()=>{if(S.tokens[C.code]&&S.tokens[C.code].status==="checking"){S.tokens[C.code].status="open";save()} resetTill()};
-  const cx=$("#cnext"); if(cx) cx.onclick=resetTill;
-  if(C.step==="verify") animateChecks();
+  const ci=$("#cin");if(ci){ci.oninput=e=>{C.code=e.target.value.replace(/\D/g,"").slice(0,6);e.target.value=C.code};ci.onkeydown=e=>{if(e.key==="Enter")check()}}
+  const cc=$("#ccheck");if(cc)cc.onclick=check;const sc=$("#scan");if(sc)sc.onclick=scan;
+  const py=$("#pyes");if(py)py.onclick=()=>{C.step="amount";setStep(4);renderTill()};
+  const pn=$("#pno");if(pn)pn.onclick=()=>fail(["Wrong car, fuel refused","The plate doesn’t match the driver’s car. The code is cancelled and Tuyeni is told."],true);
+  el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==="C")C.amount="";else if(k==="del")C.amount=C.amount.slice(0,-1);else if(C.amount.length<5&&!(C.amount===""&&k==="0"))C.amount+=k;renderTill()});
+  const au=$("#auth");if(au)au.onclick=approve;
+  const cb=$("#cback");if(cb)cb.onclick=()=>{if(S.tokens[C.code]&&S.tokens[C.code].status==="checking"){S.tokens[C.code].status="open";save()}resetTill()};
+  const cx=$("#cnext");if(cx)cx.onclick=()=>{resetTill();setStep(0)};
+  const cs=document.querySelectorAll("#chks .chk");if(C.step==="verify"&&C.anim){C.anim=false;cs.forEach((x,i)=>setTimeout(()=>x.classList.add("in"),100+i*160))}else cs.forEach(x=>x.classList.add("in"));
 }
-function resetTill(){C={step:"enter",code:"",msg:null,amount:"",plateOk:null,lastAuth:null};renderAll()}
-function fail(msg,cancelToken){if(cancelToken&&S.tokens[C.code]){S.tokens[C.code].status="refused";save()} C={step:"enter",code:C.code,msg:msg,amount:"",plateOk:null};renderAll()}
-function checkCode(){
-  const code=C.code, k=S.tokens[code];
-  if(!/^\d{6}$/.test(code)) return fail(["Enter the 6-digit code","It’s on the driver’s Tuyeni app, under the QR code."]);
-  if(!k) return fail(["Code not found","Ask the driver to open Fuel in the Tuyeni app and show the code again."]);
-  if(k.status==="done") return fail(["Code already used","Each code works once. This one paid for a fill-up at "+hhmm(k.done)+"."]);
-  if(k.status!=="open"&&k.status!=="checking") return fail(["Code cancelled","The driver must request a new code."]);
-  if(k.exp<Date.now()) return fail(["Code expired","Codes last 5 minutes. Ask the driver for a new one."]);
-  if(k.station!==S.till) return fail(["Code is for another station","This code was issued for "+ST(k.station).name+"."]);
-  const d=D(k.driver);
-  if(d.status!=="active") return fail(["Account on hold","Tuyeni has paused fuel for this driver. No fuel can be given on this account."]);
-  k.status="checking"; save();
-  C.step="verify"; C.plateOk=null; C.amount=""; C.msg=null; renderAll();
-}
-function animateChecks(){const items=document.querySelectorAll("#vlist .ck");items.forEach((x,i)=>setTimeout(()=>x.classList.add("in"),120+i*170))}
-function scan(){
-  const w=Object.entries(S.tokens).filter(([c,k])=>k.station===S.till&&k.status==="open"&&k.exp>Date.now()).sort((a,b)=>b[1].created-a[1].created)[0];
-  if(!w) return fail(["No QR in view","Ask the driver to open Fuel and tap Fill up at this station."]);
-  C.code=w[0]; checkCode();
-}
-async function authorise(){
-  const k=S.tokens[C.code], a=+C.amount, d=D(k.driver);
-  if(a<MIN||a>k.max) return;
-  C.step="processing"; renderTill(); await sleep(1100);
-  const id="TP-"+(73200+S.tx.length), auth="A"+Math.floor(481000+Math.random()*90000);
-  const t={id,driver:d.id,station:k.station,amount:a,litres:+(a/PRICE).toFixed(1),t:Date.now(),auth,cashier:"Till 2",live:true,fresh:true};
-  S.tx.push(t); k.status="done"; k.done=Date.now(); k.tx=id;
-  C.step="done"; C.lastAuth=t; save(); renderAll();
-}
-function problem(p){
-  const d1=D("d1");
-  if(p==="expired"){const c="482113";S.tokens[c]={driver:"d2",station:S.till,max:300,created:Date.now()-7*60000,exp:Date.now()-2*60000,status:"open"};C.code=c;save();checkCode()}
-  if(p==="funds"){C.code="";fail(["Not enough funds","Selma Haufiku has N$ 80.00 available. The minimum fill-up is N$ 100, so no code can be issued."])}
-  if(p==="plate"){const c="907316";S.tokens[c]={driver:"d1",station:S.till,max:300,created:Date.now(),exp:Date.now()+CODE_TTL,status:"open"};C.code=c;save();checkCode()}
-  if(p==="susp"){const c="551208";S.tokens[c]={driver:"d5",station:S.till,max:300,created:Date.now(),exp:Date.now()+CODE_TTL,status:"open"};C.code=c;save();checkCode()}
-  if(p==="reuse"){const used=Object.entries(S.tokens).find(([c,k])=>k.status==="done"); if(used){C.code=used[0];checkCode()} else {const c="330147";S.tokens[c]={driver:"d3",station:S.till,max:400,created:Date.now()-3600e3,exp:Date.now()+CODE_TTL,status:"done",done:Date.now()-3500e3};C.code=c;save();checkCode()}}
-}
+function resetTill(quiet){C={step:"enter",code:"",msg:null,amount:"",last:null};if(!quiet)renderAll()}
+function fail(m,cancel){if(cancel&&S.tokens[C.code]){S.tokens[C.code].status="refused";save()}C={step:"enter",code:C.code,msg:m,amount:"",last:null};renderAll()}
+function check(){const code=C.code,k=S.tokens[code];
+  if(!/^\d{6}$/.test(code))return fail(["Enter all 6 digits","The code is on the Tuyeni app, under the QR."]);
+  if(!k)return fail(["No such code","Ask the driver to open Fuel in the Tuyeni app and show the code again."]);
+  if(k.status==="done")return fail(["Code already used","Each code pays for one fill-up. This one was used at "+hhmm(k.done)+"."]);
+  if(k.status!=="open"&&k.status!=="checking")return fail(["Code cancelled","The driver needs a new code."]);
+  if(k.exp<Date.now())return fail(["Code expired","Codes last 5 minutes. Ask the driver for a new one."]);
+  if(k.station!==S.till)return fail(["Code is for another station","It was issued for Nasan "+ST(k.station).name+"."]);
+  if(D(k.driver).status!=="active")return fail(["Fuel paused on this account","Tuyeni has paused fuel for this driver until their PrDP is renewed. Don’t give fuel."]);
+  k.status="checking";save();C.step="verify";C.anim=true;C.msg=null;C.amount="";setStep(3);renderAll()}
+function scan(){const w=Object.entries(S.tokens).filter(([c,k])=>k.station===S.till&&k.status==="open"&&k.exp>Date.now()).sort((a,b)=>b[1].created-a[1].created)[0];
+  if(!w)return fail(["No code to scan","Ask the driver to tap Fill up at this station."]);C.code=w[0];check()}
+async function approve(){const k=S.tokens[C.code],a=+C.amount;if(a<MIN||a>k.max)return;
+  C.step="processing";renderTill();await sleep(1000);
+  const t={id:"TF-"+(73200+S.tx.length),driver:k.driver,station:k.station,amount:a,litres:+(a/PRICE).toFixed(1),t:Date.now(),auth:"A"+Math.floor(481000+Math.random()*90000),live:true,fresh:true};
+  S.tx.push(t);k.status="done";k.done=Date.now();k.tx=t.id;C.step="done";C.last=t;setStep(5);save();renderAll()}
+function problem(p){resetTill(true);
+  const mk=(c,o)=>{S.tokens[c]=Object.assign({station:S.till,created:Date.now(),exp:Date.now()+TTL,status:"open",max:300},o);C.code=c;save();check()};
+  if(p==="expired")mk("482113",{driver:"d2",created:Date.now()-7*6e4,exp:Date.now()-2*6e4});
+  if(p==="funds"){C.code="";fail(["Not enough money","Selma Haufiku has N$ 80.00 in earnings. The minimum fill-up is N$ 100, so the app won’t give her a code."])}
+  if(p==="plate"){mk("907316",{driver:"d1"});setTimeout(()=>{const n=$("#pno");if(n)n.click()},1600)}
+  if(p==="susp")mk("551208",{driver:"d5"});
+  if(p==="reuse"){const u=Object.entries(S.tokens).find(([c,k])=>k.status==="done");if(u){C.code=u[0];check()}else mk("330147",{driver:"d3",status:"done",done:Date.now()-3500e3})}}
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>problem(b.dataset.p));
 
-/* =========================================================
-   3. NASAN FINANCE CONSOLE
-   ========================================================= */
-function periodStart(){
-  const n=new Date(); if(S.schedule==="daily") return new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+function pStart(){const n=new Date();if(S.schedule==="daily")return new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
   if(S.schedule==="weekly"){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
-  return new Date(n.getFullYear(),n.getMonth(),1).getTime();
-}
-function nextPay(){
-  const n=new Date();
-  if(S.schedule==="daily"){const d=new Date(n);d.setDate(d.getDate()+1);return d}
-  if(S.schedule==="weekly"){const d=new Date(n);d.setDate(d.getDate()+((8-d.getDay())%7||7));return d}
-  return new Date(n.getFullYear(),n.getMonth()+1,1);
-}
-function renderConsole(){
-  const el=$("#console"), p0=periodStart(), per=S.tx.filter(t=>t.t>=p0), owed=per.reduce((a,t)=>a+t.amount,0);
-  const litres=per.reduce((a,t)=>a+t.litres,0), drivers=new Set(per.map(t=>t.driver)).size;
-  const floatLeft=Math.max(0,S.float-owed), fpct=floatLeft/S.float*100;
-  const np=nextPay(), label={monthly:"This month",weekly:"This week",daily:"Today"}[S.schedule];
-  const byS=STATIONS.map(s=>({s,a:per.filter(t=>t.station===s.id).reduce((a,t)=>a+t.amount,0),n:per.filter(t=>t.station===s.id).length})).filter(x=>x.n).sort((a,b)=>b.a-a.a);
-  const max=Math.max(1,...byS.map(x=>x.a));
-  const feed=S.tx.slice().sort((a,b)=>b.t-a.t).slice(0,7);
-  el.innerHTML=`<div class="chead"><div><div class="lbl">Tuyeni Pay · settlement account</div><div class="h" style="font-weight:800;font-size:26px">Fuel paid by Tuyeni</div></div>
-    <div style="text-align:right"><div class="seg" id="sch">${["monthly","weekly","daily"].map(x=>`<button data-s="${x}" class="${x===S.schedule?"on":""}">${x[0].toUpperCase()+x.slice(1)}</button>`).join("")}</div>
-    <div class="faint" style="font-size:12px;margin-top:6px">${S.schedule==="monthly"?"Pilot: monthly while the system proves itself":S.schedule==="weekly"?"Once fully automated":"As volumes grow"}</div></div></div>
-    <div class="owe">
-      <div class="card" style="background:linear-gradient(135deg,#2a1b05,#121A28);border-color:rgba(245,166,35,.3)"><div class="lbl">Tuyeni owes Nasan · ${label.toLowerCase()}</div><div class="big" id="owed" style="color:var(--amber)">${money(owed)}</div>
-        <div class="row" style="margin-top:10px"><span class="muted" style="font-size:13px">Paid in one transfer on <b style="color:var(--paper)">${np.getDate()} ${MON[np.getMonth()]}</b></span><span class="chip ok">${TICK.replace(/18/g,"13")} On schedule</span></div></div>
-      <div class="card"><div class="row"><div class="lbl">Pilot float · prepaid by Tuyeni</div><span class="chip ${fpct>25?"ok":"bad"}">${fpct>25?"Healthy":"Top-up due"}</span></div>
-        <div class="h" style="font-weight:800;font-size:24px;margin-top:4px;white-space:nowrap">${money0(floatLeft)}</div><div class="faint" style="font-size:12px">left of ${money0(S.float)}</div>
-        <div class="floatbar"><i style="width:${fpct}%"></i></div><div class="faint" style="font-size:12px">Every fill-up is covered before fuel leaves the pump.</div></div>
-    </div>
-    <div class="kpis"><div class="kpi"><div class="lbl">Fill-ups</div><div class="v">${per.length}</div></div><div class="kpi"><div class="lbl">Litres</div><div class="v">${Math.round(litres).toLocaleString()}</div></div><div class="kpi"><div class="lbl">Drivers</div><div class="v">${drivers}</div></div><div class="kpi"><div class="lbl">Average fill</div><div class="v">${per.length?money0(owed/per.length):"–"}</div></div></div>
-    <div class="grid2">
-      <div class="card"><div class="row"><b class="h" style="font-size:16px">Live fill-ups</b><span class="chip"><span class="dots"><i></i></span> live</span></div>
-        <div class="feed" style="margin-top:6px">${feed.map(t=>`<div class="fi ${t.fresh?"new":""}"><div class="av" style="width:32px;height:32px;font-size:13px">${D(t.driver).short[0]}</div><div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(D(t.driver).name)}</div><div class="faint" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ST(t.station).name.replace("Nasan ",""))} · ${fmtT(t.t)} · ${t.litres} L</div></div><b>${money0(t.amount)}</b></div>`).join("")}</div></div>
-      <div>
-        <div class="card"><b class="h" style="font-size:16px">By station · ${label.toLowerCase()}</b><div class="bars" style="margin-top:8px">${byS.map(x=>`<div class="b"><span>${esc(x.s.name.replace("Nasan ",""))}</span><div class="t"><i style="width:${x.a/max*100}%"></i></div><b>${money0(x.a)}</b></div>`).join("")||'<div class="faint">No fill-ups yet.</div>'}</div></div>
-        <div class="card"><div class="row"><b class="h" style="font-size:16px">Statement</b><button class="btn" id="csv" style="padding:8px 12px;font-size:13px">⇩ Download CSV</button></div>
-          <div class="faint" style="font-size:12.5px;margin-top:6px">Every fill-up with driver, plate, station, litres, amount and authorisation code: matches Nasan’s till records line by line.</div></div>
-      </div>
-    </div>
-    <div class="card" style="margin-top:12px"><b class="h" style="font-size:16px">Built-in controls</b>
-      <div class="ctl" style="margin-top:10px">
-        <div>${TICK}<div><b>Verified drivers only</b>ID, licence, PrDP and vehicle checked before fuel is allowed.</div></div>
-        <div>${TICK}<div><b>Funds held first</b>Money is reserved from earnings before the pump starts.</div></div>
-        <div>${TICK}<div><b>One-time codes</b>Each code works once, at one station, for 5 minutes.</div></div>
-        <div>${TICK}<div><b>Plate check</b>The cashier confirms the car; a mismatch cancels the code.</div></div>
-        <div>${TICK}<div><b>Limits</b>Minimum N$ 100 per fill-up, maximum N$ 1 500 a day per driver.</div></div>
-        <div>${TICK}<div><b>Full audit trail</b>Every check, approval and refusal is logged.</div></div>
+  return new Date(n.getFullYear(),n.getMonth(),1).getTime()}
+function nextPay(){const n=new Date();if(S.schedule==="daily"){const d=new Date(n);d.setDate(d.getDate()+1);return d}
+  if(S.schedule==="weekly"){const d=new Date(n);d.setDate(d.getDate()+((8-d.getDay())%7||7));return d}return new Date(n.getFullYear(),n.getMonth()+1,1)}
+function renderBoard(){
+  const per=S.tx.filter(t=>t.t>=pStart()),owed=per.reduce((a,t)=>a+t.amount,0),litres=per.reduce((a,t)=>a+t.litres,0);
+  const left=Math.max(0,S.float-owed),np=nextPay(),lab={monthly:"This month",weekly:"This week",daily:"Today"}[S.schedule];
+  const byS=STATIONS.map(s=>({s,a:per.filter(t=>t.station===s.id).reduce((a,t)=>a+t.amount,0)})).filter(x=>x.a).sort((a,b)=>b.a-a.a).slice(0,6),mx=Math.max(1,...byS.map(x=>x.a));
+  const rows=S.tx.slice().sort((a,b)=>b.t-a.t).slice(0,6);
+  $("#board").innerHTML=`<aside class="side"><div class="co"><span class="nasan" style="color:var(--a-ink)">NASAN</span></div>
+      <div class="proj"><p class="t-l" style="font-size:10px">Partner</p><p style="font-size:12.5px;font-weight:600;margin-top:2px">Tuyeni drivers</p></div>
+      <nav>${["Tuyeni fuel","Stations","Statements","Drivers","Settings"].map((n,i)=>`<div class="${i?"":"on"}"><span>${n}</span>${i?"":`<span style="font-size:10px;background:rgba(255,255,255,.15);border-radius:999px;padding:0 6px">${per.length}</span>`}</div>`).join("")}</nav>
+      <div class="foot">Every fill-up matched<br>to a till slip</div></aside>
+    <div class="main"><div class="mhead"><div><p class="t-l">Tuyeni fuel, ${lab.toLowerCase()}</p><h4 class="disp" style="font-size:26px;margin-top:6px">Tuyeni owes Nasan ${money(owed)}</h4>
+      <p class="c2" style="font-size:12.5px;margin-top:4px">${per.length} fill-ups, ${Math.round(litres)} litres. Paid in one transfer on ${np.getDate()} ${MON[np.getMonth()]}.</p></div>
+      <div class="seg" id="seg">${["monthly","weekly","daily"].map(x=>`<button data-s="${x}" class="${x===S.schedule?"on":""}">${x[0].toUpperCase()+x.slice(1)}</button>`).join("")}<button id="csv">${I("dl",1.5,13)}Statement</button></div></div>
+      <div class="card tbl" style="margin-top:18px"><div class="tr h"><span>Time</span><span>Driver and car</span><span>Station</span><span style="text-align:right">Amount</span></div>
+        ${rows.map(t=>`<div class="tr ${t.fresh?"new":""}"><span class="c2">${dstr(t.t)}, ${hhmm(t.t)}</span><span><b>${esc(D(t.driver).name)}</b><span class="muted"> ${D(t.driver).plate}</span></span><span class="c2">${esc(ST(t.station).name)}</span><b style="text-align:right">${money0(t.amount)}</b></div>`).join("")}</div>
+      <div class="cards3">
+        <div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between"><b style="font-size:12px">Float from Tuyeni</b><span class="muted" style="font-size:11px">Paid in advance</span></div>
+          <div class="disp" style="font-size:24px;margin-top:10px">${money0(left)}</div><div class="flt"><i style="width:${left/S.float*100}%"></i></div><p class="muted" style="font-size:11px;line-height:1.5">left of ${money0(S.float)}. Fuel is covered before it leaves the pump.</p></div>
+        <div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between"><b style="font-size:12px">Fill-ups</b><span class="muted" style="font-size:11px">${lab}</span></div>
+          <div class="disp" style="font-size:24px;margin-top:10px">${per.length}</div><p class="muted" style="font-size:11px;margin-top:10px;line-height:1.5">${new Set(per.map(t=>t.driver)).size} drivers, average ${per.length?money0(owed/per.length):"N$ 0"}</p></div>
+        <div class="card" style="padding:16px"><div style="display:flex;justify-content:space-between"><b style="font-size:12px">By station</b><span class="muted" style="font-size:11px">N$</span></div>
+          <div class="bars" style="margin-top:8px">${byS.map(x=>`<div class="b"><span class="c2">${esc(x.s.name)}</span><div class="t"><i style="width:${x.a/mx*100}%"></i></div><b style="text-align:right">${grp(String(x.a))}</b></div>`).join("")}</div></div>
       </div></div>`;
   S.tx.forEach(t=>delete t.fresh);
-  el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{S.schedule=b.dataset.s;save();renderConsole()});
-  $("#csv").onclick=downloadCSV;
-}
-function downloadCSV(){
-  const rows=[["Reference","Date","Time","Driver","Plate","Station","Litres","Amount (N$)","Authorisation"]];
-  S.tx.slice().sort((a,b)=>a.t-b.t).forEach(t=>{const d=new Date(t.t);rows.push([t.id,d.toISOString().slice(0,10),hhmm(t.t),D(t.driver).name,D(t.driver).plate,ST(t.station).name,t.litres,t.amount.toFixed(2),t.auth])});
-  const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="tuyeni-pay-nasan-statement.csv";document.body.appendChild(a);a.click();a.remove();
-}
+  document.querySelectorAll("#seg [data-s]").forEach(b=>b.onclick=()=>{S.schedule=b.dataset.s;save();renderBoard()});
+  $("#csv").onclick=csv}
+function csv(){const r=[["Reference","Date","Time","Driver","Plate","Station","Litres","Amount (N$)","Approval"]];
+  S.tx.slice().sort((a,b)=>a.t-b.t).forEach(t=>{const d=new Date(t.t);r.push([t.id,d.toISOString().slice(0,10),hhmm(t.t),D(t.driver).name,D(t.driver).plate,"Nasan "+ST(t.station).name,t.litres,t.amount.toFixed(2),t.auth])});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n")],{type:"text/csv"}));a.download="nasan-tuyeni-fuel-statement.csv";document.body.appendChild(a);a.click();a.remove()}
 
-/* =========================================================
-   views, clock, guided demo
-   ========================================================= */
-let view=innerWidth<900?"driver":"all";
-function setView(v){view=v;const st=$("#stage");st.classList.toggle("single",v!=="all");
-  ["driver","cashier","nasan"].forEach(x=>$("#c-"+x).classList.toggle("show",v==="all"||v===x));
-  document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  if(v==="all"||v==="driver") setTimeout(()=>mapObj&&mapObj.invalidateSize(),50);
-}
-document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
-function renderAll(){renderDriver();renderTill();renderConsole()}
-setInterval(()=>{ $("#tillclock").textContent=hhmm(Date.now());
-  const t=activeToken(S.driver); if(t&&dView==="code"){const left=Math.max(0,t[1].exp-Date.now());const c=$("#cd");if(c)c.textContent=Math.floor(left/60000)+":"+String(Math.floor(left/1000)%60).padStart(2,"0");const r=document.querySelector(".ring i");if(r)r.style.width=(left/CODE_TTL*100)+"%"; if(left<=0) renderDriver()}
-},1000);
+function renderAll(){renderPhone();renderTill();renderBoard()}
+const hdr=$("#hdr");const onS=()=>hdr.classList.toggle("scrolled",scrollY>8);addEventListener("scroll",onS,{passive:true});onS();
+setInterval(()=>{const t=hhmm(Date.now());$("#clk").textContent=t;$("#tclk").textContent=t;
+  const k=activeTok(S.driver);if(k&&dv==="code"){const l=Math.max(0,k[1].exp-Date.now()),c=$("#cd");if(c)c.textContent=Math.floor(l/60000)+":"+String(Math.floor(l/1000)%60).padStart(2,"0");const b=document.querySelector(".tbar i");if(b)b.style.width=(l/TTL*100)+"%";if(l<=0)renderPhone()}},1000);
 
-const cap=$("#caption");
-function say(html){cap.innerHTML=html;cap.classList.add("on")}
-function hl(sel,on){const e=document.querySelector(sel);if(e)e.classList.toggle("hl",on)}
-async function playDemo(){
-  const btn=$("#play"); btn.disabled=true; const single=view!=="all";
-  if(single) setView("all");
-  S.driver="d1"; S.till="ind"; Object.values(S.tokens).forEach(k=>{if(k.status==="open"||k.status==="checking")k.status="cancelled"}); dView="home"; resetTill(); save(); renderAll();
-  window.scrollTo({top:0,behavior:"smooth"});
-  say("<b>1.</b> Johannes, a verified Tuyeni driver, has <b>N$ 1 240</b> in earnings. He needs fuel."); hl("#phone",true); await sleep(2600);
-  $("#vbtn").click(); await sleep(1800);
-  say("<b>2.</b> The app shows him the <b>nearest Nasan</b>. He taps <b>Fill up</b> at Independence Ave."); await sleep(1600);
-  openSheet("ind"); await sleep(1200); pickAmt=400; openSheet("ind"); await sleep(1300);
-  say("<b>3.</b> He reserves up to <b>N$ 400</b>. Tuyeni holds that money and issues a <b>one-time code</b>, valid 5 minutes."); await sleep(900);
-  const code=issueToken("ind",400); await sleep(2400); hl("#phone",false);
-  say("<b>4.</b> At the till, the cashier scans the QR. Tuyeni checks <b>identity, account, code, station and funds</b> in a second."); hl(".till",true);
-  C.code=code; renderTill(); await sleep(900); checkCode(); await sleep(2600);
-  say("<b>5.</b> The cashier confirms the <b>number plate</b> matches the car at the pump."); await sleep(1200);
-  C.plateOk=true; C.step="amount"; renderTill(); await sleep(1400);
-  say("<b>6.</b> The pump shows <b>N$ 350</b>. The cashier enters it and taps <b>Authorise</b>.");
-  for(const ch of "350"){C.amount+=ch; renderTill(); await sleep(350)} await sleep(800);
-  await authorise(); hl(".till",false);
-  say("<b>7.</b> Approved. Johannes pays N$ 350 from his earnings; the unused <b>N$ 50 is released</b> instantly."); hl("#phone",true); await sleep(3000); hl("#phone",false);
-  say("<b>8.</b> Nasan head office sees it <b>live</b>: Tuyeni owes Nasan, settled in one transfer. No cash, no card fees, no chasing drivers."); hl("#console",true);
-  document.querySelector("#console").scrollIntoView({behavior:"smooth",block:"nearest"}); await sleep(4200); hl("#console",false);
-  cap.classList.remove("on"); btn.disabled=false;
-}
-$("#play").onclick=playDemo;
-setView(view); renderAll();
-window.__TP={S,playDemo};
+let playing=false;
+const glow=(id,on)=>{const e=document.getElementById(id);if(e)e.classList.toggle("hl",on)};
+async function play(){
+  if(playing)return;playing=true;const btn=$("#play");btn.disabled=true;
+  document.getElementById("fill-up").scrollIntoView({behavior:"smooth"});
+  Object.values(S.tokens).forEach(k=>{if(k.status==="open"||k.status==="checking")k.status="cancelled"});
+  S.driver="d1";S.till="ind";dv="home";resetTill(true);save();renderAll();await sleep(900);
+  document.querySelector(".devices").scrollIntoView({behavior:"smooth",block:"center"});setStep(1,true);glow("f-phone",true);await sleep(1300);
+  const vb=$("#vbtn");if(vb)vb.click();await sleep(1700);
+  openSheet("ind");await sleep(1100);pick=400;openSheet("ind");await sleep(1300);
+  const code=issue("ind",400);await sleep(2400);glow("f-phone",false);
+  glow("f-till",true);C.code=code;renderTill();await sleep(800);check();await sleep(2300);
+  C.step="amount";setStep(4,true);renderTill();await sleep(1200);
+  for(const ch of "350"){C.amount+=ch;renderTill();await sleep(320)}await sleep(700);
+  await approve();await sleep(700);glow("f-till",false);glow("f-phone",true);await sleep(2800);glow("f-phone",false);
+  document.getElementById("nasan").scrollIntoView({behavior:"smooth"});glow("f-board",true);await sleep(3200);glow("f-board",false);
+  btn.disabled=false;playing=false}
+$("#play").onclick=play;
+document.querySelectorAll("[data-play]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();play()}));
+$("#reset").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=seed();dv="home";setStep(0);resetTill(true);save();renderAll()};
+renderAll();
 })();
 </script>
 </body>
