@@ -295,6 +295,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;font-size:12.5px;col
 footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 @media(max-width:1179px){.devices{justify-content:flex-start}}
+@media(max-width:1020px){.cards3{grid-template-columns:1fr 1fr}.cards3>div:last-child{grid-column:1/-1}}
 @media(max-width:780px){
   .devices>div{width:100%}.frame{width:100%}.frame.phone{max-width:344px;margin:0 auto}.phone .scr{width:100%}.till .scr{width:100%}
   .board{flex-direction:column}.side{width:100%;border-right:0;border-bottom:1px solid var(--a-line);padding:14px 16px}.side nav,.side .foot,.side .proj{display:none}
@@ -519,7 +520,7 @@ function renderPhone(){
       <div class="vlist" id="vlist">${checks(d).map(r=>`<div class="vi">${r[2]?OK:NO}<div><b>${r[0]}</b><span class="muted">${esc(r[1])}</span></div></div>`).join("")}</div></div>
       <div class="card" style="margin-top:10px;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b class="disp" style="font-size:16px">Nasan near you</b><button class="pill" id="loc">${I("pin",1.5,13)}Use my location</button></div>
       <div id="map"></div><a class="b-out" style="width:100%;margin-top:10px" target="_blank" rel="noopener" href="${mapsUrl(nearest()[0])}">${I("route",1.5,15)}Directions to ${esc(nearest()[0].name)}</a><p class="muted" style="font-size:11px;margin-top:8px">Distances ${locLabel}. Opens ${IOS?"Apple Maps":"Google Maps"}.${nearest().filter(s=>s.km>=60).length?" Also at "+nearest().filter(s=>s.km>=60).map(s=>esc(s.name)).join(" and ")+".":""}</p>
-      <div style="margin-top:2px">${nearby().slice(0,3).map((s,i)=>`<div class="stn"><span class="k">${i+1}</span><div style="flex:1;min-width:0"><div class="nm">${esc(s.name)}</div><div class="ds">${s.km<60?s.km.toFixed(1)+" km, about "+Math.max(2,Math.round(s.km*2.4))+" min":Math.round(s.km)+" km"} · ${esc(s.addr.split(",")[0])}</div></div>
+      <div style="margin-top:2px">${nearby().slice(0,3).map((s,i)=>`<div class="stn"><span class="k">${i+1}</span><div style="flex:1;min-width:0"><div class="nm">${esc(s.name)}</div><div class="ds" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.addr.split(",")[0])}</div><div class="ds">${s.km<60?s.km.toFixed(1)+" km, about "+Math.max(2,Math.round(s.km*2.4))+" min":Math.round(s.km)+" km"}</div></div>
         <a class="b-out" style="height:34px;width:34px;padding:0" target="_blank" rel="noopener" href="${mapsUrl(s)}" aria-label="Directions to ${esc(s.name)}">${I("route",1.5,15)}</a>
         <button class="b-dark" style="height:34px;padding:0 12px;font-size:12.5px" data-fill="${s.id}">Fill up</button></div>`).join("")}</div></div>
       <div class="card" style="margin-top:10px;padding:4px 14px"><p class="t-l" style="padding:10px 0 2px">Recent</p>${S.tx.filter(t=>t.driver===d.id).sort((a,b)=>b.t-a.t).slice(0,3).map(t=>`<div class="act"><span class="muted" style="display:inline-flex">${I("pump")}</span><div style="flex:1"><b>Nasan ${esc(ST(t.station).name)}</b><div class="muted" style="font-size:11px">${dstr(t.t)}, ${hhmm(t.t)}, ${t.litres} L</div></div><b>${money0(t.amount)}</b></div>`).join("")}</div>`;
