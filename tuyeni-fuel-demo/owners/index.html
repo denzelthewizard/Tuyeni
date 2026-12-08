@@ -153,6 +153,7 @@ nav .pip{width:18px;height:3px;border-radius:2px;background:transparent;margin-t
 .who>b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-bottom:2px}
 .who-r{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.who-r:first-of-type{border-top:0}
 .who-r .n1{font-weight:600;font-size:14px}.who-r .n2{font-size:12px;color:var(--ink-2)}
+.mrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.who>b+.mrow{border-top:0}.mrow .grow{flex:1;min-width:0}.mrow .n2{font-size:11.5px;color:var(--ink-2)}.mrow .tab{white-space:nowrap}
 .chain{font-size:12px;color:var(--ink-2);padding:8px 0;border-top:1px solid var(--line);line-height:1.5}.chain span{color:var(--ink-3)}
 .wlog{padding:8px 0 6px;border-top:1px solid var(--line);font-size:12.5px}.wlog b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-bottom:4px;font-weight:600}
 .wlog div{display:grid;grid-template-columns:44px 1fr;gap:6px;padding:3px 0;color:var(--ink)}.wlog div span{color:var(--ink-3);font-variant-numeric:tabular-nums}
@@ -529,9 +530,9 @@ S.forEach(st=>{
     if(-gy.p>TOL){
       const lit=-gy.l,val=lit*st.price[g];
       const sev=od>=4?"critical":od>=2?"serious":"warning";
-      addA({sev,kind:"wet",st,title:`Fuel loss at ${st.name}`,meta:`${gname}: ${nf(lit)} L missing yesterday (${(-gy.p).toFixed(1)}%) · ${nf(-st.v7[g].l)} L, ${N$f(Math.round(-st.v7[g].l*st.price[g]))} over 7 days`,
-        why:`Pumps sold ${nf(st.vol[g][Y])} L but the tank dropped ${nf(st.vol[g][Y]+lit)} L. Normal loss is under ${TOL}%. Over the limit on ${od} of the last 7 days.`,
-        act:od>=4?"Send an area manager for a surprise dip and meter check today.":"Ask the site manager for a manual dip and meter reading."});
+      addA({sev,kind:"wet",st,g,lit,title:`Fuel loss at ${st.name}`,meta:`${gname}: ${nf(lit)} L missing yesterday (${(-gy.p).toFixed(1)}%) · ${nf(-st.v7[g].l)} L, ${N$f(Math.round(-st.v7[g].l*st.price[g]))} over 7 days`,
+        why:`Pumps sold ${nf(st.vol[g][Y])} L but the dip readings show the tank dropped ${nf(st.vol[g][Y]+lit)} L. Normal loss is under ${TOL}%. Over the limit on ${od} of the last 7 days.`,
+        act:od>=4?"Send the area manager for a surprise dip and pump meter check today.":"Ask for a second dip, witnessed by the station manager."});
     }
   });
   st.tanks.forEach(t=>{const gname=GRADES.find(x=>x.k===t.g).name;
@@ -1184,11 +1185,23 @@ function contactsHtml(w){const c=w.head;return `<div class="who"><b>Responsible<
   ${w.log.length?`<div class="wlog"><b>What the system has done</b>${w.log.map(l=>`<div><span>${l[0]}</span>${esc(l[1])}</div>`).join("")}</div>`:""}</div>`}
 function wireContacts(root,w,subject){const list=w.list;root.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>toast("Sample contact. Live, this calls "+list[+b.dataset.call].name.split(" ")[0]+" on "+ph(list[+b.dataset.call].seed)));
   root.querySelectorAll("[data-msg]").forEach(b=>b.onclick=()=>toast("Sample contact. Live, this opens WhatsApp to "+list[+b.dataset.msg].name.split(" ")[0]+" with “"+subject+"” attached, asking for an update"))}
+function measuredHtml(a){const st=a.st,t=st.tanks.find(x=>x.g===a.g);if(!t)return "";
+  const sales=Math.round(st.vol[a.g][Y]),lost=Math.round(a.lit),closing=Math.round(t.cap*t.lvl);let opening=closing+sales+lost,deliv=0;
+  if(opening>t.cap*.95){deliv=Math.ceil((opening-t.cap*.6)/1000)*1000;opening-=deliv}
+  const a1=pick1(st.id*3+2),a2=pick1(st.id*5+4),row=(l,v,src,bold)=>`<div class="mrow"><div class="grow"><div class="n1"${bold?' style="font-weight:700"':""}>${l}</div><div class="n2">${src}</div></div><span class="tab"${bold?' style="font-weight:700;color:var(--crit)"':""}>${v}</span></div>`;
+  return `<div class="who"><b>How this was measured</b>
+    ${row("Opening dip, 06:0"+(st.id%9),nf(opening)+" L","Dipped by "+esc(a1)+" · photo of the dipstick checked")}
+    ${deliv?row("Delivery",`+ ${nf(deliv)} L`,"Delivery note photographed · dipped before and after"):""}
+    ${row("Pump sales","− "+nf(sales)+" L","Till end-of-day report · matches the pump meter photos")}
+    ${row("Should be in the tank",nf(opening+deliv-sales)+" L","Worked out by the system")}
+    ${row("Closing dip, 21:5"+(st.id%9),nf(closing)+" L","Dipped by "+esc(a2)+" · photo of the dipstick checked")}
+    ${row("Missing",nf(lost)+" L","Above the normal "+TOL+"% of sales",true)}</div>`}
 function openAlert(a){const who=contactsFor(a);
   const html=`<div class="row" style="margin-bottom:4px">${statChip(a.sev)}<span class="muted small">${DEPTN[a.dept]}${a.st?" · "+esc(a.st.region):""}</span></div>
     <div style="font-size:15px;margin-top:8px">${esc(a.meta)}</div>
     <div class="why"><b>Why it matters</b>${esc(a.why)}</div>
     <div class="why"><b>Suggested next step</b>${esc(a.act)}</div>
+    ${a.kind==="wet"?measuredHtml(a):""}
     ${contactsHtml(who)}
     ${a.kind==="truck"&&a.sev==="critical"?`<div class="card" style="margin-top:10px;padding:0;overflow:hidden"><div style="aspect-ratio:16/9;background:repeating-linear-gradient(135deg,#1e232a 0 10px,#191d23 10px 20px);display:grid;place-items:center;color:var(--ink-2);font-size:13px;text-align:center;padding:10px">▶ Camera clip · 03:12<br><span class="small">Hatch opened 41 km from nearest Nasan site</span></div></div>`:""}
     <div class="btns"><button class="btn pri" id="ackB">${SEEN[a.id]?"Seen ✓":"Mark as seen"}</button>${a.st?`<button class="btn" id="stB">Open station</button>`:`<button class="btn" id="dB">Open ${DEPTN[a.dept]}</button>`}</div>`;
@@ -1218,7 +1231,8 @@ function openStation(st){const stWho=contactsFor({st});
      <div class="kpi"><div class="l">Litres yesterday</div><div class="v">${L(st.y.vol)}</div><div class="d">${delta(st.y.vol,st.y.lw,"vs last week")}</div></div>
      <div class="kpi"><div class="l">Fuel revenue</div><div class="v">${N$(st.y.rev)}</div><div class="d">${st.grades.map(g=>(g==="ULP"?"P95":g)+" N$"+st.price[g].toFixed(2)).join(" · ")}</div></div>
    </div>
-   <h2>Tanks</h2>
+   <h2>Tanks · from dip readings</h2>
+   <p class="note" style="margin:-4px 0 8px">Last dipped 21:5${st.id%9} by ${esc(pick1(st.id*5+4))}. Each reading comes with a photo of the dipstick, the time and the station’s location.</p>
    <div class="card" style="padding:4px 14px">${st.tanks.map(t=>{const gr=GRADES.find(x=>x.k===t.g);return `<div class="li" style="display:block"><div class="row"><span><b style="font-size:14px">${gr.name}</b> <span class="muted small">${nf(t.cap)} L tank</span></span><span class="tab small">${Math.round(t.lvl*100)}% · ${t.cover<1?Math.round(t.cover*24)+" h":t.cover.toFixed(1)+" d"} left</span></div><div class="bar" style="margin-top:7px;height:10px"><span style="width:${Math.max(3,t.lvl*100)}%;background:${gr.hex}"></span></div></div>`}).join("")}</div>
    <h2>Fuel loss, last 14 days</h2>
    <div class="card"><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block" role="img" aria-label="Daily stock variance">${g}</svg>
