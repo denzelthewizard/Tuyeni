@@ -1,0 +1,16 @@
+{
+  "name": "Nasan Owners",
+  "short_name": "Nasan",
+  "description": "Company overview for Nasan Energies owners: retail, supply & logistics, finance, people, HSE and comms (demo).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0E16",
+  "theme_color": "#0A0E16",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

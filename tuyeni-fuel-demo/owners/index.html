@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0E16">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Nasan owners’ view</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500..700&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  color-scheme:dark;
+  --page:#0A0E16; --surface:#0E1420; --surface-2:#121A28; --surface-3:#1A2434;
+  --line:rgba(231,237,244,.10); --axis:#4A5263; --grid:rgba(231,237,244,.07);
+  --ink:#F4F7FB; --ink-2:#A3ABB8; --ink-3:#6B7380;
+  --ulp:#338ced; --d50:#e76624; --d10:#00a888;
+  --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d;
+  --up:#53c556; --down:#eb6263;
+  --brand:#f4f1ea;
+  --r:16px;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"ss01" on,"cv11" on;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font-size:15px;line-height:1.4;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+@media (min-width:600px){.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(10,14,22,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  padding:calc(10px + env(safe-area-inset-top)) 18px 10px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--brand);display:grid;place-items:center;flex:none}
+.mark svg{width:20px;height:20px}
+.brandtxt{flex:1;min-width:0}
+.brandtxt b{display:block;font-size:15px;font-weight:700;letter-spacing:.26em}
+.brandtxt span{font-size:12px;color:var(--ink-2)}
+.bell{position:relative;width:40px;height:40px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center}
+.bell .n{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;border-radius:10px;background:var(--crit);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--page)}
+.demo{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);border:1px solid var(--line);border-radius:20px;padding:3px 8px;white-space:nowrap}
+
+main{padding:16px 16px 8px}
+.view{display:none}
+.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+h1{font-size:24px;line-height:1.2;margin:4px 0 4px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:24px 2px 10px}
+.sub{color:var(--ink-2);font-size:14px;margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card+.card{margin-top:10px}
+.muted{color:var(--ink-2)}
+.small{font-size:12.5px}
+.tab{font-variant-numeric:tabular-nums}
+
+/* status strip */
+.strip{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:20px;background:var(--surface-2);font-size:13px;font-weight:600}
+.pill svg{width:15px;height:15px}
+
+/* kpis */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px}
+.kpi .l{font-size:12.5px;color:var(--ink-2)}
+.kpi .v{font-size:22px;font-weight:700;margin-top:2px;letter-spacing:-.01em}
+.kpi .d{font-size:12px;margin-top:3px;color:var(--ink-2)}
+.grid3 .kpi .v{font-size:18px}
+.up{color:var(--up)} .down{color:var(--down)}
+.kpi.alert{border-color:rgba(220,60,61,.55)}
+
+/* alerts */
+.al{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.al:last-child{border-bottom:0}
+.al .ic{flex:none;margin-top:1px}
+.al .ic svg{width:22px;height:22px;display:block}
+.al .t{font-weight:600;font-size:14.5px}
+.al .m{font-size:13px;color:var(--ink-2);margin-top:2px}
+.al .chev{margin-left:auto;color:var(--ink-3);align-self:center;flex:none}
+.al.seen{opacity:.5}
+.more{display:block;width:100%;text-align:center;padding:12px 0 2px;color:var(--ink);font-weight:600;font-size:14px}
+
+/* segmented */
+.seg{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:2px}
+.seg button{padding:7px 13px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.seg button.on{background:var(--ink);color:var(--page)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+/* legend */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:2px 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* charts */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--surface-3);border:1px solid var(--axis);border-radius:10px;padding:8px 10px;font-size:12.5px;min-width:130px;opacity:0;transition:opacity .12s;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.tip.on{opacity:1}
+.tip b{display:block;margin-bottom:4px;font-size:12px;color:var(--ink-2);font-weight:600}
+.tip .r{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.tip .r i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+
+/* lists */
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li .n1{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .n2{font-size:12.5px;color:var(--ink-2)}
+.li .rt{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.li .rt small{display:block;font-size:12px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+
+.bar{height:8px;background:var(--surface-3);border-radius:4px;overflow:hidden}
+.bar>span{display:block;height:100%;border-radius:4px}
+
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:20px;background:var(--surface-3);color:var(--ink-2);white-space:nowrap}
+.chip svg{width:13px;height:13px}
+
+/* bottom nav */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(18,22,27,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav button{padding:9px 0 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--ink-3)}
+nav button svg{width:23px;height:23px}
+nav button.on{color:var(--ink)}
+nav button.on .pip{background:var(--ink)}
+nav .pip{width:18px;height:3px;border-radius:2px;background:transparent;margin-top:1px}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:480px;margin:0 auto;background:var(--page);border-radius:22px 22px 0 0;border-top:1px solid var(--line);
+  max-height:90vh;overflow-y:auto;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.sheet.on{transform:none}
+.sheet .hd{position:sticky;top:0;background:var(--page);padding:10px 0 12px;z-index:2}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--axis);margin:0 auto 12px}
+.sheet .x{position:absolute;right:0;top:20px;width:34px;height:34px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center}
+
+/* map */
+.map>svg{display:block;width:100%;height:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-weight:600;font-size:14px}
+.btn.pri{background:var(--ink);color:var(--page)}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btns .btn{flex:1}
+.note{font-size:12px;color:var(--ink-3);margin:18px 4px 6px;line-height:1.5}
+.why{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:10px}
+.why b{display:block;font-size:12px;color:var(--ink-2);font-weight:600;margin-bottom:2px}
+table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.t th{color:var(--ink-2);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);font-size:12px}
+table.t td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}
+table.t th:first-child,table.t td:first-child{text-align:left}
+.prog{height:6px;border-radius:3px;background:var(--surface-3);position:relative;margin-top:10px}
+.prog>span{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--ink-2)}
+.prog>i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);border:2px solid var(--surface)}
+.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--page);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.2s;z-index:60;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+.depts{position:sticky;top:calc(61px + env(safe-area-inset-top));z-index:19;background:rgba(13,16,20,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:9px 16px;scrollbar-width:none}
+.depts::-webkit-scrollbar,.subnav::-webkit-scrollbar{display:none}
+.depts button{flex:none;padding:7px 13px;border-radius:20px;background:var(--surface-2);font-size:13.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.depts button.on{background:var(--ink);color:var(--page)}
+.subnav{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 16px;padding:0 16px;scrollbar-width:none}
+.subnav button{flex:none;padding:6px 12px;border-radius:10px;font-size:13px;font-weight:600;color:var(--ink-2);border:1px solid var(--line);white-space:nowrap}
+.subnav button.on{color:var(--ink);border-color:var(--ink-2);background:var(--surface-2)}
+.pane{display:none}.pane.on{display:block;animation:fade .25s ease}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:128px}
+.tile .tn{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.tile .tv{font-size:20px;font-weight:700;margin-top:4px;letter-spacing:-.01em}
+.tile .tl{font-size:12.5px;color:var(--ink-2)}
+.tile .ta{margin-top:auto;padding-top:8px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}
+.seg2{display:flex;gap:2px;height:14px}.seg2 span{border-radius:4px;min-width:4px}
+.tl-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.tl-row:last-child{border-bottom:0}
+.tl-date{flex:none;width:44px;text-align:center;background:var(--surface-2);border-radius:10px;padding:5px 0;line-height:1.1}
+.tl-date b{display:block;font-size:17px}.tl-date span{font-size:11px;color:var(--ink-2);text-transform:uppercase}
+.tag{display:inline-block;font-size:11px;font-weight:600;color:var(--ink-2);background:var(--surface-3);border-radius:6px;padding:1px 6px;margin-right:6px}
+h1,h2,h3,.kpi .v,.hd .v,.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.tab,table.t td,table.t th{font-variant-numeric:tabular-nums}
+.madeby{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px 0 6px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3)}
+.madeby img{height:13px;opacity:.9}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brandtxt"><b>NASAN</b><span id="hdrSub">Owners’ view</span></div>
+    <span class="demo">Sample data</span>
+    <button class="bell" id="bellBtn" aria-label="All alerts">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span class="n" id="bellN">0</span>
+    </button>
+  </header>
+
+  <div class="depts" id="depts">
+    <button data-d="company" class="on">Company</button><button data-d="retail">Retail</button><button data-d="supply">Supply &amp; logistics</button><button data-d="finance">Finance &amp; commercial</button><button data-d="people">People</button><button data-d="hse">HSE &amp; compliance</button><button data-d="comms">Comms</button>
+  </div>
+  <main>
+    <section class="view on" id="d-company"></section>
+    <section class="view" id="d-retail">
+      <div class="subnav"><button data-s="today" class="on">Overview</button><button data-s="sales">Sales</button><button data-s="stock">Stock</button><button data-s="money">Cash &amp; shop</button><button data-s="eff">Efficiency</button></div>
+      <div class="pane on" id="v-today"></div><div class="pane" id="v-sales"></div><div class="pane" id="v-stock"></div><div class="pane" id="v-money"></div><div class="pane" id="v-eff"></div>
+    </section>
+    <section class="view" id="d-supply">
+      <div class="subnav"><button data-s="supply" class="on">Supply</button><button data-s="fleet">Fleet &amp; deliveries</button></div>
+      <div class="pane on" id="v-supply"></div><div class="pane" id="v-fleet"></div>
+    </section>
+    <section class="view" id="d-finance"></section>
+    <section class="view" id="d-people"></section>
+    <section class="view" id="d-hse"></section>
+    <section class="view" id="d-comms"></section>
+    <div class="madeby"><img src="t-mark.png" alt="">Built by Tuyeni Lab</div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   Nasan Owners — demo app by Tuyeni Lab Innovations
+   All figures are generated sample data, deterministic per day.
+   ========================================================= */
+(function(){
+"use strict";
+
+/* ---------- utilities ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const rnd=mulberry32(20261203);           // fixed seed: same story every time
+const R=(a,b)=>a+(b-a)*rnd();
+const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DAYN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmtD=d=>DAYN[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()];
+const fmtDs=d=>d.getDate()+" "+MON[d.getMonth()];
+function nf(n,dp=0){return Number(n).toLocaleString("en-ZA",{minimumFractionDigits:dp,maximumFractionDigits:dp}).replace(/ /g," ")}
+function short(n){const a=Math.abs(n);if(a>=1e6)return (n/1e6).toFixed(a>=1e7?1:2)+"m";if(a>=1e4)return Math.round(n/1e3)+"k";if(a>=1e3)return (n/1e3).toFixed(1)+"k";return nf(n)}
+const L=n=>short(n)+" L";
+const N$=n=>(n<0?"−":"")+"N$ "+short(Math.abs(n));
+const N$f=n=>(n<0?"−":"")+"N$ "+nf(Math.abs(n));
+function pct(a,b){return b?((a-b)/b*100):0}
+function delta(a,b,label,goodUp=true){const p=pct(a,b);const up=p>=0;const cls=(up===goodUp)?"up":"down";
+  return `<span class="${cls}">${up?"▲":"▼"} ${Math.abs(p).toFixed(1)}%</span> ${label}`}
+
+/* ---------- reference data ---------- */
+const GRADES=[{k:"ULP",name:"Petrol 95",c:"var(--ulp)",hex:"#338ced"},{k:"D50",name:"Diesel 50ppm",c:"var(--d50)",hex:"#e76624"},{k:"D10",name:"Diesel 10ppm",c:"var(--d10)",hex:"#00a888"}];
+const GK=GRADES.map(g=>g.k);
+// Walvis Bay pump prices effective 2 Dec 2026. Khomas (+0.49) and North (+0.86) gaps are from the 2026 price gazettes; other regions are estimates.
+const WB={ULP:26.08,D50:29.46,D10:29.56};
+const REG={
+  "Khomas":{diff:.49},"Erongo":{diff:0},"North":{diff:.86},"Otjozondjupa":{diff:.62},
+  "Kavango":{diff:1.18},"Zambezi":{diff:1.52},"Hardap":{diff:.66},"//Karas":{diff:.88},"Omaheke":{diff:.71}
+};
+const MARGIN=2.15;          // demo blended gross margin N$/L
+const TOL=0.5;              // wet-stock tolerance, % of sales
+const TOWNS={
+ "Windhoek":[17.08,-22.56,"Khomas"],"Walvis Bay":[14.5,-22.95,"Erongo"],"Swakopmund":[14.53,-22.68,"Erongo"],"Henties Bay":[14.28,-22.12,"Erongo"],
+ "Karibib":[15.85,-21.94,"Erongo"],"Usakos":[15.6,-22.0,"Erongo"],"Omaruru":[15.93,-21.43,"Erongo"],
+ "Oshakati":[15.69,-17.79,"North"],"Ongwediva":[15.76,-17.78,"North"],"Ondangwa":[15.95,-17.91,"North"],"Outapi":[14.98,-17.5,"North"],"Eenhana":[16.33,-17.47,"North"],"Oshikango":[15.89,-17.4,"North"],"Tsumeb":[17.72,-19.25,"North"],
+ "Otjiwarongo":[16.65,-20.46,"Otjozondjupa"],"Okahandja":[16.92,-21.98,"Otjozondjupa"],"Grootfontein":[18.1,-19.57,"Otjozondjupa"],"Otavi":[17.34,-19.64,"Otjozondjupa"],
+ "Rundu":[19.77,-17.92,"Kavango"],"Divundu":[21.4,-18.1,"Kavango"],"Katima Mulilo":[24.27,-17.5,"Zambezi"],
+ "Rehoboth":[17.08,-23.32,"Hardap"],"Mariental":[17.96,-24.63,"Hardap"],
+ "Keetmanshoop":[18.13,-26.58,"//Karas"],"Lüderitz":[15.16,-26.65,"//Karas"],"Oranjemund":[16.43,-28.55,"//Karas"],"Noordoewer":[17.62,-28.75,"//Karas"],
+ "Gobabis":[18.97,-22.45,"Omaheke"]
+};
+const SITES=[
+ ["Windhoek","Eros",1.5],["Windhoek","Klein Windhoek",1.35],["Windhoek","Katutura",1.45],["Windhoek","Khomasdal",1.2],["Windhoek","Olympia",1.1],["Windhoek","Pionierspark",1.0],
+ ["Windhoek","Prosperita",1.25],["Windhoek","Brakwater",1.3],["Windhoek","Dorado Park",1.05],["Windhoek","Windhoek West",1.1],["Windhoek","Tal Valley",1.4],["Windhoek","Otjomuise",.95],
+ ["Walvis Bay","Main",1.3],["Walvis Bay","Kuisebmond",1.0],["Walvis Bay","Meersig",.9],["Swakopmund","Vineta",1.1],["Swakopmund","Mondesa",.95],["Swakopmund","B2 Entrance",1.2],
+ ["Henties Bay","Main",.6],["Karibib","B2",.85],["Usakos","B2",.75],["Omaruru","Main",.6],
+ ["Oshakati","Main",1.3],["Oshakati","East",1.0],["Ongwediva","Main",.9],["Ondangwa","Main",1.15],["Ondangwa","Airport Rd",.85],["Outapi","Main",.75],["Eenhana","Main",.7],["Oshikango","Border",1.25],
+ ["Tsumeb","Main",.95],["Tsumeb","B1 North",.8],
+ ["Otjiwarongo","B1",1.1],["Otjiwarongo","Town",.8],["Okahandja","B1/B2",1.35],["Okahandja","Town",.7],["Grootfontein","Main",.8],["Otavi","B1",.75],
+ ["Rundu","Main",1.05],["Rundu","Sauyemwa",.75],["Divundu","B8",.55],["Katima Mulilo","Main",.95],["Katima Mulilo","Ngweze",.7],
+ ["Rehoboth","B1",1.0],["Rehoboth","Block E",.65],["Mariental","B1",.9],
+ ["Keetmanshoop","B1",.95],["Keetmanshoop","Town",.7],["Lüderitz","Main",.6],["Oranjemund","Main",.5],["Noordoewer","Border",.85],
+ ["Gobabis","B6",.9]
+];
+const BRANDS=["Nasan","Nasan","Engen (transition)","Engen (transition)","Ex-Shell, awaiting signage"];
+
+/* ---------- generate stations & 35 days of history ---------- */
+const NDAY=35;
+const DATES=[];for(let i=NDAY;i>=1;i--){const d=new Date(TODAY);d.setDate(d.getDate()-i);DATES.push(d)}
+const Y=NDAY-1; // index of yesterday
+const WD=[.82,.95,.98,1.0,1.02,1.18,1.05];
+
+const S=SITES.map((s,i)=>{
+  const [town,area,size]=s;const [lon,lat,region]=TOWNS[town];
+  const hasD10=size>=1.0||town==="Oshikango"||region==="Erongo";
+  const base=(8200+R(-900,900))*size;
+  const split=hasD10?{ULP:.5,D50:.4,D10:.1}:{ULP:.53,D50:.47,D10:0};
+  if(town==="Oshikango"||town==="Noordoewer"||area.startsWith("B1")){split.ULP-=.12;split.D50+=.12}
+  const brand=BRANDS[i%5];
+  const st={id:i,town,area,name:town==="Windhoek"?area:(town+" – "+area),full:town+" – "+area,region,lon,lat,size,brand,
+    grades:GK.filter(g=>split[g]>0),vol:{},var:{},price:{},tanks:[],pumps:Math.round(4+size*3),pumpsDown:0,
+    shop:[],wash:size>=1.0&&i%3!==1?R(1200,3800):0,cashVar:Math.round(gauss()*90),cashShift:null};
+  GK.forEach(g=>{st.price[g]=+(WB[g]+REG[region].diff).toFixed(2);st.vol[g]=[];st.var[g]=[]});
+  for(let d=0;d<NDAY;d++){
+    const dt=DATES[d];let f=WD[dt.getDay()]*(1+gauss()*.05);
+    f*=1+.0025*(d-NDAY);                        // gentle upward trend into December
+    if(dt.getDate()>=25&&dt.getMonth()===10||dt.getMonth()===11) f*=1.04; // month-end / payday
+    if(region==="Erongo"&&d>=NDAY-8) f*=1+.02*(d-(NDAY-9)); // December holiday traffic to the coast
+    GK.forEach(g=>{const v=split[g]?Math.round(base*split[g]*f):0;st.vol[g].push(v);
+      st.var[g].push(v?Math.round(v*(gauss()*.0013-.0003)):0)});
+    st.shop.push(Math.round((5200+R(0,4000))*size*(WD[dt.getDay()])*(1+gauss()*.06)));
+  }
+  st.grades.forEach(g=>{
+    const cap=g==="D10"?14000:(size>1.15?46000:23000);
+    st.tanks.push({g,cap,lvl:R(.28,.82)});
+  });
+  return st;
+});
+const byName=n=>S.find(s=>s.full===n);
+
+/* ---------- scripted scenarios (the story for the demo) ---------- */
+function loss(st,g,days,pctFrom,pctTo){for(let k=0;k<days;k++){const d=Y-days+1+k;const p=pctFrom+(pctTo-pctFrom)*(k/(Math.max(1,days-1)));st.var[g][d]=-Math.round(st.vol[g][d]*p/100)}}
+const katu=byName("Windhoek – Katutura");loss(katu,"D50",7,1.6,2.7);
+const rundu=byName("Rundu – Main");loss(rundu,"ULP",4,.85,1.3);
+const vin=byName("Swakopmund – Vineta");vin.var.D50[Y]=-Math.round(vin.vol.D50[Y]*.72/100);
+const outapi=byName("Outapi – Main");loss(outapi,"D50",3,.55,.62);
+const div=byName("Divundu – B8");div.tanks.find(t=>t.g==="ULP").lvl=.034;
+const noord=byName("Noordoewer – Border");noord.tanks.find(t=>t.g==="D50").lvl=.07;
+const henties=byName("Henties Bay – Main");henties.tanks.find(t=>t.g==="ULP").lvl=.16;
+const ond=byName("Ondangwa – Main");ond.pumpsDown=2;GK.forEach(g=>ond.vol[g][Y]=Math.round(ond.vol[g][Y]*.8));
+function fade(st,from,to,days){for(let k=0;k<days;k++){const d=Y-days+1+k;const f=1-(from+(to-from)*k/(days-1));GK.forEach(g=>st.vol[g][d]=Math.round(st.vol[g][d]*f))}}
+fade(byName("Otjiwarongo – Town"),.06,.14,7);   // new competitor site opened nearby
+fade(byName("Windhoek – Dorado Park"),.04,.09,7); // road works at the entrance
+fade(byName("Gobabis – B6"),.03,.07,7);
+const mar=byName("Mariental – B1");mar.pumpsDown=1;
+const gob=byName("Gobabis – B6");gob.cashVar=-3240;gob.cashShift="Night shift (22:00–06:00)";
+const kw=byName("Windhoek – Klein Windhoek");kw.cashVar=-1180;kw.cashShift="Afternoon shift (14:00–22:00)";
+const osh=byName("Oshakati – Main");osh.cashVar=460;
+const kat2=katu;kat2.cashVar=-1460;kat2.cashShift="Night shift (22:00–06:00)";
+
+/* ---------- derived station metrics ---------- */
+function stVol(st,d){return sum(GK.map(g=>st.vol[g][d]))}
+function stRev(st,d){return sum(GK.map(g=>st.vol[g][d]*st.price[g]))}
+function avg7(st,g,end=Y){let a=0;for(let d=end-6;d<=end;d++)a+=st.vol[g][d];return a/7}
+S.forEach(st=>{
+  st.tanks.forEach(t=>{t.litres=Math.round(t.cap*t.lvl);t.cover=t.litres/Math.max(1,avg7(st,t.g))});
+  st.y={vol:stVol(st,Y),rev:stRev(st,Y),lw:stVol(st,Y-7),lwRev:stRev(st,Y-7),shop:st.shop[Y],wash:Math.round(st.wash*WD[DATES[Y].getDay()])};
+  // 7-day variance per grade (%)
+  st.v7={};GK.forEach(g=>{let v=0,s=0;for(let d=Y-6;d<=Y;d++){v+=st.var[g][d];s+=st.vol[g][d]}st.v7[g]={l:v,p:s?v/s*100:0}});
+  st.vy={};GK.forEach(g=>{const s=st.vol[g][Y];st.vy[g]={l:st.var[g][Y],p:s?st.var[g][Y]/s*100:0}});
+  st.overDays={};GK.forEach(g=>{let c=0;for(let d=Y-6;d<=Y;d++){const s=st.vol[g][d];if(s&&-st.var[g][d]/s*100>TOL)c++}st.overDays[g]=c});
+  st.expected=Math.round(st.y.rev+st.y.shop+st.y.wash);st.banked=st.expected+st.cashVar;
+});
+
+/* ---------- fleet ---------- */
+const DEPOT=[14.5,-22.95];
+const P=t=>TOWNS[t].slice(0,2);
+const ROUTES={
+  south:[DEPOT,P("Swakopmund"),P("Usakos"),P("Karibib"),P("Okahandja"),P("Windhoek"),P("Rehoboth"),P("Mariental"),P("Keetmanshoop")],
+  north:[DEPOT,P("Swakopmund"),P("Usakos"),P("Karibib"),P("Okahandja"),P("Otjiwarongo"),P("Otavi"),P("Tsumeb"),P("Ondangwa"),P("Oshakati")],
+  east:[DEPOT,P("Swakopmund"),P("Usakos"),P("Karibib"),P("Okahandja"),P("Otjiwarongo"),P("Otavi"),P("Grootfontein"),P("Rundu"),P("Divundu"),P("Katima Mulilo")]
+};
+function cut(route,toTown){const p=P(toTown);const i=route.findIndex(q=>q[0]===p[0]&&q[1]===p[1]);return route.slice(0,i+1)}
+function along(pts,f){const seg=[];let tot=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(l);tot+=l}
+  let t=f*tot;for(let i=0;i<seg.length;i++){if(t<=seg[i]){const k=t/seg[i];return[pts[i][0]+(pts[i+1][0]-pts[i][0])*k,pts[i][1]+(pts[i+1][1]-pts[i][1])*k]}t-=seg[i]}return pts[pts.length-1]}
+function kmOf(pts){let t=0;for(let i=1;i<pts.length;i++){const dx=(pts[i][0]-pts[i-1][0])*103,dy=(pts[i][1]-pts[i-1][1])*111;t+=Math.hypot(dx,dy)}return t*1.12}
+const now=new Date();
+const T=[
+ {id:"T-01",to:"Windhoek – Eros",route:"south",status:"En route",prog:.88,load:{ULP:19000,D50:19000},cam:"Online",events:[]},
+ {id:"T-02",to:"Oshakati – Main",route:"north",status:"Offloading",prog:1,load:{ULP:15000,D50:23000},cam:"Online",
+   delivered:{ordered:38000,metered:37590},events:[{sev:"serious",t:"Metered 410 L less than loaded at depot"}]},
+ {id:"T-03",to:null,route:null,status:"At depot – no load assigned",prog:0,load:{},cam:"Online",events:[]},
+ {id:"T-04",to:"Mariental – B1",route:"south",status:"En route",prog:.52,load:{ULP:20000,D50:18000},cam:"Online",
+   events:[{sev:"critical",t:"Unscheduled stop 22 min on B1 near Rehoboth"},{sev:"critical",t:"Camera saw compartment hatch opened outside a station geofence"}]},
+ {id:"T-05",to:"Rundu – Main",route:"east",status:"Returning to depot",prog:.35,ret:true,load:{},cam:"Offline 3 h",events:[{sev:"warning",t:"Truck camera offline for 3 hours"}]},
+ {id:"T-06",to:"Tsumeb – Main",route:"north",status:"En route",prog:.66,load:{ULP:23000,D50:15000},cam:"Online",events:[]},
+ {id:"T-07",to:"Walvis Bay – Main",route:"south",status:"Loading at depot",prog:0,load:{ULP:20000,D50:15000,D10:10000},cam:"Online",events:[]},
+ {id:"T-08",to:"Otjiwarongo – B1",route:"north",status:"En route",prog:.42,load:{D50:23000,ULP:15000},cam:"Online",events:[]}
+];
+T.forEach(t=>{
+  if(!t.to||!t.route){t.pts=[DEPOT];t.pos=DEPOT;t.km=0;return}
+  const town=byName(t.to).town;t.pts=cut(ROUTES[t.route],town);
+  if(t.id==="T-07")t.pts=[DEPOT];
+  t.km=Math.round(kmOf(t.pts));
+  t.pos=t.ret?along(t.pts.slice().reverse(),t.prog):along(t.pts,t.prog);
+  if(t.id==="T-04")t.pos=P("Rehoboth").map((v,i)=>v+(i?0.18:0.02));
+  const left=t.km*(1-t.prog);t.eta=new Date(now.getTime()+left/62*3600e3);
+  t.litres=sum(Object.values(t.load));
+});
+// last 7 days deliveries
+const DEL=[];
+(function(){const picks=[3,12,22,26,33,38,41,44,46,15,7,30,35,48];
+  picks.forEach((sIdx,k)=>{const st=S[sIdx];const d=Y-(k%7);const ord=k%3?38000:45000;let met=ord-Math.round(R(0,90));
+    if(st.full==="Rundu – Main"&&k%7===2)met=ord-260;
+    DEL.push({date:DATES[d],st,truck:"T-0"+(1+k%8),ord,met})});
+  DEL.push({date:DATES[Y],st:osh,truck:"T-02",ord:38000,met:37590,today:true});
+  DEL.sort((a,b)=>b.date-a.date);
+})();
+
+/* ---------- money ---------- */
+function netTot(fn,d=Y){return sum(S.map(s=>fn(s,d)))}
+const yFuelRev=netTot(stRev),yShop=sum(S.map(s=>s.y.shop)),yWash=sum(S.map(s=>s.y.wash));
+const yTotal=yFuelRev+yShop+yWash;
+
+// Tuyeni driver fuel (pilot): paid from a balance Tuyeni keeps with Nasan
+function nextFri(){const d=new Date(TODAY);d.setDate(d.getDate()+((5-d.getDay()+7)%7||7));return d}
+const TUY={drivers:184,litres:9420};TUY.amount=Math.round(TUY.litres*(WB.ULP+.49)*.9+TUY.litres*.1*(WB.D50+.49));TUY.bal=20000;TUY.balLeft=Math.round(TUY.bal*.62);
+const tuyP=(TUY.amount/4)/yTotal;
+const MIX=[{k:"Card",p:.46,hex:"#338ced"},{k:"Cash",p:.315,hex:"#e76624"},{k:"Fleet cards",p:1-.46-.315-tuyP,hex:"#00a888"},{k:"Tuyeni drivers",p:tuyP,hex:"#d28e05"}];
+MIX.forEach(m=>m.v=yTotal*m.p);
+const TUYHIST=[1,2,3,4].map(w=>{const d=nextFri();d.setDate(d.getDate()-7*w);const l=Math.round(TUY.litres*(1-.07*w));return{d,l,amt:Math.round(l*(WB.ULP+.49+.34)),paid:true}});
+
+/* ---------- efficiency (own seed, so the main story above is unchanged) ---------- */
+const r2=mulberry32(77031),R2=(a,b)=>a+(b-a)*r2();
+byName("Windhoek – Pionierspark").pumps=10;
+S.forEach(st=>{
+  let v7=0,shop7=0;for(let d=Y-6;d<=Y;d++){v7+=stVol(st,d);shop7+=st.shop[d]}
+  st.att=Math.max(2,Math.round(st.pumps*R2(.55,.85)));
+  const downH=st.pumpsDown?st.pumpsDown*19:(r2()<.25?Math.round(R2(2,14)):0);
+  st.e={v7,shop7,lpp:v7/7/st.pumps,lpa:v7/(7*3*st.att),shopK:shop7/v7*1000,downH,up:1-downH/(st.pumps*24*7),dry:[]};
+});
+byName("Gobabis – B6").att=6;byName("Gobabis – B6").e.lpa=byName("Gobabis – B6").e.v7/(7*3*6);
+const okb=byName("Okahandja – B1/B2");okb.att=3;okb.e.lpa=okb.e.v7/(7*3*3);
+[["Divundu – B8","ULP",9],["Outapi – Main","D50",5],["Noordoewer – Border","D50",3]].forEach(([n,g,h])=>{const st=byName(n);const lit=avg7(st,g)/24*h*1.3;st.e.dry.push({g,h,lit,lost:lit*MARGIN})});
+S.forEach(st=>{st.e.excess=0;st.tanks.forEach(t=>{const keep=avg7(st,t.g)*4;const ex=Math.max(0,t.litres-keep);t.excessV=ex*(st.price[t.g]-MARGIN);st.e.excess+=t.excessV})});
+const AVAIL=112; // driver hours available per truck per week (7 days × 16 h)
+const FE=T.map(t=>{const trips=t.id==="T-03"?3:t.id==="T-05"?4:Math.round(R2(5,7));
+  const km=Math.round(trips*(t.id==="T-05"?1900:R2(650,1250)));
+  const kl=trips*R2(37.4,37.95);const off=trips*(t.id==="T-02"?3.1:R2(1.2,1.9)),load=trips*1.1,drive=km/62;
+  const busy=Math.min(AVAIL*.97,drive+off+load);return{t,trips,km,kl,off:off/trips,util:busy/AVAIL,idle:AVAIL-busy,kmkl:km/kl}});
+
+/* =========================================================
+   Company-wide sample data: supply, logistics, finance, people, HSE, comms
+   ========================================================= */
+const DEPTN={company:"Company",retail:"Retail",supply:"Supply & logistics",finance:"Finance & commercial",people:"People",hse:"HSE & compliance",comms:"Comms"};
+const inD=n=>{const d=new Date(TODAY);d.setDate(d.getDate()+n);return d};
+const D30=[];for(let d=Y-29;d<=Y;d++)D30.push(d);
+const washD=(s,d)=>Math.round(s.wash*WD[DATES[d].getDay()]);
+
+/* ---- finance (last 30 days) ---- */
+const CO={days:D30.map(d=>{const dw=DATES[d].getDay();const vol=sum(S.map(s=>stVol(s,d))),fuel=sum(S.map(s=>stRev(s,d))),shop=sum(S.map(s=>s.shop[d])),wash=sum(S.map(s=>washD(s,d)));
+  const b2bVol=Math.round(vol*.31*(dw===0?.35:dw===6?.6:1.12)),b2bRev=b2bVol*(WB.D50+.25);
+  return{d,vol,fuel,shop,wash,b2bVol,b2bRev,rev:fuel+shop+wash+b2bRev}})};
+["vol","fuel","shop","wash","b2bVol","b2bRev","rev"].forEach(k=>CO[k]=sum(CO.days.map(x=>x[k])));
+CO.gp=CO.vol*MARGIN+CO.shop*.26+CO.wash*.62+CO.b2bVol*1.10;
+CO.opex={"Salaries & wages":11.42e6,"Site running costs":4.96e6,"Fleet & transport":3.18e6,"Head office & IT":2.71e6};
+CO.opexT=sum(Object.values(CO.opex));CO.ebitda=CO.gp-CO.opexT;
+CO.budRev=CO.rev*.974;CO.budGp=CO.gp*1.012;
+(function(){const w=CO.days.map(x=>WD[DATES[x.d].getDay()]),ws=sum(w);let a=0,b=0;CO.cum=CO.days.map((x,i)=>{a+=x.rev;b+=CO.budRev*w[i]/ws;return{a,b}})})();
+CO.cash=118.6e6;
+CO.debt=[["Current",11.24e6,"#9aa2ad"],["31–60 days",4.61e6,"#6f7782"],["61–90 days",1.02e6,"#f18a59"],["90+ days",1.88e6,"#dc3c3d"]];
+CO.debtT=sum(CO.debt.map(x=>x[1]));
+CO.acc=[["Mining contractor – Erongo",.27,3.9e6,5e6,12],["Haulage fleet – Walvis Bay",.18,2.95e6,2.5e6,74],["Government fleet",.15,4.4e6,6e6,48],
+  ["Agri co-op – Otjozondjupa",.10,.81e6,1.2e6,21],["Construction contractor – Windhoek",.09,1.12e6,1.5e6,33],["Bus & coach operator",.07,.37e6,.8e6,9]]
+  .map(([n,sh,owed,limit,days])=>({n,kl:sh*CO.b2bVol/1000,owed,limit,days,sev:owed>limit&&days>60?"serious":days>45?"warning":"good"}));
+CO.pay=[{t:"Truck fleet lease",a:1.36e6,d:inD(3)},{t:"Cargo NE-2612-01 · Supplier A",a:296e6,d:inD(9),lc:true},
+  {t:"Fuel levies for November (sample)",a:52.4e6,d:inD(16)},{t:"Salaries & wages",a:11.42e6,d:inD(19)},{t:"VAT payment (sample)",a:9.8e6,d:inD(21)}];
+
+/* ---- supply ---- */
+const B2BSPLIT={ULP:.06,D50:.8,D10:.14};
+const SUP={dem:{},depot:{},cover:{},stCover:{}};
+GK.forEach(g=>{const retail=sum(S.map(s=>s.vol[g]?avg7(s,g):0));const b2b=CO.b2bVol/30*B2BSPLIT[g];SUP.dem[g]=retail+b2b;
+  SUP.cover[g]={ULP:7.6,D50:11.4,D10:12.8}[g];SUP.depot[g]=SUP.dem[g]*SUP.cover[g];
+  SUP.stCover[g]=sum(S.map(s=>{const t=s.tanks.find(t=>t.g===g);return t?t.litres:0}))/SUP.dem[g]});
+SUP.target=10;
+SUP.cargo=[{id:"NE-2612-01",sup:"Supplier A",vol:{ULP:9e6,D50:9e6},eta:inD(7),status:"Loaded · at sea",sev:"good"},
+  {id:"NE-2612-02",sup:"Supplier B",vol:{D50:12e6,D10:3e6},eta:inD(19),status:"Nominated · loading port confirmed",sev:"good"},
+  {id:"NE-2701-01",sup:"Tender open",vol:{ULP:10e6,D50:8e6},eta:inD(33),status:"Tender closes "+fmtDs(inD(6)),sev:"warning"}];
+SUP.bfp={ULP:-.04,D50:.07,D10:-.02}; // N$/L landed cost vs BFP benchmark (sample)
+SUP.mix=[["Supplier A",.52,"#338ced"],["Supplier B",.33,"#e76624"],["Spot cargoes",.15,"#00a888"]];
+SUP.fleet=[{t:"Service overdue",d:"T-02 · 1,200 km past service interval",sev:"serious"},{t:"Licence disc expiring",d:"T-06 · in 11 days",sev:"warning"},
+  {t:"Driving hours",d:"2 drivers drove more than 9 h yesterday",sev:"warning"},{t:"Fleet fuel use",d:"38.6 L/100 km · target 37",sev:"good"},{t:"Road incidents (30 days)",d:"1 minor (T-06 bumper, Tsumeb)",sev:"good"}];
+
+/* ---- people ---- */
+const HR={div:[["Stations (company-run)",1014,4.6],["Depot & logistics",121,6.9],["Head office",71,2.1],["Commercial & sales",19,1.4]],
+  ot:{h:9840,bud:8000,cost:1.31e6},turnover:17.6,join:31,leave:19,
+  vac:[["Forecourt attendants (×9)","Retail",9,9],["Tanker drivers (×3)","Logistics",38,3],["Station manager – Rundu","Retail",52,1],["Area manager – North","Retail",27,1],["HSE officer","HSE",61,1],["Accountant – debtors","Finance",14,1]],
+  certs:[["Professional driving permits (PrDP)","3 tanker drivers",3,"serious"],["Dangerous goods training","Drivers & depot",7,"warning"],["First aid","Station staff",14,"warning"],["Fire marshal","Station staff",5,"warning"]],
+  cases:[["Disciplinary hearings open",6],["Grievances open",3],["Labour Commissioner referrals",1]],
+  training:{n:"Nasan customer-service training (rebrand)",done:.62},
+  aaDue:inD(27)};
+HR.head=sum(HR.div.map(x=>x[1]));HR.abs=sum(HR.div.map(x=>x[1]*x[2]))/HR.head;HR.vacN=sum(HR.vac.map(v=>v[3]));
+
+/* ---- HSE & compliance ---- */
+const HSE={dsl:47,
+  inc:[{d:2,t:"Diesel spill ~40 L during offload",w:"Rehoboth – B1",k:"Spill",sev:"warning",n:"Contained with the spill kit. Incident report due in 2 days."},
+       {d:4,t:"Attendant slipped on wet forecourt",w:"Oshakati – East",k:"Injury · first aid",sev:"warning",n:"Back at work the same shift."},
+       {d:6,t:"Tanker reversing near-miss with a customer car",w:"Windhoek – Eros",k:"Near miss",sev:"good",n:"Reported by the driver. Banksman rule re-briefed."},
+       {d:9,t:"Minor bumper damage to T-06",w:"Tsumeb – Main",k:"Vehicle",sev:"warning",n:"No injuries, no fuel lost."},
+       {d:13,t:"Hand burn from a hot engine part",w:"Walvis Bay depot workshop",k:"Injury · first aid",sev:"warning",n:"Gloves rule reminder issued."},
+       {d:47,t:"Back strain lifting a gas cylinder",w:"Okahandja – B1/B2",k:"Lost-time injury",sev:"serious",n:"3 days off work. Trolley now required."}],
+  counts:[["Near misses reported",31],["First-aid injuries",4],["Vehicle incidents",3],["Spills",2]],
+  lic:[["Fire certificate","Rehoboth – B1",-4],["Pump calibration (trade metrology)","Katima Mulilo – Main",6],["Tank tightness test","Oshakati – East",9],["Dangerous goods permit","Tanker T-06",11],
+       ["Environmental clearance certificate","Henties Bay – Main",23],["Retail licence renewal","Divundu – B8",31],["Municipal trading licence","Gobabis – B6",44],["Roadworthy certificate","Tanker T-04",52]]
+    .map(([t,w,d])=>({t,w,d,sev:d<0?"critical":d<=14?"serious":d<=30?"warning":"good"}))};
+
+/* ---- comms ---- */
+const CM={rating:4.1,ratings:1846,open:11,resp:9.2,
+  comp:[["Queues & slow service",21],["Card machine / payment",17],["Prices",9],["Toilets & cleanliness",8],["Staff attitude",6],["Fuel quality",3]],
+  social:{n:412,pos:.46,neu:.38,neg:.16,negPrev:.06,topics:["New Nasan signage","Card machines down – Ondangwa","Queues – Katutura","Official opening","December price change"]},
+  press:{n:6,topics:["Acquisition of 52 stations","Official opening","Supply condition (Vitol)"]},
+  internal:[{t:"Official opening: dress code & site readiness",aud:"Station managers (52)",read:.94,d:1},{t:"December fuel price change",aud:"All stations (52)",read:.97,d:2},
+    {t:"Safety bulletin: offloading & spill-kit procedure",aud:"Drivers & depot (121)",read:.58,d:3},{t:"New uniform rollout schedule",aud:"Station managers (52)",read:.71,d:6},{t:"Year-end leave planning",aud:"All staff (1,225)",read:.43,d:8}]};
+CM.compN=sum(CM.comp.map(c=>c[1]));
+
+/* ---------- alerts (derived from the data by rules) ---------- */
+const SEV={critical:3,serious:2,warning:1,good:0};
+let ALERTS=[];
+function addA(a){a.dept=a.dept||(a.kind==="truck"?"supply":"retail");ALERTS.push(a)}
+S.forEach(st=>{
+  st.grades.forEach(g=>{
+    const gy=st.vy[g],od=st.overDays[g],gname=GRADES.find(x=>x.k===g).name;
+    if(-gy.p>TOL){
+      const lit=-gy.l,val=lit*st.price[g];
+      const sev=od>=4?"critical":od>=2?"serious":"warning";
+      addA({sev,kind:"wet",st,title:`Fuel loss at ${st.name}`,meta:`${gname}: ${nf(lit)} L missing yesterday (${(-gy.p).toFixed(1)}%) · ${nf(-st.v7[g].l)} L, ${N$f(Math.round(-st.v7[g].l*st.price[g]))} over 7 days`,
+        why:`Pumps sold ${nf(st.vol[g][Y])} L but the tank dropped ${nf(st.vol[g][Y]+lit)} L. Normal loss is under ${TOL}%. Over the limit on ${od} of the last 7 days.`,
+        act:od>=4?"Send an area manager for a surprise dip and meter check today.":"Ask the site manager for a manual dip and meter reading."});
+    }
+  });
+  st.tanks.forEach(t=>{const gname=GRADES.find(x=>x.k===t.g).name;
+    if(t.cover<1.2){const inbound=T.find(x=>x.to===st.full&&!x.ret&&x.prog<1);
+      addA({sev:t.cover<.8&&!inbound?"serious":"warning",kind:"tank",st,title:`Low ${gname} at ${st.name}`,
+        meta:`${Math.round(t.lvl*100)}% in tank · about ${t.cover<1?Math.round(t.cover*24)+" hours":t.cover.toFixed(1)+" days"} left`,
+        why:`At the last 7 days' pace the site sells ${nf(Math.round(avg7(st,t.g)))} L of ${gname} a day. ${inbound?"Truck "+inbound.id+" is on the way.":"No delivery is scheduled."}`,
+        act:inbound?"Keep an eye on the inbound truck.":"Assign T-03 (at depot, no load) to this site."})}});
+  if(st.pumpsDown)addA({sev:st.pumpsDown>=2?"serious":"warning",kind:"pump",st,title:`${st.pumpsDown} of ${st.pumps} pumps down at ${st.name}`,
+    meta:`Since 14:10 yesterday · ~${nf(Math.round(st.y.vol/st.pumps*st.pumpsDown*.6))} L of sales at risk per day`,
+    why:"Fewer working pumps means longer queues and customers driving on to a competitor.",act:"Check the technician call-out is booked."});
+  if(st.cashVar<-1000)addA({sev:st.cashVar<-3000?"serious":"warning",kind:"cash",st,title:`Cash-up short at ${st.name}`,
+    meta:`${N$f(-st.cashVar)} short · ${st.cashShift}`,why:`The pumps and shop recorded ${N$f(st.expected)} in sales; ${N$f(st.banked)} was banked or settled.`,
+    act:"Ask for the shift's cash-up sheet and float count."});
+});
+T.forEach(t=>t.events.forEach(e=>{
+  const st=t.to?byName(t.to):null;
+  addA({sev:e.sev,kind:"truck",truck:t,st,title:`${t.id}: ${e.t}`,meta:t.to?`${t.status} · ${t.ret?"from":"to"} ${t.to}`:t.status,
+    why:e.sev==="critical"?"An unplanned stop with a hatch opened is the classic pattern for fuel being siphoned between depot and site.":
+        e.sev==="serious"?`Loaded ${nf(t.delivered.ordered)} L at Walvis Bay, the station meter shows ${nf(t.delivered.metered)} L (−${((1-t.delivered.metered/t.delivered.ordered)*100).toFixed(1)}%).`:
+        "Without the camera, stops and hatch openings on this trip are not being watched.",
+    act:e.sev==="critical"?"Watch the camera clip and call the driver.":e.sev==="serious"?"Check seals and the driver's offload sheet before signing.":"Ask the driver to check the camera power."});
+}));
+/* ---- department alerts (company-wide) ---- */
+addA({dept:"supply",sub:"supply",sev:"serious",title:`Petrol 95 depot stock: ${SUP.cover.ULP.toFixed(1)} days`,meta:`Target is ${SUP.target} days · next cargo lands ${fmtDs(SUP.cargo[0].eta)}`,
+  why:`At current sales (${short(SUP.dem.ULP)} L a day incl. commercial customers) the Walvis Bay tanks run below the 10-day safety level until cargo NE-2612-01 arrives.`,act:"Ask supply to confirm the cargo ETA and line up a backup purchase."});
+addA({dept:"supply",sub:"supply",sev:"warning",title:"Paying above benchmark on Diesel 50ppm",meta:`+N$ ${SUP.bfp.D50.toFixed(2)}/L vs BFP · about ${N$(SUP.bfp.D50*SUP.dem.D50*30)} a month`,
+  why:"The landed cost of diesel is above the Basic Fuel Price benchmark that pump prices are set from, so the gap comes straight out of margin.",act:"Use the January tender to renegotiate the diesel premium."});
+addA({dept:"supply",sub:"fleet",sev:"serious",title:"T-02 is overdue for a service",meta:"1,200 km past its service interval",why:"An overdue tanker risks a breakdown with a full load on the road, plus warranty and insurance problems.",act:"Book T-02 in after its Oshakati offload."});
+addA({dept:"finance",sev:"serious",title:"Haulage fleet – Walvis Bay is over its credit limit",meta:`${N$f(2.95e6)} owed on a ${N$f(2.5e6)} limit · 74 days overdue`,
+  why:"The customer is still filling up on account while the oldest invoices age past 60 days. This is most of the 90+ day debt.",act:"Put the account on stop until it is paid down below its limit."});
+addA({dept:"finance",sev:"warning",title:"Gross profit 1.2% behind budget",meta:`${N$(CO.gp)} vs ${N$(CO.budGp)} budget · revenue is ahead`,
+  why:"Sales are ahead of budget, but fuel losses at stations and the diesel supply premium are eating margin.",act:"Review the Katutura loss case and the diesel premium together."});
+addA({dept:"people",sev:"serious",title:"3 tanker drivers' driving permits expire this month",meta:"Professional driving permits (PrDP) · 3 driver vacancies already open",
+  why:"Without a valid PrDP a driver can't legally drive a tanker. With 3 posts already vacant, deliveries would slip.",act:"Book the renewals this week."});
+addA({dept:"people",sev:"warning",title:"Overtime 23% over budget",meta:`${nf(HR.ot.h)} h vs ${nf(HR.ot.bud)} h in 30 days · mostly depot & logistics`,
+  why:"The driver vacancies are being covered with overtime, which costs more and adds fatigue risk on long routes.",act:"Speed up the 3 driver hires."});
+addA({dept:"people",sev:"warning",title:"6.9% absent in depot & logistics yesterday",meta:`Company average ${HR.abs.toFixed(1)}% · normal is about 3.5%`,
+  why:"Absence at the depot delays loading and pushes up overtime.",act:"Ask the depot manager for the absence list."});
+addA({dept:"hse",sev:"critical",st:byName("Rehoboth – B1"),title:"Fire certificate expired at Rehoboth – B1",meta:"Expired 4 days ago",
+  why:"Trading without a valid fire certificate can lead to closure by the municipality and may void insurance cover.",act:"Get the fire inspection booked today."});
+addA({dept:"hse",sev:"warning",st:byName("Rehoboth – B1"),title:"Spill report due: Rehoboth – B1",meta:"~40 L diesel during offload · report due in 2 days",
+  why:"Spills must be documented, and the cause (hose, coupling or procedure) fixed before the next delivery.",act:"Confirm the report and the cause with the HSE team."});
+addA({dept:"hse",sev:"serious",st:byName("Katima Mulilo – Main"),title:"Pump calibration due in 6 days at Katima Mulilo – Main",meta:"Trade metrology verification",
+  why:"Pumps past their verification date can be sealed by the inspector, and customers can dispute the litres.",act:"Confirm the calibration contractor's date."});
+addA({dept:"comms",sev:"warning",title:"Negative social media posts up to 16%",meta:"From 6% last week · card machines at Ondangwa, queues at Katutura",
+  why:"Complaints are spreading online during the opening week, when the new brand is most visible.",act:"Post an update about the Ondangwa repairs."});
+addA({dept:"comms",sev:"warning",title:"Safety bulletin read by only 58% of drivers & depot staff",meta:"Offloading & spill-kit procedure · sent 3 days ago",
+  why:"This week's Rehoboth spill happened during offloading, the exact procedure in the bulletin.",act:"Have supervisors brief it at the next shift start."});
+
+ALERTS.sort((a,b)=>SEV[b.sev]-SEV[a.sev]);
+ALERTS.forEach((a,i)=>a.id="a"+i);
+let SEEN={};try{SEEN=JSON.parse(localStorage.getItem("nasan_seen2_"+TODAY.toDateString())||"{}")}catch(e){}
+function saveSeen(){try{localStorage.setItem("nasan_seen2_"+TODAY.toDateString(),JSON.stringify(SEEN))}catch(e){}}
+S.forEach(st=>{st.status="good";ALERTS.forEach(a=>{if(a.st===st&&SEV[a.sev]>SEV[st.status])st.status=a.sev})});
+
+/* ---------- icons ---------- */
+const STC={critical:"var(--crit)",serious:"var(--serious)",warning:"var(--warn)",good:"var(--good)"};
+const STL={critical:"Critical",serious:"Serious",warning:"Watch",good:"Normal"};
+function icon(sev,size=22){
+  const s=`width="${size}" height="${size}" viewBox="0 0 24 24"`;
+  if(sev==="critical")return `<svg ${s}><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="#dc3c3d"/><path d="M12 7v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.4" fill="#fff"/></svg>`;
+  if(sev==="serious")return `<svg ${s}><path d="M12 2.5 22.5 21h-21z" fill="#f18a59" stroke="#f18a59" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 9v5" stroke="#0b0b0b" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="#0b0b0b"/></svg>`;
+  if(sev==="warning")return `<svg ${s}><circle cx="12" cy="12" r="10" fill="#fbb315"/><path d="M12 6.8v6" stroke="#0b0b0b" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.3" fill="#0b0b0b"/></svg>`;
+  return `<svg ${s}><circle cx="12" cy="12" r="10" fill="#0aac23"/><path d="m7.5 12.3 3 3 6-6.3" stroke="#fff" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+const CHEV=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`;
+const statChip=s=>`<span class="chip">${icon(s,13)}${STL[s]}</span>`;
+
+/* ---------- chart helpers ---------- */
+function lineChart(el,series,labels,opt={}){
+  const W=340,H=opt.h||190,m={l:40,r:44,t:12,b:24};const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const all=series.flatMap(s=>s.v);const max=Math.max(...all)*1.08,min=opt.zero?0:Math.min(...all)*.9;
+  const x=i=>m.l+i*(iw/(labels.length-1)),y=v=>m.t+ih-(v-min)/(max-min)*ih;
+  const ticks=4;let g="";
+  for(let k=0;k<=ticks;k++){const v=min+(max-min)*k/ticks;const yy=y(v);
+    g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${yy}" y2="${yy}" stroke="var(--grid)" stroke-width="1"/>`;
+    g+=`<text x="${m.l-6}" y="${yy+4}" text-anchor="end" font-size="10" fill="var(--ink-2)" class="tab">${short(v)}</text>`}
+  const step=Math.ceil(labels.length/5);
+  labels.forEach((d,i)=>{if((labels.length-1-i)%step===0)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--ink-2)">${fmtDs(d)}</text>`});
+  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="var(--axis)"/>`;
+  // direct labels at line ends, nudged apart
+  const ends=series.map(s=>({s,y:y(s.v[s.v.length-1])})).sort((a,b)=>a.y-b.y);
+  for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<12)ends[k].y=ends[k-1].y+12;
+  series.forEach(s=>{const d=s.v.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join("");
+    g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`});
+  ends.forEach(e=>{g+=`<circle cx="${x(e.s.v.length-1)}" cy="${y(e.s.v[e.s.v.length-1])}" r="3.5" fill="${e.s.c}" stroke="var(--surface)" stroke-width="2"/>`;
+    g+=`<text x="${W-m.r+7}" y="${e.y+4}" font-size="10.5" fill="var(--ink)" font-weight="600">${esc(e.s.short||e.s.name)}</text>`});
+  g+=`<g class="hov" style="display:none"><line class="hl" y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink-2)" stroke-dasharray="3 3"/>${series.map(s=>`<circle r="5" fill="${s.c}" stroke="var(--surface)" stroke-width="2"/>`).join("")}</g>`;
+  g+=`<rect class="hit" x="${m.l}" y="0" width="${iw}" height="${H}" fill="transparent"/>`;
+  el.innerHTML=`<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria||"chart")}">${g}</svg><div class="tip"></div></div>`;
+  const svg=el.querySelector("svg"),tip=el.querySelector(".tip"),hov=svg.querySelector(".hov"),box=el.querySelector(".chart");
+  function show(ev){const r=svg.getBoundingClientRect();const px=(ev.clientX-r.left)/r.width*W;
+    let i=Math.round((px-m.l)/(iw/(labels.length-1)));i=Math.max(0,Math.min(labels.length-1,i));
+    hov.style.display="";hov.querySelector(".hl").setAttribute("x1",x(i));hov.querySelector(".hl").setAttribute("x2",x(i));
+    hov.querySelectorAll("circle").forEach((c,k)=>{c.setAttribute("cx",x(i));c.setAttribute("cy",y(series[k].v[i]))});
+    tip.innerHTML=`<b>${fmtD(labels[i])}</b>`+series.map(s=>`<div class="r"><span><i style="background:${s.c}"></i>${esc(s.short||s.name)}</span><span>${(opt.fmt||nf)(s.v[i])}</span></div>`).join("")+
+      (series.length>1&&!opt.noTotal?`<div class="r" style="border-top:1px solid var(--axis);margin-top:4px;padding-top:4px"><span>Total</span><span>${(opt.fmt||nf)(sum(series.map(s=>s.v[i])))}</span></div>`:"");
+    tip.classList.add("on");const bx=x(i)/W*r.width;const tw=tip.offsetWidth;
+    tip.style.left=Math.max(0,Math.min(r.width-tw,bx>r.width/2?bx-tw-12:bx+12))+"px";tip.style.top="4px"}
+  function hide(){hov.style.display="none";tip.classList.remove("on")}
+  svg.addEventListener("pointermove",show);svg.addEventListener("pointerdown",show);svg.addEventListener("pointerleave",hide);
+}
+function hbars(el,rows,opt={}){ // rows:{label,value,sub,color,onclick}
+  const max=opt.max||Math.max(...rows.map(r=>Math.abs(r.value)));
+  el.innerHTML=rows.map((r,i)=>`<button class="li" data-i="${i}" style="display:block">
+    <div class="row"><span class="n1" style="font-size:14px">${esc(r.label)}</span><span class="tab" style="font-size:13.5px">${r.text}</span></div>
+    <div class="bar" style="margin-top:7px"><span style="width:${Math.max(2,Math.abs(r.value)/max*100)}%;background:${r.color||"var(--ulp)"}"></span></div>
+    ${r.sub?`<div class="n2" style="margin-top:5px">${r.sub}</div>`:""}</button>`).join("");
+  el.querySelectorAll("button").forEach(b=>{const r=rows[+b.dataset.i];if(r.onclick)b.onclick=r.onclick;else b.style.cursor="default"});
+}
+
+/* ---------- Namibia map ---------- */
+const NAM=[[11.75,-17.25],[13.0,-16.97],[13.46,-17.0],[14.2,-17.4],[18.45,-17.39],[20.8,-18.03],[23.2,-17.52],[24.6,-17.5],[25.26,-17.8],[24.3,-17.85],[23.3,-18.0],[21.0,-18.3],[20.99,-22.0],[19.98,-22.0],[19.98,-24.75],[20.0,-28.4],[19.0,-28.95],[18.2,-28.9],[17.4,-28.5],[16.45,-28.62],[15.2,-27.1],[14.9,-26.0],[14.5,-24.0],[14.45,-22.9],[13.4,-20.9],[12.6,-19.6],[12.0,-18.5],[11.75,-17.25]];
+const MW=340,MH=330;const mx=lon=>(lon-11.3)/(25.7-11.3)*MW,my=lat=>(-16.6-lat)/(29.3-16.6)*MH;
+function mapSVG(extra="",ocean=true){return `<path d="${NAM.map((p,i)=>(i?"L":"M")+mx(p[0]).toFixed(1)+" "+my(p[1]).toFixed(1)).join("")}Z" fill="var(--surface-2)" stroke="var(--axis)" stroke-width="1.2" stroke-linejoin="round"/>
+  ${ocean?`<text transform="translate(${mx(12.2)} ${my(-28.7)}) rotate(-62)" font-size="9" fill="var(--ink-3)" letter-spacing="3">ATLANTIC OCEAN</text>`:""}${extra}`}
+function townMap(){
+  const towns={};S.forEach(st=>{(towns[st.town]=towns[st.town]||[]).push(st)});
+  let g="";
+  Object.entries(towns).sort((a,b)=>a[1].length-b[1].length).forEach(([t,list])=>{
+    const worst=list.reduce((w,s)=>SEV[s.status]>SEV[w]?s.status:w,"good");
+    const [lon,lat]=TOWNS[t];const r=list.length>1?7+Math.sqrt(list.length)*3.2:6;
+    g+=`<g class="tb" data-town="${esc(t)}" style="cursor:pointer"><circle cx="${mx(lon)}" cy="${my(lat)}" r="${r+10}" fill="transparent"/>
+      <circle cx="${mx(lon)}" cy="${my(lat)}" r="${r}" fill="${STC[worst]}" fill-opacity="${worst==="good"?.85:1}" stroke="var(--page)" stroke-width="2"/>
+      ${list.length>1?`<text x="${mx(lon)}" y="${my(lat)+3.8}" text-anchor="middle" font-size="11" font-weight="700" fill="${worst==="warning"?"#0b0b0b":"#fff"}">${list.length}</text>`:""}</g>`;
+  });
+  [["Windhoek",8,-4,"start"],["Walvis Bay",-10,4,"end"],["Oshakati",-14,-12,"end"],["Rundu",0,-14,"middle"],["Katima Mulilo",0,-12,"end"],["Keetmanshoop",10,4,"start"]].forEach(([t,dx,dy,a])=>{
+    const [lon,lat]=TOWNS[t];g+=`<text x="${mx(lon)+dx+(a==="start"?8:0)}" y="${my(lat)+dy}" text-anchor="${a}" font-size="10.5" fill="var(--ink-2)" pointer-events="none">${t}</text>`});
+  return mapSVG(g);
+}
+
+/* ---------- views ---------- */
+function alertRow(a,showDept){return `<button class="al ${SEEN[a.id]?"seen":""}" data-a="${a.id}"><span class="ic">${icon(a.sev)}</span><span style="min-width:0"><div class="t">${esc(a.title)}</div><div class="m">${showDept?`<span class="tag">${DEPTN[a.dept]}</span>`:""}${esc(a.meta)}</div></span><span class="chev">${CHEV}</span></button>`}
+function wireAlerts(root){root.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>openAlert(ALERTS.find(a=>a.id===b.dataset.a)))}
+function wireStations(root){root.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>openStation(S[+b.dataset.st]))}
+const counts=()=>{const c={critical:0,serious:0,warning:0,good:0};S.forEach(s=>c[s.status]++);return c};
+
+function renderToday(){
+  const h=new Date().getHours();const greet=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+  const c=counts();const yv=sum(S.map(s=>s.y.vol)),lwv=sum(S.map(s=>s.y.lw)),yr=sum(S.map(s=>s.y.rev)),lwr=sum(S.map(s=>s.y.lwRev));
+  let lossL=0,lossV=0;S.forEach(s=>GK.forEach(g=>{const v=s.var[g][Y];if(v<0){lossL-=v;lossV-=v*s.price[g]}}));
+  let lossLw=0;S.forEach(s=>GK.forEach(g=>{const v=s.var[g][Y-7];if(v<0)lossLw-=v}));
+  const RA=ALERTS.filter(a=>a.dept==="retail"),open=RA.filter(a=>!SEEN[a.id]);
+  const rebr=S.filter(s=>s.brand==="Nasan").length;
+  $("#v-today").innerHTML=`
+   <h1>Retail overview</h1>
+   <p class="sub">How yesterday (${fmtD(DATES[Y])}) went across all ${S.length} stations.</p>
+   <div class="strip">
+     <span class="pill">${icon("critical",15)}${c.critical} critical</span>
+     <span class="pill">${icon("serious",15)}${c.serious+c.warning} to watch</span>
+     <span class="pill">${icon("good",15)}${c.good} normal</span>
+   </div>
+   <h2>Needs your attention</h2>
+   <div class="card" style="padding:2px 14px" id="todayAlerts">${open.length?open.slice(0,5).map(a=>alertRow(a)).join(""):`<div class="al"><span class="ic">${icon("good")}</span><div><div class="t">All clear</div><div class="m">Nothing needs you right now.</div></div></div>`}
+     ${RA.length>5?`<button class="more" id="seeAll">See all ${RA.length} retail alerts</button>`:""}</div>
+   <h2>Yesterday at a glance</h2>
+   <div class="grid2">
+     <div class="kpi"><div class="l">Fuel sold</div><div class="v">${L(yv)}</div><div class="d">${delta(yv,lwv,"vs last "+DAYN[DATES[Y].getDay()])}</div></div>
+     <div class="kpi"><div class="l">Fuel revenue</div><div class="v">${N$(yr)}</div><div class="d">${delta(yr,lwr,"vs last "+DAYN[DATES[Y].getDay()])}</div></div>
+     <div class="kpi"><div class="l">Est. gross margin</div><div class="v">${N$(yv*MARGIN)}</div><div class="d">at N$ ${MARGIN.toFixed(2)}/L blended</div></div>
+     <div class="kpi alert"><div class="l">Fuel unaccounted for</div><div class="v">${L(lossL)}</div><div class="d">${N$f(Math.round(lossV))} · ${delta(lossL,lossLw,"vs last week",false)}</div></div>
+   </div>
+   <h2>Stations by status</h2>
+   <div class="card map" id="todayMap"><svg viewBox="0 0 ${MW} ${MH}" role="img" aria-label="Map of Namibia with Nasan stations coloured by status">${townMap()}</svg>
+     <div class="legend" style="margin-top:6px">${["critical","serious","warning","good"].map(s=>`<span>${icon(s,12)} ${STL[s]}</span>`).join("")}</div>
+     <div class="small muted">Tap a town to see its stations. Bubble number = stations in that town.</div></div>
+   <h2>Rebrand progress</h2>
+   <div class="card">
+     <div class="row"><span><b style="font-size:20px">${rebr}</b> <span class="muted">of ${S.length} sites show Nasan branding</span></span><span class="muted tab">${Math.round(rebr/S.length*100)}%</span></div>
+     <div class="bar" style="margin-top:10px;height:10px;display:flex;gap:2px;background:none">
+       ${[["Nasan","#eef0f2"],["Ex-Shell, awaiting signage","#9aa2ad"],["Engen (transition)","#474c55"]].map(([b,c])=>{const n=S.filter(s=>s.brand===b).length;return `<span style="width:${n/S.length*100}%;background:${c};border-radius:4px"></span>`}).join("")}
+     </div>
+     <div class="legend" style="margin-top:10px">${[["Nasan","#eef0f2"],["Ex-Shell, awaiting signage","#9aa2ad"],["Engen (transition)","#474c55"]].map(([b,c])=>`<span><i style="background:${c}"></i>${b} · ${S.filter(s=>s.brand===b).length}</span>`).join("")}</div>
+   </div>
+   <p class="note">Demo built by Tuyeni Lab Innovations. All figures are sample data. Pump prices are the regulated December 2026 prices (Windhoek: Petrol 95 N$26.57, Diesel 50ppm N$29.95); prices for some regions and the margin are estimates.</p>`;
+  wireAlerts($("#v-today"));
+  const sa=$("#seeAll");if(sa)sa.onclick=()=>openAllAlerts("retail");
+  $("#todayMap").querySelectorAll(".tb").forEach(g=>g.onclick=()=>openTown(g.dataset.town));
+}
+
+let salesRange=7;
+function renderSales(){
+  const n=salesRange,from=Y-n+1,pf=from-n;
+  const idx=[];for(let d=from;d<=Y;d++)idx.push(d);
+  const tot=(f,a,b)=>{let t=0;for(let d=a;d<=b;d++)S.forEach(s=>t+=f(s,d));return t};
+  const v=tot(stVol,from,Y),pv=tot(stVol,pf,from-1),r=tot(stRev,from,Y),pr=tot(stRev,pf,from-1);
+  const days=n===7?28:28;const ci=[];for(let d=Y-days+1;d<=Y;d++)ci.push(d);
+  const series=GRADES.map(g=>({name:g.name,short:g.k==="ULP"?"P95":g.k,c:g.hex,v:ci.map(d=>sum(S.map(s=>s.vol[g.k][d])))}));
+  const regs=Object.keys(REG).map(k=>{let a=0,b=0;S.filter(s=>s.region===k).forEach(s=>{for(let d=from;d<=Y;d++)a+=stVol(s,d);for(let d=pf;d<from;d++)b+=stVol(s,d)});return{k,a,b}}).sort((x,y)=>y.a-x.a);
+  const stv=S.map(s=>{let a=0,b=0;for(let d=from;d<=Y;d++)a+=stVol(s,d);for(let d=pf;d<from;d++)b+=stVol(s,d);return{s,a,b,p:pct(a,b)}});
+  const movers=stv.slice().sort((x,y)=>y.p-x.p);
+  $("#v-sales").innerHTML=`
+   <div class="row"><h1>Sales</h1><div class="seg" id="salesSeg"><button data-n="7" class="${n===7?"on":""}">7 days</button><button data-n="14" class="${n===14?"on":""}">14 days</button></div></div>
+   <p class="sub">Last ${n} days to ${fmtDs(DATES[Y])}, compared with the ${n} days before.</p>
+   <div class="grid3">
+     <div class="kpi"><div class="l">Litres</div><div class="v">${short(v)}</div><div class="d">${delta(v,pv,"")}</div></div>
+     <div class="kpi"><div class="l">Revenue</div><div class="v">${N$(r)}</div><div class="d">${delta(r,pr,"")}</div></div>
+     <div class="kpi"><div class="l">Est. margin</div><div class="v">${N$(v*MARGIN)}</div><div class="d">${delta(v,pv,"")}</div></div>
+   </div>
+   <h2>Litres sold per day, by fuel</h2>
+   <div class="card">
+     <div class="legend">${series.map(s=>`<span><i style="background:${s.c}"></i>${s.name}</span>`).join("")}</div>
+     <div id="salesLine"></div>
+     <div class="small muted" style="margin-top:4px">Fridays peak; Sundays dip. Touch the chart for daily figures.</div>
+   </div>
+   <h2>By region</h2>
+   <div class="card" style="padding:4px 14px" id="regBars"></div>
+   <h2>Biggest movers vs previous ${n} days</h2>
+   <div class="card" style="padding:2px 14px">
+     ${[...movers.slice(0,3),...movers.slice(-3).reverse().filter(m=>m.p<0)].map(m=>`<button class="li" data-st="${m.s.id}"><span class="grow"><div class="n1">${esc(m.s.full)}</div><div class="n2">${L(m.a)} in ${n} days</div></span><span class="rt ${m.p>=0?"up":"down"}">${m.p>=0?"▲":"▼"} ${Math.abs(m.p).toFixed(1)}%</span></button>`).join("")}
+   </div>
+   <h2>All stations</h2>
+   <div class="card" style="padding:2px 14px">
+     ${stv.slice().sort((x,y)=>y.a-x.a).map((m,i)=>`<button class="li" data-st="${m.s.id}"><span class="muted tab small" style="width:20px">${i+1}</span><span class="dot" style="background:${STC[m.s.status]}"></span><span class="grow"><div class="n1">${esc(m.s.full)}</div><div class="n2">${m.s.region}</div></span><span class="rt">${L(m.a)}<small class="${m.p>=0?"up":"down"}">${m.p>=0?"▲":"▼"} ${Math.abs(m.p).toFixed(1)}%</small></span></button>`).join("")}
+   </div>`;
+  lineChart($("#salesLine"),series,ci.map(d=>DATES[d]),{zero:false,aria:"Daily litres by fuel grade, last 28 days",fmt:v=>nf(v)+" L"});
+  hbars($("#regBars"),regs.map(g=>({label:g.k==="North"?"North (Oshana, Ohangwena, Omusati, Oshikoto)":g.k,value:g.a,text:`${L(g.a)} · <span class="${g.a>=g.b?"up":"down"}">${g.a>=g.b?"▲":"▼"} ${Math.abs(pct(g.a,g.b)).toFixed(1)}%</span>`,
+    sub:g.k==="Erongo"&&g.a>g.b*1.04?"Holiday traffic to the coast has started.":"",color:"var(--ulp)"})));
+  $("#salesSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{salesRange=+b.dataset.n;renderSales()});
+  wireStations($("#v-sales"));
+}
+
+function renderStock(){
+  const cover=GRADES.map(g=>{let lit=0,rate=0;S.forEach(s=>{const t=s.tanks.find(t=>t.g===g.k);if(t){lit+=t.litres;rate+=avg7(s,g.k)}});return{g,lit,days:lit/rate}});
+  let l7=0,v7=0,s7=0;S.forEach(s=>GK.forEach(g=>{for(let d=Y-6;d<=Y;d++){const v=s.var[g][d];s7+=s.vol[g][d];if(v<0){l7-=v;v7-=v*s.price[g]}}}));
+  const worst=[];S.forEach(s=>s.grades.forEach(g=>worst.push({s,g,p:s.v7[g].p,l:s.v7[g].l,od:s.overDays[g]})));worst.sort((a,b)=>a.p-b.p);
+  const over=new Set(worst.filter(w=>-w.p>TOL||w.od>=2).map(w=>w.s.id));
+  const low=[];S.forEach(s=>s.tanks.forEach(t=>{if(t.cover<1.5)low.push({s,t})}));low.sort((a,b)=>a.t.cover-b.t.cover);
+  $("#v-stock").innerHTML=`
+   <h1>Stock</h1><p class="sub">Fuel in the ground and fuel that's gone missing.</p>
+   <div class="grid3">${cover.map(c=>`<div class="kpi"><div class="l"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c.g.hex};margin-right:5px"></i>${c.g.k==="ULP"?"Petrol 95":c.g.k==="D50"?"Diesel 50":"Diesel 10"}</div><div class="v">${c.days.toFixed(1)} d</div><div class="d">${L(c.lit)} in tanks</div></div>`).join("")}</div>
+   <p class="small muted" style="margin:8px 2px 0">Days of cover = fuel in station tanks ÷ last 7 days' average sales.</p>
+   <h2>Wet-stock loss · last 7 days</h2>
+   <div class="card">
+     <div class="row"><div><div class="muted small">Fuel unaccounted for</div><div style="font-size:24px;font-weight:700">${L(l7)} <span class="muted" style="font-size:15px;font-weight:500">· ${N$f(Math.round(v7))}</span></div></div>
+       <div style="text-align:right"><div class="muted small">Stations over limit</div><div style="font-size:24px;font-weight:700">${over.size}</div></div></div>
+     <div class="why"><b>How to read this</b>Every station loses a little to evaporation and meter drift (under ${TOL}% of sales). Steady losses above that line usually mean theft, a leak or a faulty meter.</div>
+   </div>
+   <div class="card"><div class="row" style="margin-bottom:4px"><b style="font-size:14px">Worst 8 tanks, % of sales lost</b></div>
+     <div id="varChart"></div></div>
+   <h2>Running low (under 1.5 days)</h2>
+   <div class="card" style="padding:2px 14px">${low.length?low.map(({s,t})=>{const g=GRADES.find(x=>x.k===t.g);const sev=t.cover<.8?"serious":t.cover<1.2?"warning":null;
+     return `<button class="li" data-st="${s.id}"><span class="grow"><div class="n1">${esc(s.full)}</div><div class="n2">${g.name} · ${nf(t.litres)} of ${nf(t.cap)} L</div>
+       <div class="bar" style="margin-top:6px"><span style="width:${Math.max(3,t.lvl*100)}%;background:${g.hex}"></span></div></span>
+       <span class="rt">${t.cover<1?Math.round(t.cover*24)+" h":t.cover.toFixed(1)+" d"}<small>${sev?icon(sev,13)+" "+STL[sev]:"left"}</small></span></button>`}).join(""):`<div class="li">No tanks below 1.5 days.</div>`}</div>`;
+  // diverging-from-zero bars (losses only shown as negative)
+  const rows=worst.slice(0,8);const W=340,rowH=30,H=rows.length*rowH+26,m={l:132,r:46};const iw=W-m.l-m.r;
+  const maxp=Math.max(1.6,...rows.map(r=>-r.p));const xs=p=>m.l+(p/maxp)*iw;
+  let g=`<line x1="${xs(TOL)}" x2="${xs(TOL)}" y1="0" y2="${H-20}" stroke="var(--ink-2)" stroke-dasharray="4 3"/>
+    <text x="${xs(TOL)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--ink-2)">${TOL}% limit</text>
+    <line x1="${m.l}" x2="${m.l}" y1="0" y2="${H-20}" stroke="var(--axis)"/>`;
+  rows.forEach((r,i)=>{const p=Math.max(0,-r.p),y=i*rowH+6,bad=p>TOL;const gr=GRADES.find(x=>x.k===r.g);
+    g+=`<g data-st="${r.s.id}" style="cursor:pointer"><rect x="0" y="${y-4}" width="${W}" height="${rowH}" fill="transparent"/>
+      <text x="${m.l-8}" y="${y+9}" text-anchor="end" font-size="11" fill="var(--ink)">${esc(r.s.name.length>17?r.s.name.slice(0,16)+"…":r.s.name)}</text>
+      <text x="${m.l-8}" y="${y+21}" text-anchor="end" font-size="9.5" fill="var(--ink-2)">${gr.k==="ULP"?"Petrol 95":gr.name}</text>
+      <rect x="${m.l}" y="${y+3}" width="${Math.max(2,xs(p)-m.l)}" height="14" rx="4" fill="${bad?"var(--crit)":"var(--axis)"}"/>
+      <text x="${xs(p)+6}" y="${y+14}" font-size="11" fill="var(--ink)" font-weight="600" class="tab">${p.toFixed(2)}%</text></g>`});
+  $("#varChart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block" role="img" aria-label="Seven-day fuel loss by tank">${g}</svg>
+    <div class="legend" style="margin-top:6px"><span><i style="background:var(--crit)"></i>Over the ${TOL}% limit</span><span><i style="background:var(--axis)"></i>Within normal loss</span></div>`;
+  wireStations($("#v-stock"));
+}
+
+function renderFleet(){
+  const atD=t=>/^At depot|^Loading/.test(t.status);const onRoad=T.filter(t=>!atD(t)&&t.status!=="Offloading").length,atDepot=T.filter(atD).length;
+  const inTransit=sum(T.filter(t=>t.status==="En route").map(t=>t.litres));
+  const tAl=ALERTS.filter(a=>a.kind==="truck");
+  let rt="";const drawn=new Set();
+  T.forEach(t=>{if(t.pts.length<2)return;const k=t.pts.map(p=>p.join()).join("|");if(drawn.has(k))return;drawn.add(k);
+    rt+=`<path d="${t.pts.map((p,i)=>(i?"L":"M")+mx(p[0]).toFixed(1)+" "+my(p[1]).toFixed(1)).join("")}" fill="none" stroke="var(--axis)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`});
+  rt+=`<rect x="${mx(DEPOT[0])-7}" y="${my(DEPOT[1])-7}" width="14" height="14" rx="3" fill="var(--ink)"/><text x="${mx(DEPOT[0])-6}" y="${my(DEPOT[1])+21}" font-size="10.5" fill="var(--ink-2)">Walvis Bay depot · ${atDepot} trucks</text>`;
+  const lab=[];
+  T.forEach(t=>{if(atD(t))return;const worst=t.events.reduce((w,e)=>SEV[e.sev]>SEV[w]?e.sev:w,"good");
+    const x=mx(t.pos[0]),y=my(t.pos[1]);
+    const dots=T.filter(o=>o!==t&&!atD(o)).map(o=>[mx(o.pos[0]),my(o.pos[1])]);
+    const cand=[[x+12,y+4,"start"],[x-12,y+4,"end"],[x+10,y-10,"start"],[x+10,y+17,"start"],[x-10,y-10,"end"],[x-10,y+17,"end"]];
+    const box=c=>{const x0=c[2]==="start"?c[0]:c[0]-30;return[x0,c[1]-10,x0+30,c[1]+2]};
+    const hit=(b,q)=>!(b[2]<q[0]||b[0]>q[2]||b[3]<q[1]||b[1]>q[3]);
+    let ch=cand.find(c=>{const b=box(c);return !lab.some(q=>hit(b,q))&&!dots.some(d=>hit(b,[d[0]-9,d[1]-9,d[0]+9,d[1]+9]))})||cand[0];
+    lab.push(box(ch));const lx=ch[0],ly=ch[1],anc=ch[2];
+    rt+=`<g data-t="${t.id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="16" fill="transparent"/><circle cx="${x}" cy="${y}" r="8" fill="${STC[worst]}" stroke="var(--page)" stroke-width="2"/>
+      <text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="10.5" font-weight="700" fill="var(--ink)">${t.id}</text></g>`});
+  $("#v-fleet").innerHTML=`
+   <h1>Fleet</h1><p class="sub">Tankers between the depot and the stations, watched by on-truck cameras.</p>
+   <div class="grid3">
+     <div class="kpi"><div class="l">On the road</div><div class="v">${onRoad}</div><div class="d">${L(inTransit)} loaded</div></div>
+     <div class="kpi"><div class="l">At depot</div><div class="v">${atDepot}</div><div class="d">${T.filter(t=>/no load/.test(t.status)).length} without a load</div></div>
+     <div class="kpi ${tAl.some(a=>a.sev==="critical")?"alert":""}"><div class="l">Trip alerts</div><div class="v">${tAl.length}</div><div class="d">${tAl.filter(a=>a.sev==="critical").length} critical</div></div>
+   </div>
+   <div class="card map" style="margin-top:10px"><svg viewBox="40 10 270 230" role="img" aria-label="Map of tanker positions">${mapSVG(rt,false)}</svg>
+     <div class="legend">${["critical","serious","warning","good"].map(s=>`<span>${icon(s,12)} ${s==="good"?"No issues":STL[s]}</span>`).join("")}</div></div>
+   <h2>Trips</h2>
+   ${T.slice().sort((a,b)=>Math.max(0,...b.events.map(e=>SEV[e.sev]))-Math.max(0,...a.events.map(e=>SEV[e.sev]))).map(t=>{
+     const worst=t.events.reduce((w,e)=>SEV[e.sev]>SEV[w]?e.sev:w,"good");
+     return `<div class="card" data-tc="${t.id}">
+      <div class="row"><b style="font-size:16px">${t.id}</b>${worst!=="good"?statChip(worst):`<span class="chip">${t.status}</span>`}</div>
+      <div class="muted small" style="margin-top:2px">${t.to?(t.ret?"Back from ":"To ")+esc(t.to):"Waiting at Walvis Bay depot"}${t.km?" · "+nf(t.km)+" km":""}</div>
+      ${t.pts.length>1&&!/Loading/.test(t.status)?`<div class="prog"><span style="width:${t.prog*100}%"></span><i style="left:${t.prog*100}%"></i></div>`:""}
+      <div class="row small" style="margin-top:10px;color:var(--ink-2)">
+        <span>${t.litres?Object.entries(t.load).map(([g,l])=>`${g==="ULP"?"P95":g} ${short(l)}`).join(" · "):"Empty"}</span>
+        <span>${t.status==="En route"?"ETA "+t.eta.toTimeString().slice(0,5):t.status}</span></div>
+      <div class="row small" style="margin-top:6px;color:var(--ink-2)"><span>Camera</span><span class="${t.cam==="Online"?"":"down"}">${t.cam==="Online"?"● Online":"● "+t.cam}</span></div>
+      ${t.events.map(e=>`<button class="al" data-tev="${t.id}" style="padding:10px 0 2px;border:0"><span class="ic">${icon(e.sev,18)}</span><span class="m" style="color:var(--ink);margin:0">${esc(e.t)}</span><span class="chev">${CHEV}</span></button>`).join("")}
+     </div>`}).join("")}
+   <h2>Deliveries · last 7 days</h2>
+   <div class="card" style="padding:6px 12px"><table class="t"><thead><tr><th>Station</th><th>Loaded</th><th>Received</th><th>Diff</th></tr></thead><tbody>
+     ${DEL.map(d=>{const df=d.met-d.ord,p=df/d.ord*100;const bad=-p>.3;return `<tr data-st="${d.st.id}" style="cursor:pointer"><td><div style="font-weight:600">${esc(d.st.name)}</div><div class="muted" style="font-size:11.5px">${fmtDs(d.date)} · ${d.truck}</div></td><td>${short(d.ord)}</td><td>${nf(d.met)}</td><td class="${bad?"down":""}" style="${bad?"font-weight:700":""}">${bad?icon("serious",12)+" ":""}${nf(df)} L</td></tr>`}).join("")}
+   </tbody></table></div>`;
+  const v=$("#v-fleet");
+  v.querySelectorAll("[data-tev]").forEach(b=>b.onclick=()=>{const a=ALERTS.find(a=>a.truck&&a.truck.id===b.dataset.tev);if(a)openAlert(a)});
+  v.querySelectorAll("g[data-t]").forEach(g=>g.onclick=()=>{const c=v.querySelector(`[data-tc="${g.dataset.t}"]`);c.scrollIntoView({behavior:"smooth",block:"center"});c.style.borderColor="var(--ink-2)";setTimeout(()=>c.style.borderColor="",1600)});
+  v.querySelectorAll("tr[data-st]").forEach(r=>r.onclick=()=>openStation(S[+r.dataset.st]));
+}
+
+function renderMoney(){
+  const exp=sum(S.map(s=>s.expected)),bank=sum(S.map(s=>s.banked));
+  const short3=S.filter(s=>s.cashVar<-1000).sort((a,b)=>a.cashVar-b.cashVar);
+  const shops=S.slice().sort((a,b)=>b.y.shop-a.y.shop).slice(0,5);
+  const lwShop=sum(S.map(s=>s.shop[Y-7]));
+  const fri=nextFri();
+  $("#v-money").innerHTML=`
+   <h1>Money</h1><p class="sub">Takings, cash-ups and settlements for ${fmtD(DATES[Y])}.</p>
+   <div class="grid2">
+     <div class="kpi"><div class="l">Total takings</div><div class="v">${N$(yTotal)}</div><div class="d">fuel, shop and car wash</div></div>
+     <div class="kpi ${bank-exp<-3000?"alert":""}"><div class="l">Cash-up difference</div><div class="v ${bank-exp<0?"down":"up"}">${N$f(bank-exp)}</div><div class="d">${short3.length} stations short over N$ 1,000</div></div>
+   </div>
+   <h2>How customers paid</h2>
+   <div class="card">
+     <div style="display:flex;gap:2px;height:14px">${MIX.map(m=>`<span title="${m.k}" style="width:${m.p*100}%;background:${m.hex};border-radius:4px;min-width:4px"></span>`).join("")}</div>
+     ${MIX.map(m=>`<div class="li" style="padding:9px 0"><span class="dot" style="background:${m.hex};border-radius:3px"></span><span class="grow">${m.k}</span><span class="rt">${N$(m.v)}<small class="muted">${(m.p*100).toFixed(1)}%</small></span></div>`).join("")}
+   </div>
+   <h2>Cash-up exceptions</h2>
+   <div class="card" style="padding:2px 14px">${short3.map(s=>`<button class="li" data-st="${s.id}"><span class="ic">${icon(s.cashVar<-3000?"serious":"warning",20)}</span><span class="grow"><div class="n1">${esc(s.full)}</div><div class="n2">${s.cashShift}</div></span><span class="rt down">${N$f(s.cashVar)}</span></button>`).join("")}
+     <div class="li"><span class="ic">${icon("good",20)}</span><span class="grow"><div class="n1">${S.length-short3.length} stations</div><div class="n2">Balanced within N$ 1,000</div></span></div></div>
+   <h2>Shop & car wash</h2>
+   <div class="grid2">
+     <div class="kpi"><div class="l">Shop sales</div><div class="v">${N$(yShop)}</div><div class="d">${delta(yShop,lwShop,"vs last "+DAYN[DATES[Y].getDay()])}</div></div>
+     <div class="kpi"><div class="l">Car wash</div><div class="v">${N$(yWash)}</div><div class="d">${S.filter(s=>s.wash).length} sites with a wash bay</div></div>
+   </div>
+   <div class="card" style="padding:2px 14px;margin-top:10px">${shops.map((s,i)=>`<button class="li" data-st="${s.id}"><span class="muted small tab" style="width:16px">${i+1}</span><span class="grow"><div class="n1">${esc(s.full)}</div><div class="n2">Top shop ${i+1}</div></span><span class="rt">${N$f(s.y.shop)}</span></button>`).join("")}</div>
+   <h2>Tuyeni driver fuel · pilot</h2>
+   <div class="card">
+     <div class="muted small">This week so far, already paid for from Tuyeni's prepaid balance</div>
+     <div style="font-size:26px;font-weight:700;margin-top:2px">${N$f(TUY.amount)}</div>
+     <div class="row small muted" style="margin-top:4px"><span>${TUY.drivers} drivers · ${nf(TUY.litres)} L</span><span>Statement ${fmtD(fri)}</span></div>
+     <table class="t" style="margin-top:12px"><thead><tr><th>Week ending</th><th>Litres</th><th>Paid</th><th></th></tr></thead><tbody>
+       ${TUYHIST.map(h=>`<tr><td>${fmtDs(h.d)}</td><td>${nf(h.l)}</td><td>${N$f(h.amt)}</td><td>${icon("good",14)}</td></tr>`).join("")}</tbody></table>
+     <div class="small muted" style="margin-top:10px">Tuyeni pays in before any fuel is given and tops up when the balance runs low. The till refuses a fill-up the balance can't cover. Every fill-up is on a statement, per driver, with petrol and diesel shown separately.</div>
+   </div>`;
+  wireStations($("#v-money"));
+}
+
+function renderEff(){
+  const pumps=sum(S.map(s=>s.pumps)),v7=sum(S.map(s=>s.e.v7)),shop7=sum(S.map(s=>s.e.shop7));
+  const lpp=v7/7/pumps,up=1-sum(S.map(s=>s.e.downH))/(pumps*24*7),shopK=shop7/v7*1000,util=sum(FE.map(f=>f.util))/FE.length;
+  const med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[Math.floor(b.length/2)]};
+  const mL=med(S.map(s=>s.e.lpp)),mS=med(S.map(s=>s.e.shopK));
+  const under=S.filter(s=>s.e.lpp<mL&&s.e.shopK<mS);
+  const lowP=S.slice().sort((a,b)=>a.e.lpp-b.e.lpp).slice(0,5);
+  const byLpa=S.slice().sort((a,b)=>a.e.lpa-b.e.lpa),mA=med(S.map(s=>s.e.lpa));
+  const excess=sum(S.map(s=>s.e.excess)),exTop=S.slice().sort((a,b)=>b.e.excess-a.e.excess).slice(0,4);
+  const dry=S.flatMap(s=>s.e.dry.map(d=>({s,...d})));
+  const idleT=FE.slice().sort((a,b)=>a.util-b.util)[0],slowOff=FE.slice().sort((a,b)=>b.off-a.off)[0],avgOff=sum(FE.map(f=>f.off))/FE.length;
+  const gname=k=>GRADES.find(g=>g.k===k).name;
+  $("#v-eff").innerHTML=`
+   <h1>Efficiency</h1><p class="sub">How hard each site, pump, attendant and truck is working, and where cash is sitting idle. Last 7 days.</p>
+   <div class="grid2">
+     <div class="kpi"><div class="l">Litres per pump, per day</div><div class="v">${nf(Math.round(lpp))} L</div><div class="d">${nf(pumps)} pumps across ${S.length} sites</div></div>
+     <div class="kpi"><div class="l">Pump uptime</div><div class="v">${(up*100).toFixed(1)}%</div><div class="d">${nf(sum(S.map(s=>s.e.downH)))} pump-hours lost</div></div>
+     <div class="kpi"><div class="l">Shop sales per 1,000 L</div><div class="v">N$ ${nf(Math.round(shopK))}</div><div class="d">what each fill-up brings into the shop</div></div>
+     <div class="kpi"><div class="l">Truck utilisation</div><div class="v">${Math.round(util*100)}%</div><div class="d">of ${AVAIL} driver-hours a week</div></div>
+   </div>
+   <h2>Where each site sits</h2>
+   <div class="card">
+     <div class="small muted">Each dot is a station. Further right means busier pumps, higher up means a stronger shop. The dashed lines are the network middle.</div>
+     <div id="effScatter" style="margin-top:8px"></div>
+     <div class="why"><b>${under.length} under-used sites</b>These sites are below the middle on both pumps and shop. They are candidates for a forecourt promotion, fleet-card deals or a smaller site format.</div>
+   </div>
+   <h2>Quietest pumps</h2>
+   <div class="card" style="padding:2px 14px">${lowP.map(s=>`<button class="li" data-st="${s.id}"><span class="grow"><div class="n1">${esc(s.full)}</div><div class="n2">${s.pumps} pumps · ${s.region}</div></span><span class="rt">${nf(Math.round(s.e.lpp))} L<small class="muted">per pump/day</small></span></button>`).join("")}
+     <div class="small muted" style="padding:10px 0">Network middle: ${nf(Math.round(mL))} L per pump per day.</div></div>
+   <h2>Staffing · litres per attendant shift</h2>
+   <div class="card" style="padding:2px 14px">
+     <div class="small muted" style="padding-top:10px">Lowest: possibly more staff than the pumps need</div>
+     ${byLpa.slice(0,3).map(s=>`<button class="li" data-st="${s.id}"><span class="grow"><div class="n1">${esc(s.full)}</div><div class="n2">${s.att} attendants a shift · ${s.pumps} pumps</div></span><span class="rt">${nf(Math.round(s.e.lpa))} L</span></button>`).join("")}
+     <div class="small muted" style="padding-top:12px">Highest: likely queues at peak, check service times</div>
+     ${byLpa.slice(-3).reverse().map(s=>`<button class="li" data-st="${s.id}"><span class="grow"><div class="n1">${esc(s.full)}</div><div class="n2">${s.att} attendants a shift · ${s.pumps} pumps</div></span><span class="rt">${nf(Math.round(s.e.lpa))} L</span></button>`).join("")}
+     <div class="small muted" style="padding:10px 0">Network middle: ${nf(Math.round(mA))} L per attendant shift.</div>
+   </div>
+   <h2>Trucks</h2>
+   <div class="card" style="padding:6px 12px"><table class="t"><thead><tr><th>Truck</th><th>Trips</th><th>kL</th><th>Busy</th><th>km/kL</th></tr></thead><tbody>
+     ${FE.map(f=>`<tr><td><b>${f.t.id}</b></td><td>${f.trips}</td><td>${nf(Math.round(f.kl))}</td><td><div style="display:flex;align-items:center;gap:6px;justify-content:flex-end"><div class="bar" style="width:46px"><span style="width:${f.util*100}%;background:var(--ulp)"></span></div>${Math.round(f.util*100)}%</div></td><td>${f.kmkl.toFixed(1)}</td></tr>`).join("")}
+   </tbody></table>
+     <div class="why"><b>${idleT.t.id} was idle ${Math.round(idleT.idle)} h this week</b>That's enough time for about two more Windhoek runs. It could take the Divundu load that has no truck yet.</div>
+     <div class="why"><b>Offloads with ${slowOff.t.id} take ${slowOff.off.toFixed(1)} h</b>Network average is ${avgOff.toFixed(1)} h per drop. Check how long the dip and paperwork take at the site.</div>
+   </div>
+   <h2>Cash tied up in stock</h2>
+   <div class="card">
+     <div class="row"><div><div class="muted small">Fuel above 4 days of cover, at cost</div><div style="font-size:24px;font-weight:700">${N$f(Math.round(excess))}</div></div></div>
+     <div class="small muted" style="margin-top:4px">This money is sitting in tanks. Smaller, more frequent drops at these sites would free it up.</div>
+     ${exTop.map(s=>`<button class="li" data-st="${s.id}"><span class="grow"><div class="n1">${esc(s.full)}</div><div class="n2">${s.tanks.filter(t=>t.excessV>0).map(t=>(t.g==="ULP"?"P95":t.g)+" "+t.cover.toFixed(1)+" d").join(" · ")}</div></span><span class="rt">${N$(s.e.excess)}</span></button>`).join("")}
+   </div>
+   <h2>Dry tanks · lost sales</h2>
+   <div class="card" style="padding:2px 14px">${dry.map(d=>`<button class="li" data-st="${d.s.id}"><span class="ic">${icon("warning",20)}</span><span class="grow"><div class="n1">${esc(d.s.full)}</div><div class="n2">${gname(d.g)} dry for ${d.h} h · ~${nf(Math.round(d.lit))} L not sold</div></span><span class="rt down">${N$f(Math.round(d.lost))}<small class="muted">margin lost</small></span></button>`).join("")}</div>
+   <p class="note">Efficiency figures are sample data. Utilisation counts driving, loading and offloading time against ${AVAIL} driver-hours a week.</p>`;
+  // scatter
+  const W=340,H=250,m={l:44,r:12,t:12,b:34},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const xs=S.map(s=>s.e.lpp),ys=S.map(s=>s.e.shopK);
+  const x0=Math.min(...xs)*.9,x1=Math.max(...xs)*1.05,y0=Math.min(...ys)*.9,y1=Math.max(...ys)*1.05;
+  const X=v=>m.l+(v-x0)/(x1-x0)*iw,Yp=v=>m.t+ih-(v-y0)/(y1-y0)*ih;
+  let g="";
+  for(let k=0;k<=3;k++){const v=y0+(y1-y0)*k/3;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Yp(v)}" y2="${Yp(v)}" stroke="var(--grid)"/><text x="${m.l-6}" y="${Yp(v)+4}" text-anchor="end" font-size="10" fill="var(--ink-2)" class="tab">${nf(Math.round(v))}</text>`}
+  for(let k=0;k<=3;k++){const v=x0+(x1-x0)*k/3;g+=`<text x="${X(v)}" y="${H-18}" text-anchor="middle" font-size="10" fill="var(--ink-2)" class="tab">${short(v)}</text>`}
+  g+=`<text x="${m.l+iw/2}" y="${H-3}" text-anchor="middle" font-size="10.5" fill="var(--ink-2)">Litres per pump per day →</text>`;
+  g+=`<text transform="translate(10 ${m.t+ih/2}) rotate(-90)" text-anchor="middle" font-size="10.5" fill="var(--ink-2)">Shop N$ per 1,000 L →</text>`;
+  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="var(--axis)"/>`;
+  g+=`<line x1="${X(mL)}" x2="${X(mL)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink-3)" stroke-dasharray="4 3"/><line x1="${m.l}" x2="${W-m.r}" y1="${Yp(mS)}" y2="${Yp(mS)}" stroke="var(--ink-3)" stroke-dasharray="4 3"/>`;
+  [["Shop carries it",m.l+4,m.t+11,"start"],["Strong all-round",W-m.r-4,m.t+11,"end"],["Under-used",m.l+4,m.t+ih-6,"start"],["Busy, weak shop",W-m.r-4,m.t+ih-6,"end"]].forEach(([t,x,y,a])=>g+=`<text x="${x}" y="${y}" text-anchor="${a}" font-size="10" font-weight="600" fill="var(--ink-3)">${t}</text>`);
+  S.forEach(s=>{const u=s.e.lpp<mL&&s.e.shopK<mS;g+=`<g data-st="${s.id}" style="cursor:pointer"><circle cx="${X(s.e.lpp)}" cy="${Yp(s.e.shopK)}" r="12" fill="transparent"/><circle class="pt" cx="${X(s.e.lpp)}" cy="${Yp(s.e.shopK)}" r="5" fill="${u?"var(--d50)":"var(--ulp)"}" stroke="var(--surface)" stroke-width="2"/></g>`});
+  const el=$("#effScatter");
+  el.innerHTML=`<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stations by litres per pump and shop sales per 1000 litres">${g}</svg><div class="tip"></div></div>
+    <div class="legend" style="margin-top:6px"><span><i style="background:var(--d50)"></i>Under-used (below middle on both)</span><span><i style="background:var(--ulp)"></i>Other sites</span></div>`;
+  const tip=el.querySelector(".tip"),svg=el.querySelector("svg");
+  svg.querySelectorAll("g[data-st]").forEach(gr=>{const s=S[+gr.dataset.st];
+    gr.addEventListener("pointerenter",()=>{const r=svg.getBoundingClientRect(),px=X(s.e.lpp)/W*r.width,py=Yp(s.e.shopK)/H*r.height;
+      tip.innerHTML=`<b>${esc(s.full)}</b><div class="r"><span>Per pump/day</span><span>${nf(Math.round(s.e.lpp))} L</span></div><div class="r"><span>Shop per 1,000 L</span><span>N$ ${nf(Math.round(s.e.shopK))}</span></div>`;
+      tip.classList.add("on");const tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(r.width-tw,px-tw/2))+"px";tip.style.top=Math.max(0,py-tip.offsetHeight-12)+"px"});
+    gr.addEventListener("pointerleave",()=>tip.classList.remove("on"))});
+  wireStations($("#v-eff"));
+}
+
+/* =========================================================
+   Company & department views
+   ========================================================= */
+function deptState(k){const l=ALERTS.filter(a=>a.dept===k&&!SEEN[a.id]);return{n:l.length,sev:l.reduce((w,a)=>SEV[a.sev]>SEV[w]?a.sev:w,"good")}}
+function segBar(parts){const t=sum(parts.map(p=>p[1]));return `<div class="seg2">${parts.map(p=>`<span style="width:${p[1]/t*100}%;background:${p[2]}" title="${esc(p[0])}"></span>`).join("")}</div>`}
+function legendRows(parts,fmt){const t=sum(parts.map(p=>p[1]));return parts.map(p=>`<div class="li" style="padding:9px 0"><span class="dot" style="background:${p[2]};border-radius:3px"></span><span class="grow">${esc(p[0])}</span><span class="rt">${fmt(p[1])}<small class="muted">${(p[1]/t*100).toFixed(1)}%</small></span></div>`).join("")}
+const gShort=g=>g==="ULP"?"Petrol 95":g==="D50"?"Diesel 50":"Diesel 10";
+const span30=()=>`${fmtDs(DATES[Y-29])} – ${fmtDs(DATES[Y])}`;
+
+function renderCompany(){
+  const h=new Date().getHours();const greet=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+  const yv=sum(S.map(s=>s.y.vol)),lwv=sum(S.map(s=>s.y.lw));
+  const onRoad=T.filter(t=>!/^At depot|^Loading/.test(t.status)&&t.status!=="Offloading").length;
+  const expired=HSE.lic.filter(l=>l.d<0).length;
+  const tiles=[
+    {k:"retail",v:L(yv)+" sold",l:`yesterday · ${delta(yv,lwv,"vs last week")}`},
+    {k:"supply",v:`${SUP.cover.ULP.toFixed(1)} days`,l:`Petrol 95 at the depot · ${onRoad} tankers on the road`},
+    {k:"finance",v:N$(CO.rev),l:`revenue, last 30 days · ${delta(CO.rev,CO.budRev,"vs budget")}`},
+    {k:"people",v:nf(HR.head)+" staff",l:`${HR.abs.toFixed(1)}% absent yesterday · ${HR.vacN} open posts`},
+    {k:"hse",v:HSE.dsl+" days",l:`without a lost-time injury · ${expired} permit expired`},
+    {k:"comms",v:CM.rating.toFixed(1)+" / 5",l:`customer rating · negative posts ${Math.round(CM.social.neg*100)}%`}];
+  const coOpen=ALERTS.filter(a=>!SEEN[a.id]);
+  const evts=[...CO.pay.map(p=>({d:p.d,t:p.t,m:N$(p.a)+(p.lc?" · covered by trade finance":""),dept:"finance"})),
+    ...SUP.cargo.map(c=>({d:c.eta,t:"Cargo "+c.id+" arrives",m:`${c.sup} · ${short(sum(Object.values(c.vol)))} L`,dept:"supply"})),
+    {d:inD(6),t:"January cargo tender closes",m:"Supply",dept:"supply"},
+    ...HSE.lic.filter(l=>l.d>=0&&l.d<=31).map(l=>({d:inD(l.d),t:l.t+" expires",m:l.w,dept:"hse"})),
+    {d:HR.aaDue,t:"Affirmative action report due (sample date)",m:"Employment Equity Commission",dept:"people"}]
+    .filter(e=>e.d-TODAY<=31*864e5).sort((a,b)=>a.d-b.d).slice(0,8);
+  $("#d-company").innerHTML=`
+   <p class="sub" style="margin:0">${fmtD(TODAY)}</p>
+   <h1>${greet}.</h1>
+   <p class="sub">Here's Nasan Energies today, department by department.</p>
+   <div class="tiles">${tiles.map(t=>{const st=deptState(t.k);return `<button class="tile" data-go="${t.k}">
+      <div class="tn"><span>${DEPTN[t.k]}</span>${icon(st.sev,18)}</div><div class="tv">${t.v}</div><div class="tl">${t.l}</div>
+      <div class="ta">${st.n?`${st.n} alert${st.n>1?"s":""} · ${STL[st.sev].toLowerCase()}`:`<span class="muted">No open alerts</span>`}</div></button>`}).join("")}</div>
+   <h2>Needs your attention</h2>
+   <div class="card" style="padding:2px 14px">${coOpen.slice(0,6).map(a=>alertRow(a,true)).join("")}
+     <button class="more" id="coAll">See all ${ALERTS.length} alerts</button></div>
+   <h2>Last 30 days · ${span30()}</h2>
+   <div class="grid2">
+     <div class="kpi"><div class="l">Revenue</div><div class="v">${N$(CO.rev)}</div><div class="d">${delta(CO.rev,CO.budRev,"vs budget")}</div></div>
+     <div class="kpi"><div class="l">Gross profit</div><div class="v">${N$(CO.gp)}</div><div class="d">${delta(CO.gp,CO.budGp,"vs budget")}</div></div>
+     <div class="kpi"><div class="l">EBITDA (est.)</div><div class="v">${N$(CO.ebitda)}</div><div class="d">${(CO.ebitda/CO.rev*100).toFixed(1)}% of revenue</div></div>
+     <div class="kpi"><div class="l">Cash in bank</div><div class="v">${N$(CO.cash)}</div><div class="d">${N$(CO.debtT)} owed to Nasan</div></div>
+   </div>
+   <h2>Coming up · next 4 weeks</h2>
+   <div class="card" style="padding:2px 14px">${evts.map(e=>`<button class="tl-row" style="width:100%;text-align:left" data-go="${e.dept}"><span class="tl-date"><b>${e.d.getDate()}</b><span>${MON[e.d.getMonth()]}</span></span>
+     <span class="grow" style="flex:1;min-width:0"><div style="font-weight:600;font-size:14.5px">${esc(e.t)}</div><div class="small muted"><span class="tag">${DEPTN[e.dept]}</span>${esc(e.m)}</div></span></button>`).join("")}</div>
+   <p class="note">Demo built by Tuyeni Lab Innovations. All figures are sample data.</p>`;
+  const c=$("#d-company");wireAlerts(c);$("#coAll").onclick=()=>openAllAlerts();
+  c.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>goDept(b.dataset.go));
+}
+
+function renderSupply(){
+  const cg=SUP.cargo;
+  $("#v-supply").innerHTML=`
+   <h1>Supply</h1><p class="sub">Fuel bought, shipped and stored before it reaches the stations and commercial customers.</p>
+   <div class="grid3">${GK.map(g=>{const low=SUP.cover[g]<SUP.target;return `<div class="kpi ${low?"alert":""}"><div class="l"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${GRADES.find(x=>x.k===g).hex};margin-right:5px"></i>${gShort(g)}</div>
+     <div class="v">${SUP.cover[g].toFixed(1)} d</div><div class="d">${short(SUP.depot[g])} L at depot${low?`<br><span class="down">below ${SUP.target}-day target</span>`:""}</div></div>`}).join("")}</div>
+   <p class="small muted" style="margin:8px 2px 0">Depot days = Walvis Bay storage ÷ daily sales (stations + commercial). Station tanks add another ${GK.map(g=>SUP.stCover[g].toFixed(1)).join(" / ")} days.</p>
+   <h2>Cargoes</h2>
+   ${cg.map(c=>`<div class="card"><div class="row"><b style="font-size:16px">${c.id}</b>${c.sev==="good"?`<span class="chip">${icon("good",13)}On track</span>`:statChip(c.sev)}</div>
+     <div class="small muted" style="margin-top:2px">${esc(c.sup)} · ${esc(c.status)}</div>
+     <div class="row small" style="margin-top:10px"><span>${Object.entries(c.vol).map(([g,v])=>`${gShort(g)} ${short(v)} L`).join(" · ")}</span><span class="muted">ETA ${fmtD(c.eta)}</span></div></div>`).join("")}
+   <h2>Cost vs benchmark</h2>
+   <div class="card" style="padding:2px 14px">${GK.map(g=>{const d=SUP.bfp[g],m=d*SUP.dem[g]*30;return `<div class="li"><span class="grow"><div class="n1">${GRADES.find(x=>x.k===g).name}</div><div class="n2">Landed cost vs Basic Fuel Price</div></span>
+     <span class="rt ${d>0?"down":"up"}">${d>0?"+":"−"}N$ ${Math.abs(d).toFixed(2)}/L<small class="muted">${d>0?"costs":"saves"} ~${N$(Math.abs(m))}/month</small></span></div>`}).join("")}</div>
+   <h2>Where the fuel comes from · 12 months</h2>
+   <div class="card">${segBar(SUP.mix)}${legendRows(SUP.mix,v=>"")}
+     <div class="why"><b>Supply condition</b>Under the Competition Commission's approval of the station purchase, Nasan may not buy fuel from Vitol for five years. Nasan is contesting this condition.</div></div>
+   <h2>Logistics · fleet health</h2>
+   <div class="card" style="padding:2px 14px">${SUP.fleet.map(f=>`<div class="li"><span class="ic">${icon(f.sev,20)}</span><span class="grow"><div class="n1">${esc(f.t)}</div><div class="n2">${esc(f.d)}</div></span></div>`).join("")}
+     <button class="more" id="toFleet">Open fleet &amp; deliveries →</button></div>
+   <p class="note">Supply figures, suppliers and cargo codes are sample data, apart from the Vitol supply condition.</p>`;
+  $("#toFleet").onclick=()=>goSub("supply","fleet");
+}
+
+function renderFinance(){
+  const mix=[["Station fuel",CO.fuel,"#338ced"],["Commercial (B2B) fuel",CO.b2bRev,"#e76624"],["Shops",CO.shop,"#00a888"],["Car wash",CO.wash,"#d28e05"]];
+  const cashAfter=CO.cash-sum(CO.pay.filter(p=>!p.lc).map(p=>p.a));
+  $("#d-finance").innerHTML=`
+   <h1>Finance &amp; commercial</h1><p class="sub">Last 30 days, ${span30()}.</p>
+   <div class="grid2">
+     <div class="kpi"><div class="l">Revenue</div><div class="v">${N$(CO.rev)}</div><div class="d">${delta(CO.rev,CO.budRev,"vs budget")}</div></div>
+     <div class="kpi"><div class="l">Gross profit</div><div class="v">${N$(CO.gp)}</div><div class="d">${delta(CO.gp,CO.budGp,"vs budget")}</div></div>
+     <div class="kpi"><div class="l">EBITDA (est.)</div><div class="v">${N$(CO.ebitda)}</div><div class="d">${(CO.ebitda/CO.rev*100).toFixed(1)}% of revenue</div></div>
+     <div class="kpi"><div class="l">Cash in bank</div><div class="v">${N$(CO.cash)}</div><div class="d">${N$(cashAfter)} after known bills</div></div>
+   </div>
+   <h2>Revenue vs budget, running total</h2>
+   <div class="card"><div class="legend"><span><i style="background:#338ced"></i>Actual</span><span><i style="background:#9aa2ad"></i>Budget</span></div><div id="finLine"></div></div>
+   <h2>Where revenue comes from</h2>
+   <div class="card">${segBar(mix)}${legendRows(mix,N$)}</div>
+   <h2>From gross profit to EBITDA</h2>
+   <div class="card" style="padding:2px 14px">
+     <div class="li"><span class="grow"><b>Gross profit</b></span><span class="rt"><b>${N$f(Math.round(CO.gp))}</b></span></div>
+     ${Object.entries(CO.opex).map(([k,v])=>`<div class="li"><span class="grow">${k}</span><span class="rt">−${N$f(v).replace("N$ ","N$ ")}</span></div>`).join("")}
+     <div class="li"><span class="grow"><b>EBITDA (est.)</b></span><span class="rt"><b>${N$f(Math.round(CO.ebitda))}</b></span></div></div>
+   <h2>Money owed to Nasan</h2>
+   <div class="card"><div class="row"><div><div class="muted small">Commercial & fleet-card customers</div><div style="font-size:24px;font-weight:700">${N$f(CO.debtT)}</div></div></div>
+     <div style="margin-top:10px">${segBar(CO.debt)}</div>${legendRows(CO.debt,N$)}</div>
+   <h2>Biggest commercial accounts</h2>
+   <div class="card" style="padding:2px 14px">${CO.acc.map(a=>`<div class="li"><span class="ic">${icon(a.sev,20)}</span><span class="grow"><div class="n1">${esc(a.n)}</div><div class="n2">${nf(Math.round(a.kl))} kL in 30 days · limit ${N$(a.limit)}</div></span>
+     <span class="rt ${a.owed>a.limit?"down":""}">${N$(a.owed)}<small class="muted">oldest ${a.days} days</small></span></div>`).join("")}</div>
+   <h2>Bills due · next 3 weeks</h2>
+   <div class="card" style="padding:2px 14px">${CO.pay.map(p=>`<div class="li"><span class="tl-date" style="width:40px"><b style="font-size:15px">${p.d.getDate()}</b><span>${MON[p.d.getMonth()]}</span></span><span class="grow"><div class="n1">${esc(p.t)}</div><div class="n2">${p.lc?"Covered by trade finance (letter of credit)":"From the bank account"}</div></span><span class="rt">${N$(p.a)}</span></div>`).join("")}</div>
+   <p class="note">All financial figures, budgets, accounts and dates are sample data.</p>`;
+  lineChart($("#finLine"),[{name:"Actual",short:"Actual",c:"#338ced",v:CO.cum.map(x=>x.a)},{name:"Budget",short:"Budget",c:"#9aa2ad",v:CO.cum.map(x=>x.b)}],CO.days.map(x=>DATES[x.d]),{zero:true,noTotal:true,aria:"Running total revenue vs budget",fmt:v=>N$(v)});
+}
+
+function renderPeople(){
+  const maxH=Math.max(...HR.div.map(d=>d[1]));
+  $("#d-people").innerHTML=`
+   <h1>People</h1><p class="sub">Staff, absence, hiring and the permits people need to work legally.</p>
+   <div class="grid3">
+     <div class="kpi"><div class="l">Headcount</div><div class="v">${nf(HR.head)}</div><div class="d">+${HR.join} / −${HR.leave} in 30 d</div></div>
+     <div class="kpi"><div class="l">Absent yesterday</div><div class="v">${HR.abs.toFixed(1)}%</div><div class="d">normal ~3.5%</div></div>
+     <div class="kpi"><div class="l">Open posts</div><div class="v">${HR.vacN}</div><div class="d">${HR.vac.length} roles</div></div>
+     <div class="kpi alert"><div class="l">Overtime</div><div class="v">${nf(HR.ot.h)} h</div><div class="d"><span class="down">+${Math.round((HR.ot.h/HR.ot.bud-1)*100)}%</span> vs budget</div></div>
+     <div class="kpi"><div class="l">Staff turnover</div><div class="v">${HR.turnover}%</div><div class="d">last 12 months</div></div>
+     <div class="kpi"><div class="l">Payroll</div><div class="v">${N$(CO.opex["Salaries & wages"])}</div><div class="d">last 30 days</div></div>
+   </div>
+   <h2>Staff by division</h2>
+   <div class="card" style="padding:4px 14px">${HR.div.map(d=>`<div class="li" style="display:block"><div class="row"><span class="n1" style="font-size:14px">${d[0]}</span><span class="tab small">${nf(d[1])} · <span class="${d[2]>5?"down":""}">${d[2]}% absent</span></span></div>
+     <div class="bar" style="margin-top:7px"><span style="width:${d[1]/maxH*100}%;background:#338ced"></span></div></div>`).join("")}</div>
+   <h2>Permits & certificates expiring · 30 days</h2>
+   <div class="card" style="padding:2px 14px">${HR.certs.map(c=>`<div class="li"><span class="ic">${icon(c[3],20)}</span><span class="grow"><div class="n1">${c[0]}</div><div class="n2">${c[1]}</div></span><span class="rt">${c[2]} people</span></div>`).join("")}</div>
+   <h2>Open posts</h2>
+   <div class="card" style="padding:2px 14px">${HR.vac.map(v=>`<div class="li"><span class="grow"><div class="n1">${v[0]}</div><div class="n2">${v[1]}</div></span><span class="rt ${v[2]>45?"down":""}">${v[2]} days<small class="muted">open</small></span></div>`).join("")}</div>
+   <h2>Training & relations</h2>
+   <div class="card"><div class="row"><span class="small">${HR.training.n}</span><b class="tab">${Math.round(HR.training.done*100)}%</b></div>
+     <div class="bar" style="margin-top:8px;height:10px"><span style="width:${HR.training.done*100}%;background:#338ced"></span></div>
+     <div style="margin-top:8px">${HR.cases.map(c=>`<div class="li" style="padding:9px 0"><span class="grow">${c[0]}</span><span class="rt">${c[1]}</span></div>`).join("")}</div>
+     <div class="small muted">Affirmative action report due ${fmtD(HR.aaDue)} (sample date).</div></div>
+   <p class="note">All people figures are sample data. No individual staff details are shown.</p>`;
+}
+
+function renderHSE(){
+  const due=HSE.lic.filter(l=>l.d<=30);
+  $("#d-hse").innerHTML=`
+   <h1>HSE &amp; compliance</h1><p class="sub">Safety, environment, and the licences and permits the company needs to keep trading.</p>
+   <div class="grid2">
+     <div class="kpi"><div class="l">Days without a lost-time injury</div><div class="v">${HSE.dsl}</div><div class="d">last one ${fmtDs(inD(-HSE.dsl))}</div></div>
+     <div class="kpi"><div class="l">Near misses reported</div><div class="v">${HSE.counts[0][1]}</div><div class="d">last 30 days · good reporting</div></div>
+     <div class="kpi"><div class="l">Incidents · 30 days</div><div class="v">${sum(HSE.counts.slice(1).map(c=>c[1]))}</div><div class="d">${HSE.counts.slice(1).map(c=>c[1]+" "+c[0].toLowerCase()).join(" · ")}</div></div>
+     <div class="kpi ${due.some(l=>l.d<0)?"alert":""}"><div class="l">Permits due · 30 days</div><div class="v">${due.length}</div><div class="d">${due.filter(l=>l.d<0).length} already expired</div></div>
+   </div>
+   <h2>Licences & permits</h2>
+   <div class="card" style="padding:2px 14px">${HSE.lic.map(l=>`<div class="li"><span class="ic">${icon(l.sev,20)}</span><span class="grow"><div class="n1">${esc(l.t)}</div><div class="n2">${esc(l.w)}</div></span>
+     <span class="rt ${l.d<0?"down":""}">${l.d<0?"Expired":l.d+" days"}<small class="muted">${l.d<0?Math.abs(l.d)+" days ago":fmtDs(inD(l.d))}</small></span></div>`).join("")}</div>
+   <h2>Incident log</h2>
+   <div class="card" style="padding:2px 14px">${HSE.inc.map(i=>`<div class="li" style="align-items:flex-start"><span class="ic">${icon(i.sev,20)}</span><span class="grow"><div class="n1" style="white-space:normal">${esc(i.t)}</div>
+     <div class="n2"><span class="tag">${esc(i.k)}</span>${esc(i.w)} · ${fmtDs(inD(-i.d))}</div><div class="n2" style="margin-top:3px">${esc(i.n)}</div></span></div>`).join("")}</div>
+   <h2>Regulatory conditions</h2>
+   <div class="card"><div class="row"><b style="font-size:14.5px">Competition Commission approval</b>${statChip("warning")}</div>
+     <div class="small" style="margin-top:6px">Nasan may not buy fuel from Vitol for five years. Nasan is contesting this condition.</div>
+     <div class="small muted" style="margin-top:6px">The other approval conditions would sit here once loaded from the legal register.</div></div>
+   <p class="note">Incidents, permits and dates are sample data, apart from the Vitol supply condition.</p>`;
+}
+
+function renderComms(){
+  const sent=[["Positive",CM.social.pos,"#0aac23"],["Neutral",CM.social.neu,"#6f7782"],["Negative",CM.social.neg,"#dc3c3d"]];
+  const maxC=Math.max(...CM.comp.map(c=>c[1]));
+  $("#d-comms").innerHTML=`
+   <h1>Comms</h1><p class="sub">What customers say, what the public sees, and whether staff are reading company messages.</p>
+   <h2>Customers · last 7 days</h2>
+   <div class="grid3">
+     <div class="kpi"><div class="l">Rating</div><div class="v">${CM.rating.toFixed(1)}/5</div><div class="d">${nf(CM.ratings)} receipt QR ratings</div></div>
+     <div class="kpi"><div class="l">Complaints</div><div class="v">${CM.compN}</div><div class="d">${CM.open} still open</div></div>
+     <div class="kpi"><div class="l">First reply</div><div class="v">${CM.resp} h</div><div class="d">average</div></div>
+   </div>
+   <div class="card" style="padding:4px 14px;margin-top:10px">${CM.comp.map(c=>`<div class="li" style="display:block"><div class="row"><span class="small">${c[0]}</span><span class="tab small">${c[1]}</span></div>
+     <div class="bar" style="margin-top:6px"><span style="width:${c[1]/maxC*100}%;background:#338ced"></span></div></div>`).join("")}</div>
+   <h2>Social media & press · 7 days</h2>
+   <div class="card"><div class="row"><div><div class="muted small">Mentions of Nasan</div><div style="font-size:24px;font-weight:700">${CM.social.n}</div></div>
+     <div style="text-align:right"><div class="muted small">Negative</div><div style="font-size:24px;font-weight:700" class="down">${Math.round(CM.social.neg*100)}%</div><div class="small muted">was ${Math.round(CM.social.negPrev*100)}%</div></div></div>
+     <div style="margin-top:10px">${segBar(sent)}</div>
+     <div class="legend" style="margin-top:8px">${sent.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]} ${Math.round(x[1]*100)}%</span>`).join("")}</div>
+     <div class="small muted" style="margin-top:8px">Most talked about</div>
+     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${CM.social.topics.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div>
+     <div class="small muted" style="margin-top:12px">${CM.press.n} press mentions · ${CM.press.topics.join(" · ")}</div></div>
+   <h2>Company announcements</h2>
+   <div class="card" style="padding:4px 14px">${CM.internal.map(m=>`<div class="li" style="display:block"><div class="row"><span class="n1" style="font-size:14px;white-space:normal">${esc(m.t)}</span><span class="tab small ${m.read<.6?"down":""}">${Math.round(m.read*100)}% read</span></div>
+     <div class="n2">${esc(m.aud)} · sent ${fmtDs(inD(-m.d))}</div><div class="bar" style="margin-top:6px"><span style="width:${m.read*100}%;background:${m.read<.6?"#dc3c3d":"#338ced"}"></span></div></div>`).join("")}</div>
+   <p class="note">Ratings, complaints, mentions and announcements are sample data.</p>`;
+}
+
+/* ---------- sheets ---------- */
+let sheetStack=[];
+function openSheet(html,title){const sh=$("#sheet");
+  sh.innerHTML=`<div class="hd"><div class="grab"></div><div style="padding-right:44px"><div style="font-size:19px;font-weight:700;line-height:1.25">${title}</div></div><button class="x" aria-label="Close" id="shX"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${html}`;
+  sh.scrollTop=0;sh.classList.add("on");$("#scrim").classList.add("on");$("#shX").onclick=closeSheet;}
+function closeSheet(){$("#sheet").classList.remove("on");$("#scrim").classList.remove("on");sheetStack=[]}
+$("#scrim").onclick=closeSheet;
+
+function openAlert(a){
+  const html=`<div class="row" style="margin-bottom:4px">${statChip(a.sev)}<span class="muted small">${DEPTN[a.dept]}${a.st?" · "+esc(a.st.region):""}</span></div>
+    <div style="font-size:15px;margin-top:8px">${esc(a.meta)}</div>
+    <div class="why"><b>Why it matters</b>${esc(a.why)}</div>
+    <div class="why"><b>Suggested next step</b>${esc(a.act)}</div>
+    ${a.kind==="truck"&&a.sev==="critical"?`<div class="card" style="margin-top:10px;padding:0;overflow:hidden"><div style="aspect-ratio:16/9;background:repeating-linear-gradient(135deg,#1e232a 0 10px,#191d23 10px 20px);display:grid;place-items:center;color:var(--ink-2);font-size:13px;text-align:center;padding:10px">▶ Camera clip · 03:12<br><span class="small">Hatch opened 41 km from nearest Nasan site</span></div></div>`:""}
+    <div class="btns"><button class="btn pri" id="ackB">${SEEN[a.id]?"Seen ✓":"Mark as seen"}</button>${a.st?`<button class="btn" id="stB">Open station</button>`:`<button class="btn" id="dB">Open ${DEPTN[a.dept]}</button>`}</div>`;
+  openSheet(html,esc(a.title));
+  $("#ackB").onclick=()=>{SEEN[a.id]=1;saveSeen();toast("Marked as seen");closeSheet();renderAll()};
+  if(a.st)$("#stB").onclick=()=>openStation(a.st);else $("#dB").onclick=()=>{closeSheet();goDept(a.dept);if(a.sub)goSub(a.dept,a.sub)};
+}
+function openAllAlerts(dept){const list=dept?ALERTS.filter(a=>a.dept===dept):ALERTS;
+  openSheet(`<div class="muted small" style="margin-bottom:4px">${list.filter(a=>!SEEN[a.id]).length} open · sorted by severity</div><div>${list.map(a=>alertRow(a,!dept)).join("")}</div>`,dept?`${DEPTN[dept]} alerts (${list.length})`:`All alerts (${list.length})`);wireAlerts($("#sheet"))}
+function openTown(t){const list=S.filter(s=>s.town===t);if(list.length===1)return openStation(list[0]);
+  openSheet(list.sort((a,b)=>SEV[b.status]-SEV[a.status]).map(s=>`<button class="li" data-st="${s.id}"><span class="ic">${icon(s.status,20)}</span><span class="grow"><div class="n1">${esc(s.area)}</div><div class="n2">${L(s.y.vol)} yesterday · ${esc(s.brand)}</div></span><span class="chev muted">${CHEV}</span></button>`).join(""),`${esc(t)} · ${list.length} stations`);
+  wireStations($("#sheet"))}
+function openStation(st){
+  const al=ALERTS.filter(a=>a.st===st);
+  const days=[];for(let d=Y-13;d<=Y;d++){let v=0,s=0;st.grades.forEach(g=>{v+=st.var[g][d];s+=st.vol[g][d]});days.push({d,p:v/s*100})}
+  const W=340,H=120,m={l:30,r:6,t:8,b:20},iw=W-m.l-m.r,ih=H-m.t-m.b;const mx2=Math.max(1.6,...days.map(x=>Math.abs(x.p)));
+  const yy=p=>m.t+ih/2-(p/mx2)*(ih/2),bw=iw/days.length;
+  let g=`<rect x="${m.l}" y="${yy(TOL)}" width="${iw}" height="${yy(-TOL)-yy(TOL)}" fill="var(--surface-3)" rx="3"/>
+    <line x1="${m.l}" x2="${W-m.r}" y1="${yy(0)}" y2="${yy(0)}" stroke="var(--axis)"/>
+    <text x="${m.l-4}" y="${yy(TOL)+3}" text-anchor="end" font-size="9.5" fill="var(--ink-2)">+${TOL}</text><text x="${m.l-4}" y="${yy(-TOL)+3}" text-anchor="end" font-size="9.5" fill="var(--ink-2)">−${TOL}</text>`;
+  days.forEach((x,i)=>{const y0=yy(0),y1=yy(x.p);const bad=-x.p>TOL;g+=`<rect x="${m.l+i*bw+2}" y="${Math.min(y0,y1)}" width="${bw-4}" height="${Math.max(1.5,Math.abs(y1-y0))}" rx="2" fill="${bad?"var(--crit)":"var(--ink-3)"}"><title>${fmtD(DATES[x.d])}: ${x.p.toFixed(2)}%</title></rect>`;
+    if(i%3===1)g+=`<text x="${m.l+i*bw+bw/2}" y="${H-5}" text-anchor="middle" font-size="9.5" fill="var(--ink-2)">${fmtDs(DATES[x.d])}</text>`});
+  const html=`
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${statChip(st.status)}<span class="chip">${esc(st.region)}</span><span class="chip">${esc(st.brand)}</span></div>
+   ${al.length?`<div class="card" style="padding:2px 14px;margin-bottom:10px">${al.map(a=>alertRow(a)).join("")}</div>`:""}
+   <div class="grid2">
+     <div class="kpi"><div class="l">Litres yesterday</div><div class="v">${L(st.y.vol)}</div><div class="d">${delta(st.y.vol,st.y.lw,"vs last week")}</div></div>
+     <div class="kpi"><div class="l">Fuel revenue</div><div class="v">${N$(st.y.rev)}</div><div class="d">${st.grades.map(g=>(g==="ULP"?"P95":g)+" N$"+st.price[g].toFixed(2)).join(" · ")}</div></div>
+   </div>
+   <h2>Tanks</h2>
+   <div class="card" style="padding:4px 14px">${st.tanks.map(t=>{const gr=GRADES.find(x=>x.k===t.g);return `<div class="li" style="display:block"><div class="row"><span><b style="font-size:14px">${gr.name}</b> <span class="muted small">${nf(t.cap)} L tank</span></span><span class="tab small">${Math.round(t.lvl*100)}% · ${t.cover<1?Math.round(t.cover*24)+" h":t.cover.toFixed(1)+" d"} left</span></div><div class="bar" style="margin-top:7px;height:10px"><span style="width:${Math.max(3,t.lvl*100)}%;background:${gr.hex}"></span></div></div>`}).join("")}</div>
+   <h2>Fuel loss, last 14 days</h2>
+   <div class="card"><svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block" role="img" aria-label="Daily stock variance">${g}</svg>
+     <div class="legend" style="margin-top:6px"><span><i style="background:var(--crit)"></i>Loss over ${TOL}%</span><span><i style="background:var(--ink-3)"></i>Normal</span><span><i style="background:var(--surface-3)"></i>Normal band</span></div></div>
+   <h2>Yesterday's money</h2>
+   <div class="card" style="padding:2px 14px">
+     <div class="li"><span class="grow">Expected (pumps + shop + wash)</span><span class="rt">${N$f(st.expected)}</span></div>
+     <div class="li"><span class="grow">Banked and settled</span><span class="rt">${N$f(st.banked)}</span></div>
+     <div class="li"><span class="grow"><b>Difference</b></span><span class="rt ${st.cashVar<-1000?"down":""}"><b>${N$f(st.cashVar)}</b></span></div>
+     <div class="li"><span class="grow">Shop · Car wash</span><span class="rt">${N$f(st.y.shop)}${st.wash?" · "+N$f(st.y.wash):" · no wash bay"}</span></div>
+     <div class="li"><span class="grow">Pumps working</span><span class="rt ${st.pumpsDown?"down":""}">${st.pumps-st.pumpsDown} of ${st.pumps}</span></div>
+   </div>
+   <h2>Efficiency · last 7 days</h2>
+   <div class="card" style="padding:2px 14px">
+     <div class="li"><span class="grow">Litres per pump, per day</span><span class="rt">${nf(Math.round(st.e.lpp))} L</span></div>
+     <div class="li"><span class="grow">Litres per attendant shift</span><span class="rt">${nf(Math.round(st.e.lpa))} L <small class="muted">${st.att} a shift</small></span></div>
+     <div class="li"><span class="grow">Shop sales per 1,000 L</span><span class="rt">N$ ${nf(Math.round(st.e.shopK))}</span></div>
+     <div class="li"><span class="grow">Pump uptime</span><span class="rt">${(st.e.up*100).toFixed(1)}%</span></div>
+     <div class="li"><span class="grow">Cash in stock above 4 days</span><span class="rt">${N$f(Math.round(st.e.excess))}</span></div>
+   </div>`;
+  openSheet(html,esc(st.full));wireAlerts($("#sheet"));
+}
+
+/* ---------- toast, nav, back ---------- */
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1500)}
+let cur="company";
+function goDept(d){cur=d;document.querySelectorAll("main>.view").forEach(x=>x.classList.toggle("on",x.id==="d-"+d));
+  document.querySelectorAll("#depts button").forEach(b=>{const on=b.dataset.d===d;b.classList.toggle("on",on);if(on){const bar=$("#depts");bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}});window.scrollTo(0,0)}
+function goSub(g,v){const sec=$("#d-"+g);sec.querySelectorAll(".pane").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+  sec.querySelectorAll(".subnav button").forEach(b=>b.classList.toggle("on",b.dataset.s===v));window.scrollTo(0,0)}
+$("#depts").querySelectorAll("button").forEach(b=>b.onclick=()=>goDept(b.dataset.d));
+document.querySelectorAll(".subnav").forEach(n=>{const g=n.parentElement.id.slice(2);n.querySelectorAll("button").forEach(b=>b.onclick=()=>goSub(g,b.dataset.s))});
+$("#bellBtn").onclick=()=>openAllAlerts();
+window.handleBack=function(){if($("#sheet").classList.contains("on")){closeSheet();return true}if(cur!=="company"){goDept("company");return true}return false};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+
+function renderAll(){renderCompany();renderToday();renderSales();renderStock();renderFleet();renderMoney();renderEff();renderSupply();renderFinance();renderPeople();renderHSE();renderComms();$("#bellN").textContent=ALERTS.filter(a=>!SEEN[a.id]).length;$("#bellN").style.display=ALERTS.some(a=>!SEEN[a.id])?"":"none"}
+renderAll();
+
+if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+})();
+</script>
+</body>
+</html>
