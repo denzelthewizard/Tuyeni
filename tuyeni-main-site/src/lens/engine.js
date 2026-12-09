@@ -81,13 +81,11 @@ export async function loadLens(onProgress) {
   };
   const buffers = await Promise.all(keys.map((k) => fetchWithProgress(`${BASE}/${MODELS[k].file}`, (g, t) => { got[k] = g; tot[k] = t; report('Loading models'); })));
   onProgress(0.92, 'Loading the larger object model');
-  const [bigObj, clsBuf] = await Promise.all([fetchOptional(BETTER_OBJ), fetchOptional(HAND_CLS)]);
+  const bigObj = await fetchOptional(BETTER_OBJ); const clsBuf = null; // the hand reader (pen) is switched off for now
   onProgress(0.94, 'Starting runtime');
   const fileset = await FilesetResolver.forVisionTasks(`${BASE}/wasm`);
-  // Only things you would expect in an office or shop. The model knows 80 everyday classes;
-  // without this list it sometimes calls a bag or a jacket a cat or a horse.
-  const OFFICE = ['chair', 'couch', 'dining table', 'potted plant', 'tv', 'laptop', 'mouse', 'remote', 'keyboard', 'cell phone',
-    'book', 'clock', 'vase', 'scissors', 'cup', 'bottle', 'backpack', 'handbag', 'suitcase', 'umbrella', 'tie'];
+  // A short list the model is reliable on. It knows 80 everyday classes, but outside this list it guesses too often.
+  const OFFICE = ['person', 'cell phone', 'chair', 'dining table'];
   const objOpts = { scoreThreshold: 0.35, maxResults: 12, categoryAllowlist: OFFICE };
   const [seg, pose, objLocal, cls] = await Promise.all([
     make(ImageSegmenter, fileset, buffers[0], { outputConfidenceMasks: true, outputCategoryMask: false }),
