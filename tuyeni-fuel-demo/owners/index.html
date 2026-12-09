@@ -656,14 +656,14 @@ function recalcStatus(){S.forEach(st=>{st.status="good";ALERTS.forEach(a=>{if(a.
 recalcStatus();
 
 /* ---------- icons ---------- */
-const STC={critical:"var(--crit)",serious:"var(--serious)",warning:"var(--warn)",good:"#5b6573"};
+const STC={critical:"var(--crit)",serious:"var(--serious)",warning:"var(--warn)",good:"#0aac23"};
 const STL={critical:"Critical",serious:"Serious",warning:"Watch",good:"Normal"};
 function icon(sev,size=22){
   const s=`width="${size}" height="${size}" viewBox="0 0 24 24"`;
   if(sev==="critical")return `<svg ${s}><circle cx="12" cy="12" r="7" fill="#dc3c3d"/></svg>`;
   if(sev==="serious")return `<svg ${s}><circle cx="12" cy="12" r="7" fill="#f18a59"/></svg>`;
   if(sev==="warning")return `<svg ${s}><circle cx="12" cy="12" r="5.6" fill="none" stroke="#fbb315" stroke-width="2.8"/></svg>`;
-  return `<svg ${s}><circle cx="12" cy="12" r="4" fill="#5b6573"/></svg>`;
+  return `<svg ${s}><circle cx="12" cy="12" r="5" fill="#0aac23"/></svg>`;
 }
 const CHEV=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`;
 const statChip=s=>`<span class="chip">${icon(s,13)}${STL[s]}</span>`;
@@ -726,7 +726,7 @@ function townMap(match,trucks){
     const cx=mx(lon),cy=my(lat);
     g+=`<g class="tb" data-town="${esc(t)}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="14" fill="transparent"/>`+(bad.length?
       `<circle cx="${cx}" cy="${cy}" r="${bad.length>1?8:6}" fill="${STC[worst]}" stroke="var(--page)" stroke-width="1.5"/>${bad.length>1?`<text x="${cx}" y="${cy+3.6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${worst==="warning"?"#0b0b0b":"#fff"}">${bad.length}</text>`:""}`
-      :`<circle cx="${cx}" cy="${cy}" r="3.2" fill="#6b7584"/>`)+`</g>`;
+      :`<circle cx="${cx}" cy="${cy}" r="4.2" fill="#0aac23" stroke="var(--page)" stroke-width="1"/>`)+`</g>`;
   });
   [["Windhoek",8,-4,"start"],["Walvis Bay",-10,4,"end"],["Oshakati",-14,-12,"end"],["Rundu",0,-14,"middle"],["Katima Mulilo",0,-12,"end"],["Keetmanshoop",10,4,"start"]].forEach(([t,dx,dy,a])=>{
     const [lon,lat]=TOWNS[t];g+=`<text x="${mx(lon)+dx+(a==="start"?8:0)}" y="${my(lat)+dy}" text-anchor="${a}" font-size="10.5" fill="var(--ink-2)" pointer-events="none">${t}</text>`});
@@ -1338,7 +1338,7 @@ let cur="company";
 const WHK={"Eros":[17.09,-22.535],"Klein Windhoek":[17.105,-22.565],"Katutura":[17.06,-22.52],"Khomasdal":[17.05,-22.545],"Olympia":[17.09,-22.6],"Pionierspark":[17.062,-22.592],"Prosperita":[17.08,-22.62],"Brakwater":[17.07,-22.45],"Dorado Park":[17.04,-22.555],"Windhoek West":[17.07,-22.565],"Tal Valley":[17.0815,-22.567],"Otjomuise":[17.02,-22.56]};
 S.forEach(st=>{if(st.town==="Windhoek"&&WHK[st.area]){st.mp=WHK[st.area];return}const l=S.filter(x=>x.town===st.town),k=l.indexOf(st);
   st.mp=l.length<2?[st.lon,st.lat]:[st.lon+.02*Math.cos(k*2*Math.PI/l.length),st.lat+.02*Math.sin(k*2*Math.PI/l.length)]});
-const HEX={critical:"#dc3c3d",serious:"#f18a59",warning:"#fbb315",good:"#6b7584"};
+const HEX={critical:"#dc3c3d",serious:"#f18a59",warning:"#fbb315",good:"#0aac23"};
 const MF=[["all","All"],["attn","Needs attention"],["wet","Fuel loss"],["tank","Low fuel"],["pump","Pumps down"],["cash","Cash short"],["trucks","Tankers"]];
 let mapF="all",GMAP=null,gmState=0,gmMarks=[];
 const stKinds=st=>ALERTS.filter(a=>a.st===st&&a.kind!=="truck").map(a=>a.kind);
@@ -1362,7 +1362,7 @@ function drawMap(){const box=$("#mapbox");if(!box)return;const trucks=mapF==="al
     if(!GMAP||GMAP.getDiv()!==box){box.classList.remove("svg");box.innerHTML="";GMAP=new google.maps.Map(box,{styles:GSTYLE,backgroundColor:"#222c39",disableDefaultUI:true,zoomControl:true,gestureHandling:"greedy",clickableIcons:false});zoomTo("nam");GMAP.addListener("zoom_changed",()=>{if(((GMAP.getZoom()||5)<9)!==GMAP.__byTown)drawMap()})}
     gmMarks.forEach(m=>m.setMap(null));gmMarks=[];const byTown=(GMAP.getZoom()||5)<9;GMAP.__byTown=byTown;
     const mk=(lng,lat,sev,n,title,fn)=>{const bad=sev!=="good";const m=new google.maps.Marker({map:GMAP,position:{lat,lng},title,zIndex:bad?SEV[sev]+2:1,
-      icon:{path:google.maps.SymbolPath.CIRCLE,scale:bad?(n>1?9:6.5):3.5,fillColor:HEX[sev],fillOpacity:1,strokeColor:"#0b0f14",strokeWeight:bad?1.5:1},
+      icon:{path:google.maps.SymbolPath.CIRCLE,scale:bad?(n>1?9:6.5):5,fillColor:HEX[sev],fillOpacity:1,strokeColor:"#0b0f14",strokeWeight:bad?1.5:1},
       label:bad&&n>1?{text:String(n),color:sev==="warning"?"#0b0b0b":"#fff",fontSize:"11px",fontWeight:"700"}:undefined});m.addListener("click",fn);gmMarks.push(m)};
     const ms=S.filter(mapMatch);
     if(byTown){const tw={};ms.forEach(st=>(tw[st.town]=tw[st.town]||[]).push(st));Object.entries(tw).forEach(([t,l])=>{const bad=l.filter(x=>x.status!=="good"),worst=bad.reduce((w,x)=>SEV[x.status]>SEV[w]?x.status:w,"good");
@@ -1374,7 +1374,7 @@ function drawMap(){const box=$("#mapbox");if(!box)return;const trucks=mapF==="al
     box.querySelectorAll(".tb").forEach(g=>g.onclick=()=>openTown(g.dataset.town));box.querySelectorAll(".tk").forEach(g=>g.onclick=()=>truckTap(T.find(t=>t.id===g.dataset.tk)));
     $("#mapzoom").style.display="none";$("#maphint").textContent=gmState===1?"Loading the street map…":"Tap a town to see its stations. A number is how many stations there have an open issue.";}}
 function renderMap(){const el=$("#d-map");loadGM();
-  if(!$("#mapbox")){el.innerHTML=`<h1>Map</h1><p class="sub">Stations with an open issue are coloured. The rest are grey.</p>
+  if(!$("#mapbox")){el.innerHTML=`<h1>Map</h1><p class="sub">Green stations are running normally. Any other colour has an open issue.</p>
     <div class="subnav" id="mapf"></div>
     <div class="card mapcard"><div id="mapbox"></div>
       <div class="zooms" id="mapzoom" style="display:none"><button data-z="nam">Namibia</button><button data-z="whk">Windhoek</button><button data-z="north">The north</button><button data-z="coast">The coast</button></div>
