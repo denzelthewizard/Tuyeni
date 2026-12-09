@@ -229,6 +229,37 @@ h1{font-size:20px}
 .depts button.on{background:none;color:var(--ink);border-bottom-color:var(--ink)}
 .tile{min-height:0}.tile .ta{padding-top:10px}
 .brief ol{list-style:none;padding:0}.brief li{display:flex;flex-direction:column;padding:8px 0;border-top:1px solid var(--line)}.brief li:first-child{border-top:0}.brief li b{font-weight:600}.brief li span{font-size:12.5px}
+
+/* ---- wide screens: the same content in columns, sheets as a side panel ---- */
+.cols>.tail{margin-top:8px}
+@media (min-width:1000px){
+  .app{max-width:1360px;border:0!important}
+  .top{padding-left:28px;padding-right:28px}
+  .depts{padding:0 20px}
+  main,#rv{padding:22px 28px 10px}
+  h1{font-size:24px}
+  .cols{columns:2;column-gap:22px}
+  .cols>.lead,.cols>.tail{column-span:all}
+  .cols>.blk{break-inside:avoid;padding-bottom:2px}
+  .cols>.blk>h2:first-child{margin-top:18px}
+  .lead .tiles{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .lead .grid2,.blk .grid2{grid-template-columns:repeat(4,1fr)}
+  .lead .brief ol{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}.lead .brief li{border-top:0}
+  .lead .more{max-width:340px}
+  .subnav{margin:0 0 16px;padding:0}
+  .sheet{left:auto;right:0;top:0;bottom:0;margin:0;width:480px;max-width:none;max-height:none;height:100%;border-radius:0;border-top:0;border-left:1px solid var(--line);transform:translateX(105%)}
+  .sheet .grab{visibility:hidden;margin-bottom:4px}
+  #d-map.on{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:22px;align-items:start}
+  #d-map>h1,#d-map>.sub,#d-map>.subnav{grid-column:1/-1}
+  #d-map>.mapcard{grid-column:1;grid-row:4/span 3}
+  #d-map>#maplh{grid-column:2;grid-row:4;margin-top:0}
+  #d-map>#maplist{grid-column:2;grid-row:5;max-height:calc(100vh - 330px);overflow-y:auto}
+  #d-map>.note{grid-column:2;grid-row:6}
+  #mapbox{height:calc(100vh - 330px);min-height:420px}
+  #mapbox.svg{height:auto;min-height:0}#mapbox.svg svg{max-height:calc(100vh - 380px);min-height:380px}
+  .toast{bottom:36px}
+}
+@media (min-width:1560px){.app{max-width:1640px}.cols{columns:3}}
 </style>
 </head>
 <body>
@@ -620,7 +651,7 @@ ALERTS.sort((a,b)=>SEV[b.sev]-SEV[a.sev]);
 ALERTS.forEach((a,i)=>a.id="a"+i);
 let SEEN={};try{SEEN=JSON.parse(localStorage.getItem("nasan_seen2_"+TODAY.toDateString())||"{}")}catch(e){}
 function saveSeen(){try{localStorage.setItem("nasan_seen2_"+TODAY.toDateString(),JSON.stringify(SEEN))}catch(e){}}
-const SHOWN=["retail","supply"];ALERTS=ALERTS.filter(a=>SHOWN.includes(a.dept));
+const SHOWN=["retail","supply","finance","people","hse","comms"];ALERTS=ALERTS.filter(a=>SHOWN.includes(a.dept));
 function recalcStatus(){S.forEach(st=>{st.status="good";ALERTS.forEach(a=>{if(a.st===st&&SEV[a.sev]>SEV[st.status])st.status=a.sev})})}
 recalcStatus();
 
@@ -1042,6 +1073,13 @@ function renderCompany(){
    <h2>Needs your attention</h2>
    <div class="card" style="padding:2px 14px">${coOpen.slice(0,6).map(a=>alertRow(a,true)).join("")}
      <button class="more" id="coAll">See all ${ALERTS.length} alerts</button></div>
+   <h2>Last 30 days · ${span30()}</h2>
+   <div class="grid2">
+     <div class="kpi"><div class="l">Revenue</div><div class="v">${N$(CO.rev)}</div><div class="d">${delta(CO.rev,CO.budRev,"vs budget")}</div></div>
+     <div class="kpi"><div class="l">Gross profit</div><div class="v">${N$(CO.gp)}</div><div class="d">${delta(CO.gp,CO.budGp,"vs budget")}</div></div>
+     <div class="kpi"><div class="l">EBITDA (est.)</div><div class="v">${N$(CO.ebitda)}</div><div class="d">${(CO.ebitda/CO.rev*100).toFixed(1)}% of revenue</div></div>
+     <div class="kpi"><div class="l">Cash in bank</div><div class="v">${N$(CO.cash)}</div><div class="d">${N$(CO.debtT)} owed to Nasan</div></div>
+   </div>
    <h2>Coming up · next 4 weeks</h2>
    <div class="card" style="padding:2px 14px">${evts.map(e=>`<button class="tl-row" style="width:100%;text-align:left" data-go="${e.dept}"><span class="tl-date"><b>${e.d.getDate()}</b><span>${MON[e.d.getMonth()]}</span></span>
      <span class="grow" style="flex:1;min-width:0"><div style="font-weight:600;font-size:14.5px">${esc(e.t)}</div><div class="small muted"><span class="tag">${DEPTN[e.dept]}</span>${esc(e.m)}</div></span></button>`).join("")}</div>
@@ -1217,7 +1255,7 @@ function contactsHtml(w){const c=w.head;return `<div class="who"><b>Responsible<
   <button class="cbtn" data-msg="0" aria-label="Ask ${esc(c.name)} for an update"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask for update</button></div>
   ${w.chain.length?`<div class="chain">${esc(c.name.split(" ")[0])}’s line: ${w.chain.map(x=>esc(x.name)+" <span>"+esc(x.role.charAt(0).toLowerCase()+x.role.slice(1))+"</span>").join(" → ")}</div>`:""}
   ${w.log.length?`<div class="wlog"><b>What the system has done</b>${w.log.map(l=>`<div><span>${l[0]}</span>${esc(l[1])}</div>`).join("")}</div>`:""}</div>`}
-function wireContacts(root,w,subject){const list=w.list;root.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>toast("Sample contact. Live, this calls "+list[+b.dataset.call].name.split(" ")[0]+" on "+ph(list[+b.dataset.call].seed)));
+function wireContacts(root,w,subject){const list=w.list;root.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>{toast("Calling the demo number for "+list[+b.dataset.call].name.split(" ")[0]);location.href="tel:+264817413507"});
   root.querySelectorAll("[data-msg]").forEach(b=>b.onclick=()=>{const c=list[+b.dataset.msg];window.open("https://wa.me/?text="+encodeURIComponent(c.name.split(" ")[0]+", please send me an update on: "+subject+". (Nasan operations app, sample alert)"),"_blank","noopener")})}
 function measuredHtml(a){const st=a.st,t=st.tanks.find(x=>x.g===a.g);if(!t)return "";
   const sales=Math.round(st.vol[a.g][Y]),lost=Math.round(a.lit0!=null?a.lit0:a.lit),closing=Math.round(t.cap*t.lvl);let opening=closing+sales+lost,deliv=0;
@@ -1481,6 +1519,19 @@ window.handleBack=function(){if($("#sheet").classList.contains("on")){closeSheet
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
 function renderAll(){renderCompany();renderToday();renderSales();renderStock();renderFleet();renderMoney();renderEff();renderSupply();renderFinance();renderPeople();renderHSE();renderComms();$("#bellN").textContent=ALERTS.filter(a=>!SEEN[a.id]).length;$("#bellN").style.display=ALERTS.some(a=>!SEEN[a.id])?"":"none"}
+
+/* group each view into a lead block and one block per heading, so wide screens can flow them into columns */
+function groupCols(root){if(!root||root.id==="d-map"||!root.children.length)return;const f=root.firstElementChild;if(f.classList.contains("lead")&&root.classList.contains("cols"))return;
+  const kids=[...root.children].filter(k=>!k.classList.contains("lead")&&!k.classList.contains("blk")&&!k.classList.contains("tail"));if(!kids.length)return;
+  root.querySelectorAll(":scope>.lead,:scope>.blk,:scope>.tail").forEach(w=>{while(w.firstChild)root.insertBefore(w.firstChild,w);w.remove()});
+  const all=[...root.children];const mk=c=>{const d=document.createElement("div");d.className=c;return d};
+  const lead=mk("lead"),tail=mk("tail");let cur=lead;const out=[lead];
+  all.forEach(k=>{if(k.classList.contains("madeby")||k.classList.contains("techb")){tail.appendChild(k);return}
+    if(k.tagName==="H2"){cur=mk("blk");out.push(cur)}cur.appendChild(k)});
+  out.push(tail);out.forEach(d=>root.appendChild(d));root.classList.add("cols")}
+let gT=0;function groupAll(){document.querySelectorAll("main>.view").forEach(v=>{if(v.querySelector(":scope>.pane"))v.querySelectorAll(":scope>.pane").forEach(groupCols);else groupCols(v)});groupCols($("#rv"))}
+new MutationObserver(()=>{clearTimeout(gT);gT=setTimeout(groupAll,0)}).observe(document.querySelector(".app"),{childList:true,subtree:true});
+
 renderAll();
 try{const o=JSON.parse(localStorage.getItem(RSK)||"null");if(o&&o.dips){Object.assign(RS,o);const k=Object.keys(RS.approved)[0];if(k!=null&&RS.dips[+k])applyRedip(RS.dips[+k])}}catch(e){}
 
