@@ -620,7 +620,9 @@ ALERTS.sort((a,b)=>SEV[b.sev]-SEV[a.sev]);
 ALERTS.forEach((a,i)=>a.id="a"+i);
 let SEEN={};try{SEEN=JSON.parse(localStorage.getItem("nasan_seen2_"+TODAY.toDateString())||"{}")}catch(e){}
 function saveSeen(){try{localStorage.setItem("nasan_seen2_"+TODAY.toDateString(),JSON.stringify(SEEN))}catch(e){}}
-S.forEach(st=>{st.status="good";ALERTS.forEach(a=>{if(a.st===st&&SEV[a.sev]>SEV[st.status])st.status=a.sev})});
+const SHOWN=["retail","supply"];ALERTS=ALERTS.filter(a=>SHOWN.includes(a.dept));
+function recalcStatus(){S.forEach(st=>{st.status="good";ALERTS.forEach(a=>{if(a.st===st&&SEV[a.sev]>SEV[st.status])st.status=a.sev})})}
+recalcStatus();
 
 /* ---------- icons ---------- */
 const STC={critical:"var(--crit)",serious:"var(--serious)",warning:"var(--warn)",good:"#5b6573"};
@@ -1027,31 +1029,24 @@ function renderCompany(){
     {d:inD(6),t:"January cargo tender closes",m:"Supply",dept:"supply"},
     ...HSE.lic.filter(l=>l.d>=0&&l.d<=31).map(l=>({d:inD(l.d),t:l.t+" expires",m:l.w,dept:"hse"})),
     {d:HR.aaDue,t:"Affirmative action report due (sample date)",m:"Employment Equity Commission",dept:"people"}]
-    .filter(e=>e.d-TODAY<=31*864e5).sort((a,b)=>a.d-b.d).slice(0,8);
+    .filter(e=>SHOWN.includes(e.dept)&&e.d-TODAY<=31*864e5).sort((a,b)=>a.d-b.d).slice(0,8);
   $("#d-company").innerHTML=`
    <p class="sub" style="margin:0">${fmtD(TODAY)}</p>
    <h1>Company overview</h1>
    <p class="sub">${S.length} stations · ${T.length} tankers · figures to close of business yesterday.</p>
    <div class="brief"><b class="t">Top issues and who has them</b><ol>${ALERTS.slice(0,3).map(a=>{const w=contactsFor(a);return `<li><b>${esc(a.title)}</b><span>${esc(w.head.name)}, ${esc(w.head.role.charAt(0).toLowerCase()+w.head.role.slice(1))} · ${w.log[1]&&w.log[1][0]?"seen on site "+w.log[1][0]:"not yet seen on site"}</span></li>`}).join("")}</ol><p>Each alert goes to the person responsible. ${ALERTS.length-3} more are open.</p></div>
-   <div class="tiles">${tiles.map(t=>{const st=deptState(t.k);return `<button class="tile" data-go="${t.k}">
+   <div class="tiles">${tiles.filter(t=>SHOWN.includes(t.k)).map(t=>{const st=deptState(t.k);return `<button class="tile" data-go="${t.k}">
       <div class="tn"><span>${DEPTN[t.k]}</span>${icon(st.sev,18)}</div><div class="tv">${t.v}</div><div class="tl">${t.l}</div>
       <div class="ta">${st.n?`${st.n} alert${st.n>1?"s":""} · ${STL[st.sev].toLowerCase()}`:`<span class="muted">No open alerts</span>`}</div></button>`}).join("")}</div>
    <button class="more" data-go="map" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px">See all ${S.length} stations on the map</button>
    <h2>Needs your attention</h2>
    <div class="card" style="padding:2px 14px">${coOpen.slice(0,6).map(a=>alertRow(a,true)).join("")}
      <button class="more" id="coAll">See all ${ALERTS.length} alerts</button></div>
-   <h2>Last 30 days · ${span30()}</h2>
-   <div class="grid2">
-     <div class="kpi"><div class="l">Revenue</div><div class="v">${N$(CO.rev)}</div><div class="d">${delta(CO.rev,CO.budRev,"vs budget")}</div></div>
-     <div class="kpi"><div class="l">Gross profit</div><div class="v">${N$(CO.gp)}</div><div class="d">${delta(CO.gp,CO.budGp,"vs budget")}</div></div>
-     <div class="kpi"><div class="l">EBITDA (est.)</div><div class="v">${N$(CO.ebitda)}</div><div class="d">${(CO.ebitda/CO.rev*100).toFixed(1)}% of revenue</div></div>
-     <div class="kpi"><div class="l">Cash in bank</div><div class="v">${N$(CO.cash)}</div><div class="d">${N$(CO.debtT)} owed to Nasan</div></div>
-   </div>
    <h2>Coming up · next 4 weeks</h2>
    <div class="card" style="padding:2px 14px">${evts.map(e=>`<button class="tl-row" style="width:100%;text-align:left" data-go="${e.dept}"><span class="tl-date"><b>${e.d.getDate()}</b><span>${MON[e.d.getMonth()]}</span></span>
      <span class="grow" style="flex:1;min-width:0"><div style="font-weight:600;font-size:14.5px">${esc(e.t)}</div><div class="small muted"><span class="tag">${DEPTN[e.dept]}</span>${esc(e.m)}</div></span></button>`).join("")}</div>
-   <p class="note">Demo built by Tuyeni Lab Innovations. All figures are sample data.</p>`;
-  const c=$("#d-company");wireAlerts(c);$("#coAll").onclick=()=>openAllAlerts();
+   <p class="note">All figures are sample data.</p><button class="more techb" style="border:1px solid var(--line);border-radius:6px;padding:11px;margin-top:4px">How the numbers are produced</button>`;
+  const c=$("#d-company");wireAlerts(c);c.querySelector(".techb").onclick=openTech;$("#coAll").onclick=()=>openAllAlerts();
   c.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>goDept(b.dataset.go));
 }
 
@@ -1225,7 +1220,7 @@ function contactsHtml(w){const c=w.head;return `<div class="who"><b>Responsible<
 function wireContacts(root,w,subject){const list=w.list;root.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>toast("Sample contact. Live, this calls "+list[+b.dataset.call].name.split(" ")[0]+" on "+ph(list[+b.dataset.call].seed)));
   root.querySelectorAll("[data-msg]").forEach(b=>b.onclick=()=>toast("Sample contact. Live, this opens WhatsApp to "+list[+b.dataset.msg].name.split(" ")[0]+" with “"+subject+"” attached, asking for an update"))}
 function measuredHtml(a){const st=a.st,t=st.tanks.find(x=>x.g===a.g);if(!t)return "";
-  const sales=Math.round(st.vol[a.g][Y]),lost=Math.round(a.lit),closing=Math.round(t.cap*t.lvl);let opening=closing+sales+lost,deliv=0;
+  const sales=Math.round(st.vol[a.g][Y]),lost=Math.round(a.lit0!=null?a.lit0:a.lit),closing=Math.round(t.cap*t.lvl);let opening=closing+sales+lost,deliv=0;
   if(opening>t.cap*.95){deliv=Math.ceil((opening-t.cap*.6)/1000)*1000;opening-=deliv}
   const a1=pick1(st.id*3+2),a2=pick1(st.id*5+4),row=(l,v,src,bold)=>`<div class="mrow"><div class="grow"><div class="n1"${bold?' style="font-weight:700"':""}>${l}</div><div class="n2">${src}</div></div><span class="tab"${bold?' style="font-weight:700;color:var(--crit)"':""}>${v}</span></div>`;
   return `<div class="who"><b>How this was measured</b>
@@ -1234,7 +1229,9 @@ function measuredHtml(a){const st=a.st,t=st.tanks.find(x=>x.g===a.g);if(!t)retur
     ${row("Pump sales","− "+nf(sales)+" L","Till end-of-day report · matches the pump meter photos")}
     ${row("Should be in the tank",nf(opening+deliv-sales)+" L","Worked out by the system")}
     ${row("Closing dip, 21:5"+(st.id%9),nf(closing)+" L","Dipped by "+esc(a2)+" · photo of the dipstick checked")}
-    ${row("Missing",nf(lost)+" L","Above the normal "+TOL+"% of sales",true)}</div>`}
+    ${a.redip?row("Missing on the closing dip",nf(lost)+" L","Replaced by the second dip below")+row("Second dip, "+a.redip.t,nf(a.redip.l)+" L","Dipped by "+esc(ATT)+" · photo checked by "+esc(MGR)+" · adjusted for pump sales since closing")
+      +row("Missing after the second dip",nf(Math.round(a.lit))+" L",a.lit/sales*100>TOL?"Still above the normal "+TOL+"% of sales":"Within the normal "+TOL+"% of sales",a.lit/sales*100>TOL)
+      :row("Missing",nf(lost)+" L","Above the normal "+TOL+"% of sales",true)}</div>`}
 function openAlert(a){const who=contactsFor(a);
   const html=`<div class="row" style="margin-bottom:4px">${statChip(a.sev)}<span class="muted small">${DEPTN[a.dept]}${a.st?" · "+esc(a.st.region):""}</span></div>
     <div style="font-size:15px;margin-top:8px">${esc(a.meta)}</div>
@@ -1366,16 +1363,43 @@ function goDept(d){cur=d;if(d==="map")setTimeout(renderMap,0);document.querySele
   document.querySelectorAll("#depts button").forEach(b=>{const on=b.dataset.d===d;b.classList.toggle("on",on);if(on){const bar=$("#depts");bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}});window.scrollTo(0,0)}
 function goSub(g,v){const sec=$("#d-"+g);sec.querySelectorAll(".pane").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   sec.querySelectorAll(".subnav button").forEach(b=>b.classList.toggle("on",b.dataset.s===v));window.scrollTo(0,0)}
-$("#depts").querySelectorAll("button").forEach(b=>b.onclick=()=>goDept(b.dataset.d));
+$("#depts").querySelectorAll("button").forEach(b=>{if(!["company","map",...SHOWN].includes(b.dataset.d))b.remove();else b.onclick=()=>goDept(b.dataset.d)});
 document.querySelectorAll(".subnav").forEach(n=>{const g=n.parentElement.id.slice(2);n.querySelectorAll("button").forEach(b=>b.onclick=()=>goSub(g,b.dataset.s))});
 $("#bellBtn").onclick=()=>openAllAlerts();
 /* ---------- the same system, seen by each role ---------- */
 const RST=(ALERTS.find(a=>a.kind==="wet")||{st:S[0]}).st,RS={dips:[],meters:false,cash:null,done:{},approved:{}};
+const WET=ALERTS.find(a=>a.kind==="wet"&&a.st===RST),RSK="nasan_rs1_"+TODAY.toDateString();
+function saveRS(){try{localStorage.setItem(RSK,JSON.stringify(RS))}catch(e){}}
 const MGR=pick1(RST.id*7+1),ATT=pick1(RST.id*3+2),CHK='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',GO='<svg class="go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 const nowHM=()=>{const d=new Date();return hm(d.getHours()*60+d.getMinutes())};
 const task=(id,t,sub,done)=>`<button class="task ${done?"done":""}" data-task="${id}"><span class="tick">${done?CHK:""}</span><span style="min-width:0"><div class="n1">${t}</div><div class="n2">${sub}</div></span>${done?"":GO}</button>`;
+function applyRedip(d){const a=WET;if(!a)return null;if(a.lit0==null){a.lit0=a.lit;a.sev0=a.sev;a.meta0=a.meta;a.act0=a.act;a.why0=a.why}
+  const t=a.st.tanks.find(x=>x.g===a.g),sales=Math.round(a.st.vol[a.g][Y]),exp=Math.round(t.cap*t.lvl)+Math.round(a.lit0),lost=Math.max(0,exp-d.l),pct=lost/sales*100;
+  const gn=GRADES.find(x=>x.k===a.g).name,tail=a.meta0.split(" · ").slice(1).join(" · ");a.redip=d;a.lit=lost;
+  if(pct<=TOL){a.sev="warning";a.why=`The closing dip looked ${nf(Math.round(a.lit0))} L short. A second, checked dip puts yesterday within the normal ${TOL}% loss. The station was still over the limit on other days this week.`;a.meta=`${gn}: second dip at ${d.t} read ${nf(d.l)} L. Yesterday is now ${nf(lost)} L missing (${pct.toFixed(1)}%), within normal loss · ${tail}`;a.act="Yesterday is cleared. The station was over the limit on other days this week, so keep watching the daily dips."}
+  else{a.sev=a.sev0;a.why=a.why0;a.meta=`${gn}: ${nf(lost)} L missing yesterday (${pct.toFixed(1)}%), confirmed by a second dip at ${d.t} · ${tail}`;a.act=a.act0}
+  ALERTS.sort((x,y)=>SEV[y.sev]-SEV[x.sev]);recalcStatus();renderAll();if(cur==="map")renderMap();return{lost,pct}}
+function openTech(){openSheet(`
+  <div class="why" style="margin-top:0"><b>What is real in this demo</b>The screens, the roles, the forms and the loss calculation work as shown. The stations’ figures are generated sample data. Nothing here is connected to Nasan’s systems yet.</div>
+  <div class="who"><b>Where each number comes from</b>
+    <div class="mrow"><div class="grow"><div class="n1">Litres sold</div><div class="n2">The till’s end-of-day report, per grade. Checked against photos of the pump meters.</div></div></div>
+    <div class="mrow"><div class="grow"><div class="n1">Litres in the tank</div><div class="n2">Dip readings entered on a phone. Each one carries a photo, the time, the place and the person.</div></div></div>
+    <div class="mrow"><div class="grow"><div class="n1">Litres delivered</div><div class="n2">The delivery note, plus a dip before and after offloading.</div></div></div>
+    <div class="mrow"><div class="grow"><div class="n1">Cash</div><div class="n2">The shift’s count against the till report.</div></div></div></div>
+  <div class="who"><b>The fuel loss sum, per tank, per day</b>
+    <div class="mrow"><div class="grow"><div class="n1 tab">opening dip + deliveries − sales − closing dip</div><div class="n2">More than ${TOL}% of the day’s sales raises an alert. The same inputs always give the same answer, and every alert shows the readings behind it.</div></div></div></div>
+  <div class="who"><b>Controls</b>
+    <div class="mrow"><div class="grow"><div class="n1">A second person checks each reading</div><div class="n2">A reading only changes the figures after the station manager has checked it.</div></div></div>
+    <div class="mrow"><div class="grow"><div class="n1">Nothing is overwritten</div><div class="n2">A correction is a new reading. The old one stays on record with who entered it.</div></div></div>
+    <div class="mrow"><div class="grow"><div class="n1">Each role sees its own level</div><div class="n2">Cashier, station manager, head of department, owner.</div></div></div></div>
+  <div class="who"><b>For a pilot at 2 or 3 stations</b>
+    <div class="mrow"><div class="grow"><div class="n1">Read-only</div><div class="n2">It reads reports from the tills. It never writes to a till or a pump.</div></div></div>
+    <div class="mrow"><div class="grow"><div class="n1">No new hardware to start</div><div class="n2">Staff use phones. Where a pump controller or tank gauge can export data, that replaces manual entry later.</div></div></div>
+    <div class="mrow"><div class="grow"><div class="n1">First step</div><div class="n2">A visit to see which till and pump systems the stations run, and what they can export.</div></div></div></div>
+  <div class="btns"><button class="btn" id="rsReset">Reset the sample data</button></div>`,"How the numbers are produced");
+  $("#rsReset").onclick=()=>{try{localStorage.removeItem(RSK)}catch(e){}location.reload()}}
 function setRole(r){ROLE=r;const own=r==="owner";$("#depts").style.display=own?"":"none";document.querySelector("main").style.display=own?"":"none";$("#rv").style.display=own?"none":"";$("#bellBtn").style.display=own?"":"none";
-  if(!own)renderRole();window.scrollTo(0,0)}
+  if(!own)renderRole();else{renderAll();if(cur==="map")renderMap()}window.scrollTo(0,0)}
 function renderRole(){const el=$("#rv"),st=RST;
   if(ROLE==="head"){const mine=ALERTS.filter(a=>a.dept==="retail"),unseen=mine.filter(a=>{const w=contactsFor(a);return w.log[1]&&!w.log[1][0]}).length;
     const regs={};mine.forEach(a=>{if(a.st){regs[a.st.region]=(regs[a.st.region]||0)+1}});
@@ -1390,15 +1414,15 @@ function renderRole(){const el=$("#rv"),st=RST;
     el.innerHTML=`<p class="muted small" style="margin:0">Station manager · ${esc(MGR)}</p><h1>${esc(st.full)}, today.</h1><p class="sub">What needs you before the end of the shift.</p>
       <h2>To do today</h2><div class="card" style="padding:2px 14px">${al.map(a=>task("a:"+a.id,esc(a.title.replace(" at "+st.name,"")),esc(a.act),RS.done["a:"+a.id])).join("")}${task("cash","Sign off the night shift cash-up","Counted against the till report",RS.done.cash)}${task("brief","Brief the safety bulletin at shift start","Offloading and spill-kit procedure",RS.done.brief)}</div>
       <h2>Readings today</h2><div class="card" style="padding:2px 14px">
-        ${RS.dips.map((d,i)=>`<div class="li"><span class="grow"><div class="n1">${esc(d.g)} dip</div><div class="n2"><span class="newtag" style="margin:0 6px 0 0">New</span>${d.t} · ${esc(ATT)} · photo attached</div></span><span class="rt">${nf(d.l)} L</span>${RS.approved[i]?`<span class="chip">Checked</span>`:`<button class="cbtn" data-ap="${i}">Check</button>`}</div>`).join("")}
+        ${RS.dips.map((d,i)=>`<div class="li"><span class="grow"><div class="n1">${esc(d.g)} dip</div><div class="n2"><span class="newtag" style="margin:0 6px 0 0">New</span>${d.t} · ${esc(ATT)} · photo attached</div></span><span class="rt">${nf(d.l)} L</span>${RS.approved[i]?`<span class="chip">Checked</span>`:`<button class="cbtn" data-ap="${i}">Check photo</button>`}</div>`).join("")}
         ${RS.cash?`<div class="li"><span class="grow"><div class="n1">Cash-up, ${RS.cash.t}<span class="newtag">New</span></div><div class="n2">${esc(ATT)} · ${RS.cash.diff===0?"matches the till":(RS.cash.diff<0?N$f(-RS.cash.diff)+" short":N$f(RS.cash.diff)+" over")}</div></span><span class="rt">${N$f(RS.cash.c)}</span></div>`:""}
         ${RS.meters?`<div class="li"><span class="grow"><div class="n1">Pump meter photos<span class="newtag">New</span></div><div class="n2">${esc(ATT)} · all ${st.pumps} pumps</div></span><span class="chip">Received</span></div>`:""}
         ${st.tanks.map(t=>`<div class="li"><span class="grow"><div class="n1">${GRADES.find(x=>x.k===t.g).name} opening dip, 06:0${st.id%9}</div><div class="n2">${esc(ATT)} · photo checked</div></span><span class="rt">${nf(Math.round(t.cap*t.lvl*1.04))} L</span></div>`).join("")}</div>
       <h2>On shift now</h2><div class="card" style="padding:2px 14px">${[ATT,pick1(st.id*5+4),pick1(st.id+9)].map((n,i)=>`<div class="li"><span class="grow"><div class="n1">${esc(n)}</div><div class="n2">${["Cashier","Attendant","Attendant"][i]} · 14:00 to 22:00</div></span></div>`).join("")}</div>
-      <p class="note">Sample data. Switch to “Cashier”, enter a dip, and it appears here.</p>`;
+      <p class="note">Sample data. A reading changes the loss figure only after you have checked its photo.</p>`;
     el.querySelectorAll("[data-task]").forEach(b=>b.onclick=()=>{const id=b.dataset.task;if(id.startsWith("a:")&&!RS.done[id]){openAlert(ALERTS.find(a=>a.id===id.slice(2)));return}RS.done[id]=!RS.done[id];renderRole()});
-    el.querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>{RS.approved[b.dataset.ap]=1;toast("Marked as checked");renderRole()})}
-  if(ROLE==="staff"){const t0=st.tanks.find(t=>t.g==="D50")||st.tanks[0],gn=GRADES.find(x=>x.k===t0.g).name,dipDone=RS.dips.length>0;
+    el.querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>{RS.approved[b.dataset.ap]=1;saveRS();const r=applyRedip(RS.dips[+b.dataset.ap]);toast(r?"Checked. Yesterday’s loss is now "+nf(r.lost)+" L.":"Marked as checked");renderRole()})}
+  if(ROLE==="staff"){const t0=st.tanks.find(t=>t.g===(WET?WET.g:"D50"))||st.tanks[0],gn=GRADES.find(x=>x.k===t0.g).name,dipDone=RS.dips.length>0;
     el.innerHTML=`<p class="muted small" style="margin:0">${esc(ATT)} · cashier · ${esc(st.full)}</p><h1>Your shift, 14:00 to 22:00.</h1><p class="sub">${[dipDone,RS.meters,!!RS.cash].filter(x=>!x).length} things left to do.</p>
       <h2>To do this shift</h2><div class="card" style="padding:2px 14px">
         ${task("dip","Dip the "+gn+" tank","Your manager asked for a second reading",dipDone)}
@@ -1408,6 +1432,7 @@ function renderRole(){const el=$("#rv"),st=RST;
       <h2>From your manager</h2><div class="card" style="padding:2px 14px">${task("read","Safety bulletin: offloading and spill kit","Tap when you have read it",RS.done.read)}</div>
       <p class="note">Sample data. What you enter here shows up for the station manager straight away.</p>`;
     el.querySelectorAll("button[data-task]").forEach(b=>b.onclick=()=>{const id=b.dataset.task;if(id==="dip")return dipForm(t0,gn);if(id==="meters")return meterForm();if(id==="cashup")return cashForm();RS.done[id]=!RS.done[id];renderRole()})}
+  el.insertAdjacentHTML("beforeend",'<button class="more techb" style="border:1px solid var(--line);border-radius:6px;padding:11px;margin-top:14px">How the numbers are produced</button>');el.querySelector(".techb").onclick=openTech;
   el.insertAdjacentHTML("beforeend",'<div class="madeby"><img src="t-mark.png" alt="">Built by Tuyeni Lab</div>')}
 function photoBtn(id,label){return `<button class="photo" id="${id}" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>${label}</span></button>`}
 function wirePhoto(id,done){const b=$("#"+id);b.onclick=()=>{b.classList.add("ok");b.querySelector("span").textContent=done;const e=$("#ferr");if(e)e.textContent=""}}
@@ -1421,11 +1446,11 @@ function dipForm(t0,gn){openSheet(`<p class="muted small" style="margin:0">${esc
   $("#dipS").onclick=()=>{const v=parseInt($("#dipL").value.replace(/\D/g,""),10),e=$("#ferr");
     if(!v)return e.textContent="Enter the litres first.";if(v>t0.cap)return e.textContent="That is more than the tank holds ("+nf(t0.cap)+" L). Check the chart.";
     if(!$("#dipP").classList.contains("ok"))return e.textContent="Add a photo of the dipstick.";
-    RS.dips.unshift({g:gn,l:v,t:nowHM()});closeSheet();toast("Sent. Your manager can see it now.");renderRole()}}
+    RS.dips.unshift({g:gn,l:v,t:nowHM()});RS.approved={};saveRS();closeSheet();toast("Sent. Your manager can see it now.");renderRole()}}
 function meterForm(){const n=RST.pumps;openSheet(`<p class="muted small" style="margin:0 0 6px">One photo of each pump’s running total.</p>${Array.from({length:n},(_,i)=>`<div style="margin-top:8px">${photoBtn("mp"+i,"Pump "+(i+1)+": take photo")}</div>`).join("")}
     <div class="err" id="ferr" aria-live="polite"></div><div class="btns"><button class="btn pri" id="mS">Send photos</button></div>`,"Pump meter photos");
   for(let i=0;i<n;i++)wirePhoto("mp"+i,"Pump "+(i+1)+": photo added");
-  $("#mS").onclick=()=>{const left=n-document.querySelectorAll("#sheet .photo.ok").length;if(left)return $("#ferr").textContent=left+" pump"+(left===1?"":"s")+" still need a photo.";RS.meters=true;closeSheet();toast("Sent. Your manager can see them now.");renderRole()}}
+  $("#mS").onclick=()=>{const left=n-document.querySelectorAll("#sheet .photo.ok").length;if(left)return $("#ferr").textContent=left+" pump"+(left===1?"":"s")+" still need a photo.";RS.meters=true;saveRS();closeSheet();toast("Sent. Your manager can see them now.");renderRole()}}
 function cashForm(){const exp=Math.round(RST.expected*.315/3/10)*10;openSheet(`<div class="card"><div class="row"><span class="muted">Cash sales on the till report</span><b>${N$f(exp)}</b></div></div>
     <label class="flab" for="cashC">Cash you counted, in N$</label><input class="inp" id="cashC" inputmode="numeric" placeholder="e.g. ${nf(exp)}" autocomplete="off">
     <div class="err" id="ferr" aria-live="polite"></div><p class="muted small" id="cdiff" style="min-height:18px;margin:0"></p>
@@ -1438,6 +1463,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
 function renderAll(){renderCompany();renderToday();renderSales();renderStock();renderFleet();renderMoney();renderEff();renderSupply();renderFinance();renderPeople();renderHSE();renderComms();$("#bellN").textContent=ALERTS.filter(a=>!SEEN[a.id]).length;$("#bellN").style.display=ALERTS.some(a=>!SEEN[a.id])?"":"none"}
 renderAll();
+try{const o=JSON.parse(localStorage.getItem(RSK)||"null");if(o&&o.dips){Object.assign(RS,o);const k=Object.keys(RS.approved)[0];if(k!=null&&RS.dips[+k])applyRedip(RS.dips[+k])}}catch(e){}
 
 if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 })();
