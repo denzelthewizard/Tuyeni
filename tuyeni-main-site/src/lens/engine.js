@@ -1,6 +1,6 @@
 // In-browser vision for the Tuyeni Lens demo. Everything loads from /lens-models on this site;
 // frames never leave the page.
-import { FilesetResolver, ImageSegmenter, PoseLandmarker, ObjectDetector } from '@mediapipe/tasks-vision';
+import { FilesetResolver, ImageSegmenter, PoseLandmarker, ObjectDetector, ImageClassifier } from '@mediapipe/tasks-vision';
 
 const BASE = `${import.meta.env.BASE_URL}lens-models`;
 export const MODELS = {
@@ -8,6 +8,23 @@ export const MODELS = {
   pose: { file: 'pose_landmarker_lite.task', label: 'Pose' },
   obj: { file: 'efficientdet_lite0.tflite', label: 'Objects' },
 };
+
+// Two larger models come from Google's public MediaPipe model store when it can be reached:
+// a stronger object detector, and a classifier used on the hand region to recognise small things such as a pen.
+// If either cannot be fetched, the demo carries on with the models bundled on this site.
+const STORE = 'https://storage.googleapis.com/mediapipe-models';
+const BETTER_OBJ = `${STORE}/object_detector/efficientdet_lite2/float16/1/efficientdet_lite2.tflite`;
+const HAND_CLS = `${STORE}/image_classifier/efficientnet_lite0/float32/1/efficientnet_lite0.tflite`;
+
+async function fetchOptional(url, ms = 15000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: ctl.signal });
+    if (!res.ok) return null;
+    return new Uint8Array(await res.arrayBuffer());
+  } catch { return null; } finally { clearTimeout(timer); }
+}
 
 async function fetchWithProgress(url, onBytes) {
   const res = await fetch(url);
@@ -63,13 +80,22 @@ export async function loadLens(onProgress) {
     onProgress(Math.min(0.92, (g / t) * 0.92), phase);
   };
   const buffers = await Promise.all(keys.map((k) => fetchWithProgress(`${BASE}/${MODELS[k].file}`, (g, t) => { got[k] = g; tot[k] = t; report('Loading models'); })));
+  onProgress(0.92, 'Loading the larger object model');
+  const [bigObj, clsBuf] = await Promise.all([fetchOptional(BETTER_OBJ), fetchOptional(HAND_CLS)]);
   onProgress(0.94, 'Starting runtime');
   const fileset = await FilesetResolver.forVisionTasks(`${BASE}/wasm`);
-  const [seg, pose, obj] = await Promise.all([
+  const objOpts = { scoreThreshold: 0.3, maxResults: 12 };
+  const [seg, pose, objLocal, cls] = await Promise.all([
     make(ImageSegmenter, fileset, buffers[0], { outputConfidenceMasks: true, outputCategoryMask: false }),
     make(PoseLandmarker, fileset, buffers[1], { numPoses: 2, minPoseDetectionConfidence: 0.5, minTrackingConfidence: 0.5 }),
-    make(ObjectDetector, fileset, buffers[2], { scoreThreshold: 0.45, maxResults: 8 }),
+    bigObj ? null : make(ObjectDetector, fileset, buffers[2], objOpts),
+    clsBuf ? make(ImageClassifier, fileset, clsBuf, { maxResults: 5 }).catch(() => null) : null,
   ]);
+  let obj = objLocal; let objModel = 'lite0';
+  if (bigObj) {
+    try { obj = await make(ObjectDetector, fileset, bigObj, objOpts); objModel = 'lite2'; } catch { obj = null; }
+    if (!obj) { obj = await make(ObjectDetector, fileset, buffers[2], objOpts); objModel = 'lite0'; }
+  }
   onProgress(1, 'Ready');
-  return { seg, pose, obj, connections: PoseLandmarker.POSE_CONNECTIONS };
+  return { seg, pose, obj, cls, objModel, connections: PoseLandmarker.POSE_CONNECTIONS };
 }

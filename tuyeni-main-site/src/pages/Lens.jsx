@@ -73,6 +73,7 @@ export default function Lens() {
     let conf = null; let mw = 0; let mh = 0; let poses = []; let dets = []; let sn = EMPTY; let pushed = 0;
     if (!trackerRef.current) trackerRef.current = createTracker();
     const tracker = trackerRef.current;
+    const every = eng.objModel === 'lite2' ? 3 : 2; let pen = null; let penHits = 0; let clsTs = 0; let clsOn = !!eng.cls;
     const isMirror = facingRef.current === 'user';
     const tick = () => {
       rafRef.current = requestAnimationFrame(tick);
@@ -89,7 +90,30 @@ export default function Lens() {
           });
         }
         poses = eng.pose.task.detectForVideo(video, ts).landmarks || [];
-        if (frame % 2 === 0) dets = eng.obj.task.detectForVideo(video, ts).detections || [];
+        if (frame % every === 0) dets = eng.obj.task.detectForVideo(video, ts).detections || [];
+        // Small things in the hand (a pen) are too small for the detector, so classify the area around each hand.
+        if (clsOn && frame % 6 === 3) {
+          let hit = null; const lm = poses[0];
+          if (lm) {
+            const sw = Math.max(0.05, Math.hypot(lm[11].x - lm[12].x, lm[11].y - lm[12].y));
+            for (const [el, wr] of [[13, 15], [14, 16]]) {
+              const w = lm[wr]; const e = lm[el];
+              if (!w || (w.visibility ?? 1) < 0.5) continue;
+              const hx = w.x + (e ? (w.x - e.x) * 0.35 : 0); const hy = w.y + (e ? (w.y - e.y) * 0.35 : 0);
+              const rx = sw * 0.75; const ry = rx * (W / H);
+              const roi = { left: Math.max(0, hx - rx), top: Math.max(0, hy - ry), right: Math.min(1, hx + rx), bottom: Math.min(1, hy + ry) };
+              if (roi.right - roi.left < 0.05 || roi.bottom - roi.top < 0.05) continue;
+              clsTs = Math.max(clsTs + 1, Math.round(ts));
+              let cats = [];
+              try { cats = eng.cls.task.classifyForVideo(video, clsTs, { regionOfInterest: roi }).classifications?.[0]?.categories || []; } catch { clsOn = false; break; }
+              const c = cats.find((k) => /ballpoint|fountain pen|pencil|quill|felt-tip|marker/i.test(k.categoryName || '') && k.score > 0.1);
+              if (c) hit = { categories: [{ categoryName: 'pen', score: c.score }], boundingBox: { originX: roi.left * W, originY: roi.top * H, width: (roi.right - roi.left) * W, height: (roi.bottom - roi.top) * H } };
+            }
+          }
+          penHits = hit ? penHits + 1 : 0;
+          pen = hit && penHits >= 2 ? hit : null;
+        }
+        if (pen) dets = [...dets.filter((d) => d.categories?.[0]?.categoryName !== 'pen'), pen];
         sn = tracker.update(poses, dets, ts, W / H);
       } catch { /* skip a bad frame */ }
       if (DEBUG && frame % 30 === 0) console.info('lens frame ms', Math.round(performance.now() - ts));
@@ -144,7 +168,7 @@ export default function Lens() {
         setState('loading');
         const { loadLens } = await import('../lens/engine.js');
         engineRef.current = await loadLens((p, phase) => setProgress({ p, phase }));
-        setDelegate(engineRef.current.seg.delegate);
+        setDelegate(`${engineRef.current.seg.delegate} · objects ${engineRef.current.objModel === 'lite2' ? 'large' : 'small'}${engineRef.current.cls ? ' · hand reader on' : ''}`);
       }
       setState('running');
       loop();

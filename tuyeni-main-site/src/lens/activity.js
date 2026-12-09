@@ -3,14 +3,18 @@
 // Pure logic, no DOM: update() takes one frame and returns a snapshot.
 
 const NOSE = 0, L_EAR = 7, R_EAR = 8, L_SH = 11, R_SH = 12, L_WR = 15, R_WR = 16, L_HIP = 23, R_HIP = 24;
-const TRACK = [NOSE, L_SH, R_SH, L_WR, R_WR, L_HIP, R_HIP];
+const TORSO = [L_SH, R_SH]; // shoulders only: hips drop in and out of view at a desk or counter
 
 const HOLD_MS = 500; // a new state must hold this long before it replaces the current one
 const AWAY_MS = 1500; // no person for this long counts as having left
 const IDLE_MS = 8000; // still for this long counts as idle
 const CALL_MS = 1200; // hand at the ear for this long counts as a call
-const MOVE_ON = 0.42; // shoulder-widths per second
-const MOVE_OFF = 0.16;
+// Movement is measured over about a second, not frame to frame, so landmark jitter does not count as moving.
+const WINDOW_MS = 1000;
+const BODY_ON = 0.3; const BODY_OFF = 0.16; // torso travel, in shoulder-widths
+const HAND_ON = 0.9; const HAND_OFF = 0.5; // wrist travel relative to the torso
+const SCALE_ON = 0.18; const SCALE_OFF = 0.1; // walking towards or away from the camera
+export const NAMES = { tv: 'tv monitor' };
 
 export const STATES = {
   away: 'Nobody in view',
@@ -25,7 +29,7 @@ export const TASKS = [
   ['raise', 'Raise a hand'],
   ['call', 'Hold your phone to your ear'],
   ['idle', 'Stand still for 8 seconds'],
-  ['object', 'Hold up an everyday object'],
+  ['object', 'Hold up a phone, a book or a pen'],
   ['leave', 'Step out of view and come back'],
 ];
 
@@ -53,7 +57,7 @@ export function createTracker(clock = () => new Date()) {
   let state = 'away'; let since = 0; let started = false;
   let cand = 'away'; let candSince = 0;
   let lastSeen = -Infinity; let enteredAt = 0; let stillSince = 0; let earSince = 0;
-  let prev = null; let prevT = 0; let speed = 0; let lastT = 0;
+  let hist = []; let sm = null; let lastT = 0;
   let leftOnce = false;
   const stats = { present: 0, moving: 0, idle: 0, call: 0 };
   const objects = new Map();
@@ -87,31 +91,40 @@ export function createTracker(clock = () => new Date()) {
 
     for (const d of dets || []) {
       const c = d.categories?.[0];
-      if (!c || c.categoryName === 'person' || c.score < 0.5) continue;
-      const o = objects.get(c.categoryName) || { name: c.categoryName, frames: 0, last: 0 };
-      o.frames += 1; o.last = now; objects.set(c.categoryName, o);
-      if (o.frames === 6) { log(`Object seen: ${c.categoryName}`); tick('object'); }
+      if (!c || c.categoryName === 'person' || c.score < 0.35) continue;
+      const name = NAMES[c.categoryName] || c.categoryName;
+      const o = objects.get(name) || { name, frames: 0, last: 0 };
+      o.frames += 1; o.last = now; objects.set(name, o);
+      if (o.frames === 6) { log(`Object seen: ${name}`); tick('object'); }
     }
 
     let want = state;
     if (who) {
       const { lm, sw } = who;
       lastSeen = now;
-      // movement, in shoulder-widths per second
-      if (prev && now > prevT) {
-        let sum = 0; let n = 0;
-        for (const i of TRACK) {
-          const a = lm[i]; const b = prev[i];
-          if (!vis(a) || !b) continue;
-          sum += Math.hypot((a.x - b.x) * aspect, a.y - b.y); n += 1;
-        }
-        if (n) {
-          const v = (sum / n / sw) / ((now - prevT) / 1000);
-          speed = speed ? speed * 0.8 + v * 0.2 : v;
-        }
+      // smooth the torso centre, the shoulder width and the wrists, then compare with about a second ago
+      const tp = TORSO.filter((i) => vis(lm[i]));
+      const cx = tp.reduce((q, i) => q + lm[i].x, 0) / (tp.length || 1);
+      const cy = tp.reduce((q, i) => q + lm[i].y, 0) / (tp.length || 1);
+      const cur = { cx, cy, sw, wl: vis(lm[L_WR]) ? [lm[L_WR].x - cx, lm[L_WR].y - cy] : null, wr: vis(lm[R_WR]) ? [lm[R_WR].x - cx, lm[R_WR].y - cy] : null };
+      const mix = (o, n, k = 0.35) => (o == null ? n : o + (n - o) * k);
+      const mixP = (o, n) => (n ? (o ? [mix(o[0], n[0]), mix(o[1], n[1])] : n) : null);
+      sm = sm ? { cx: mix(sm.cx, cur.cx), cy: mix(sm.cy, cur.cy), sw: mix(sm.sw, cur.sw, 0.2), wl: mixP(sm.wl, cur.wl), wr: mixP(sm.wr, cur.wr) } : cur;
+      hist.push({ t: now, ...sm });
+      while (hist.length > 2 && now - hist[0].t > WINDOW_MS) hist.shift();
+      // how far each point ranged over the window (the diagonal of the area it covered)
+      let body = 0; let hand = 0; let grow = 0;
+      if (now - hist[0].t >= WINDOW_MS * 0.6) {
+        const range = (get) => {
+          let x0 = Infinity; let x1 = -Infinity; let y0 = Infinity; let y1 = -Infinity; let n = 0;
+          for (const h of hist) { const p = get(h); if (!p) continue; n += 1; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+          return n > 2 ? Math.hypot((x1 - x0) * aspect, y1 - y0) / sm.sw : 0;
+        };
+        body = range((h) => [h.cx, h.cy]);
+        hand = Math.max(range((h) => h.wl), range((h) => h.wr));
+        const ws = hist.map((h) => h.sw);
+        grow = Math.max(...ws) / Math.min(...ws) - 1;
       }
-      prev = TRACK.reduce((o, i) => { if (vis(lm[i])) o[i] = { x: lm[i].x, y: lm[i].y }; return o; }, {});
-      prevT = now;
 
       const nose = lm[NOSE];
       const top = vis(nose) ? nose.y - 0.45 * sw : Math.min(lm[L_SH].y, lm[R_SH].y) - 0.9 * sw;
@@ -120,7 +133,9 @@ export function createTracker(clock = () => new Date()) {
       const atEar = !raised && (near(L_WR, L_EAR) || near(R_WR, R_EAR) || near(L_WR, R_EAR) || near(R_WR, L_EAR));
       if (atEar) { if (!earSince) earSince = now; } else earSince = 0;
 
-      const movingNow = state === 'moving' ? speed > MOVE_OFF : speed > MOVE_ON;
+      const movingNow = state === 'moving'
+        ? body > BODY_OFF || hand > HAND_OFF || grow > SCALE_OFF
+        : body > BODY_ON || hand > HAND_ON || grow > SCALE_ON;
       if (movingNow) stillSince = 0; else if (!stillSince) stillSince = now;
 
       if (raised) want = 'raised';
@@ -136,7 +151,7 @@ export function createTracker(clock = () => new Date()) {
       if (state === 'idle') stats.idle += dt;
       if (state === 'call') stats.call += dt;
     } else {
-      prev = null; speed = 0; earSince = 0; stillSince = 0;
+      hist = []; sm = null; earSince = 0; stillSince = 0;
       if (now - lastSeen >= AWAY_MS) { want = 'away'; head = null; }
     }
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MapPin, Navigation } from "lucide-react";
 import { DEMAND, DESTINATIONS, PICKUPS, RIDE_TYPES, quoteFare, rateLine } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -173,69 +173,117 @@ function Meter({ label, value }: { label: string; value: string }) {
   );
 }
 
+// Approximate real positions, [latitude, longitude].
+const PLACE: Record<string, [number, number]> = {
+  indep: [-22.565, 17.0842],
+  wernhil: [-22.5672, 17.0803],
+  ausspann: [-22.5745, 17.084],
+  klein: [-22.564, 17.104],
+  grove: [-22.6219, 17.0931],
+  maerua: [-22.5822, 17.0937],
+  airport: [-22.4799, 17.4709],
+  katutura: [-22.5386, 17.061],
+  unam: [-22.612, 17.058],
+  eros: [-22.6122, 17.0804],
+};
+const MAP_W = 640;
+const MAP_H = 400;
+const TILE = 256;
+const routeCache = new Map<string, [number, number][]>();
+
+// Web Mercator: world position in tile units at zoom 0 (0..1 on each axis).
+function project([lat, lng]: [number, number]): [number, number] {
+  const s = Math.sin((lat * Math.PI) / 180);
+  return [(lng + 180) / 360, 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)];
+}
+
 function WindhoekMap({ pickup, dest }: { pickup: Pickup; dest: Dest }) {
-  const d = useMemo(() => roadPath(pickup, dest), [pickup, dest]);
+  const a = PLACE[pickup.id];
+  const b = PLACE[dest.id];
+  const key = `${pickup.id}>${dest.id}`;
+  const [route, setRoute] = useState<[number, number][] | null>(routeCache.get(key) ?? null);
+
+  useEffect(() => {
+    const hit = routeCache.get(key);
+    setRoute(hit ?? null);
+    if (hit) return;
+    const ctl = new AbortController();
+    fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`, { signal: ctl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        const c = j?.routes?.[0]?.geometry?.coordinates as [number, number][] | undefined;
+        if (!c || c.length < 2) return;
+        const pts = c.map(([lng, lat]) => [lat, lng] as [number, number]);
+        routeCache.set(key, pts);
+        setRoute(pts);
+      })
+      .catch(() => {});
+    return () => ctl.abort();
+  }, [key, a, b]);
+
+  const view = useMemo(() => {
+    const line = (route ?? [a, b]).map(project);
+    const xs = line.map((p) => p[0]);
+    const ys = line.map((p) => p[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const padX = 90, padY = 70;
+    const fit = Math.min((MAP_W - 2 * padX) / Math.max(maxX - minX, 1e-9), (MAP_H - 2 * padY) / Math.max(maxY - minY, 1e-9));
+    const zf = Math.min(15, Math.log2(fit / TILE));
+    const z = Math.max(3, Math.ceil(zf));
+    const scale = 2 ** (zf - z); // tiles are drawn slightly smaller than native, so they stay sharp
+    const world = TILE * 2 ** z * scale;
+    const ox = ((minX + maxX) / 2) * world - MAP_W / 2;
+    const oy = ((minY + maxY) / 2) * world - MAP_H / 2;
+    const size = TILE * scale;
+    const tiles: { k: string; x: number; y: number; url: string }[] = [];
+    const n = 2 ** z;
+    for (let tx = Math.floor(ox / size); tx * size < ox + MAP_W; tx++) {
+      for (let ty = Math.floor(oy / size); ty * size < oy + MAP_H; ty++) {
+        if (ty < 0 || ty >= n) continue;
+        const wx = ((tx % n) + n) % n;
+        tiles.push({ k: `${z}/${wx}/${ty}`, x: tx * size - ox, y: ty * size - oy, url: `https://${"abcd"[(wx + ty) % 4]}.basemaps.cartocdn.com/dark_all/${z}/${wx}/${ty}@2x.png` });
+      }
+    }
+    const pts = line.map(([x, y]) => [x * world - ox, y * world - oy] as [number, number]);
+    const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+    return { tiles, size, d, start: pts[0], end: pts[pts.length - 1] };
+  }, [route, a, b]);
+
+  const label = (p: [number, number], text: string, accent: boolean) => {
+    const right = p[0] < MAP_W - 150;
+    return (
+      <text x={p[0] + (right ? 12 : -12)} y={p[1] + 4.5} textAnchor={right ? "start" : "end"} fontSize="13" fontWeight="600"
+        fontFamily="Figtree, ui-sans-serif, system-ui, sans-serif" fill={accent ? "#7fe3f7" : "#f4f7fb"} stroke="#071018" strokeWidth="4" paintOrder="stroke" strokeLinejoin="round">
+        {text}
+      </text>
+    );
+  };
+
   return (
     <div className="relative overflow-hidden rounded-xl border border-line bg-bg">
-      <svg viewBox="0 0 120 100" className="h-72 w-full sm:h-80" role="img" aria-label="Map of Windhoek">
-        <rect width="120" height="100" fill="#071018" />
-        <path d="M0 86 C 20 82, 40 90, 60 84 S 100 90, 120 82 L 120 100 L 0 100 Z" fill="#10202c" />
-        <path d="M8 18 L 38 14 L 42 36 L 16 40 Z" fill="#122433" />
-        <path d="M10 40 L 34 36 L 36 58 L 12 62 Z" fill="#101e2a" />
-        <path d="M40 34 L 58 32 L 60 60 L 42 64 Z" fill="#163044" />
-        <path d="M58 32 L 82 30 L 84 56 L 60 58 Z" fill="#122433" />
-        <path d="M50 12 L 78 10 L 80 28 L 52 30 Z" fill="#122433" />
-        <path d="M26 60 L 52 58 L 54 80 L 28 82 Z" fill="#101e2a" />
-        <path d="M50 68 L 74 66 L 78 90 L 48 92 Z" fill="#122433" />
-        <g fill="none" stroke="#3d5c72" strokeWidth="0.7" strokeLinecap="round">
-          <path d="M14 16 C 8 36, 10 58, 22 88" />
-          <path d="M48 12 L 48 84" stroke="#6a90a8" strokeWidth="0.9" />
-          <path d="M18 58 L 96 46" />
-          <path d="M48 46 L 84 42" />
-          <path d="M84 42 L 116 38" stroke="#6a90a8" strokeWidth="0.9" />
-          <path d="M48 40 L 36 28 L 22 20" />
-          <path d="M48 62 L 36 74" />
-          <path d="M52 62 L 60 84" />
-          <path d="M48 30 L 66 18" />
-        </g>
-        <g fill="#8ea0b0" fontSize="3.1" fontFamily="Figtree, ui-sans-serif, system-ui, sans-serif">
-          <text x="20" y="26">Katutura</text>
-          <text x="44" y="48">CBD</text>
-          <text x="64" y="44">Klein</text>
-          <text x="58" y="18">Eros</text>
-          <text x="32" y="72">UNAM</text>
-          <text x="54" y="80">Grove</text>
-          <text x="86" y="33">B6 east</text>
-        </g>
-        <text x="6" y="8" fill="#5e6b7c" fontSize="2.6">
-          N
-        </text>
-        <path d={d} fill="none" stroke="#00b4db" strokeWidth="1.15" strokeLinecap="round" />
-        <circle r="1.15" fill="#f4f7fb">
-          <animateMotion dur="3.6s" repeatCount="indefinite" path={d} />
+      <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid slice" className="h-72 w-full sm:h-80" role="img"
+        aria-label={`Street map of Windhoek showing the route from ${pickup.name} to ${dest.name}`}>
+        <rect width={MAP_W} height={MAP_H} fill="#0b1118" />
+        {view.tiles.map((t) => (
+          <image key={t.k} href={t.url} x={t.x} y={t.y} width={view.size + 0.5} height={view.size + 0.5} />
+        ))}
+        <path d={view.d} fill="none" stroke="#071018" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" opacity="0.75" />
+        <path d={view.d} fill="none" stroke="#00b4db" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={route ? undefined : "2 9"} />
+        <circle r="4.5" fill="#f4f7fb" stroke="#071018" strokeWidth="1.5">
+          <animateMotion dur="4.5s" repeatCount="indefinite" path={view.d} />
         </circle>
-        <circle cx={pickup.x} cy={pickup.y} r="1.7" fill="#00b4db" />
-        <circle cx={dest.x} cy={dest.y} r="1.8" fill="#f4f7fb" />
+        <circle cx={view.start[0]} cy={view.start[1]} r="7" fill="#00b4db" stroke="#071018" strokeWidth="2.5" />
+        <circle cx={view.end[0]} cy={view.end[1]} r="7" fill="#f4f7fb" stroke="#071018" strokeWidth="2.5" />
+        {label(view.start, pickup.name, true)}
+        {label(view.end, dest.name, false)}
       </svg>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-between bg-gradient-to-t from-[#071018] px-3 py-2 text-[11px] text-muted">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-[#071018] px-3 pb-2 pt-6 text-[11px] text-muted">
         <span className="inline-flex items-center gap-1">
           <MapPin className="size-3 text-accent" /> {pickup.name}
+          <Navigation className="ml-2 size-3" /> {dest.name}
         </span>
-        <span className="inline-flex items-center gap-1">
-          <Navigation className="size-3" /> {dest.name}
-        </span>
+        <span className="text-[9.5px] text-faint">© OpenStreetMap contributors © CARTO</span>
       </div>
     </div>
   );
 }
-
-function roadPath(pickup: Pickup, dest: Dest) {
-  const a = `${pickup.x} ${pickup.y}`;
-  if (dest.id === "airport") return `M ${a} L 48 46 L 84 42 L ${dest.x} ${dest.y}`;
-  if (dest.id === "katutura") return `M ${a} L 48 40 L 36 28 L ${dest.x} ${dest.y}`;
-  if (dest.id === "eros") return `M ${a} L 48 32 L ${dest.x} ${dest.y}`;
-  if (dest.id === "unam") return `M ${a} L 48 62 L ${dest.x} ${dest.y}`;
-  if (dest.id === "grove") return `M ${a} L 52 62 L ${dest.x} ${dest.y}`;
-  return `M ${a} L ${dest.x} ${dest.y}`;
-}
-
