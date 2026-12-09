@@ -73,7 +73,9 @@ export default function Lens() {
     let conf = null; let mw = 0; let mh = 0; let poses = []; let dets = []; let sn = EMPTY; let pushed = 0;
     if (!trackerRef.current) trackerRef.current = createTracker();
     const tracker = trackerRef.current;
-    const every = eng.objModel === 'lite2' ? 3 : 2; let pen = null; let penHits = 0; let clsTs = 0; let clsOn = !!eng.cls;
+    const every = eng.objModel === 'lite2' ? 3 : 2; let pen = null; let penHits = 0; const streak = {}; let raw = [];
+    // An object must be seen clearly, several checks in a row, before it is shown. Stops one-frame guesses.
+    const MIN = { laptop: 0.65, tv: 0.6, book: 0.55, keyboard: 0.55 }; const NEED = 4; let clsTs = 0; let clsOn = !!eng.cls;
     const isMirror = facingRef.current === 'user';
     const tick = () => {
       rafRef.current = requestAnimationFrame(tick);
@@ -90,7 +92,13 @@ export default function Lens() {
           });
         }
         poses = eng.pose.task.detectForVideo(video, ts).landmarks || [];
-        if (frame % every === 0) dets = eng.obj.task.detectForVideo(video, ts).detections || [];
+        if (frame % every === 0) {
+          raw = (eng.obj.task.detectForVideo(video, ts).detections || []).filter((d) => { const c = d.categories?.[0]; return c && c.score >= (MIN[c.categoryName] || 0.5); });
+          const seen = new Set(raw.map((d) => d.categories[0].categoryName));
+          for (const k of Object.keys(streak)) if (!seen.has(k)) streak[k] = 0;
+          for (const k of seen) streak[k] = (streak[k] || 0) + 1;
+          dets = raw.filter((d) => streak[d.categories[0].categoryName] >= NEED);
+        }
         // Small things in the hand (a pen) are too small for the detector, so classify the area around each hand.
         if (clsOn && frame % 6 === 3) {
           let hit = null; const lm = poses[0];
@@ -106,12 +114,12 @@ export default function Lens() {
               clsTs = Math.max(clsTs + 1, Math.round(ts));
               let cats = [];
               try { cats = eng.cls.task.classifyForVideo(video, clsTs, { regionOfInterest: roi }).classifications?.[0]?.categories || []; } catch { clsOn = false; break; }
-              const c = cats.find((k) => /ballpoint|fountain pen|pencil|quill|felt-tip|marker/i.test(k.categoryName || '') && k.score > 0.1);
+              const c = cats.find((k) => /ballpoint|fountain pen|pencil|quill|felt-tip|marker/i.test(k.categoryName || '') && k.score > 0.3);
               if (c) hit = { categories: [{ categoryName: 'pen', score: c.score }], boundingBox: { originX: roi.left * W, originY: roi.top * H, width: (roi.right - roi.left) * W, height: (roi.bottom - roi.top) * H } };
             }
           }
           penHits = hit ? penHits + 1 : 0;
-          pen = hit && penHits >= 2 ? hit : null;
+          pen = hit && penHits >= 4 ? hit : null;
         }
         if (pen) dets = [...dets.filter((d) => d.categories?.[0]?.categoryName !== 'pen'), pen];
         sn = tracker.update(poses, dets, ts, W / H);

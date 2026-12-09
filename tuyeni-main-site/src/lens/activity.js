@@ -91,7 +91,7 @@ export function createTracker(clock = () => new Date()) {
 
     for (const d of dets || []) {
       const c = d.categories?.[0];
-      if (!c || c.categoryName === 'person' || c.score < 0.35) continue;
+      if (!c || c.categoryName === 'person' || c.score < 0.3) continue;
       const name = NAMES[c.categoryName] || c.categoryName;
       const o = objects.get(name) || { name, frames: 0, last: 0 };
       o.frames += 1; o.last = now; objects.set(name, o);
