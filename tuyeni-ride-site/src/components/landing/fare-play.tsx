@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, Navigation } from "lucide-react";
 import { DEMAND, DESTINATIONS, PICKUPS, RIDE_TYPES, quoteFare, rateLine } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -197,12 +197,11 @@ function project([lat, lng]: [number, number]): [number, number] {
   return [(lng + 180) / 360, 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)];
 }
 
-function WindhoekMap({ pickup, dest }: { pickup: Pickup; dest: Dest }) {
+function useRoute(pickup: Pickup, dest: Dest) {
   const a = PLACE[pickup.id];
   const b = PLACE[dest.id];
   const key = `${pickup.id}>${dest.id}`;
   const [route, setRoute] = useState<[number, number][] | null>(routeCache.get(key) ?? null);
-
   useEffect(() => {
     const hit = routeCache.get(key);
     setRoute(hit ?? null);
@@ -220,7 +219,94 @@ function WindhoekMap({ pickup, dest }: { pickup: Pickup; dest: Dest }) {
       .catch(() => {});
     return () => ctl.abort();
   }, [key, a, b]);
+  return { a, b, route };
+}
 
+// Google Maps, loaded once. Resolves false if the script or the key fails, and the street-tile map is used instead.
+const GMAPS_KEY = "AIzaSyAG-mZ1S3c0Igb1ySPnW5mJuMGNgiAGezM";
+let gmapsReady: Promise<boolean> | null = null;
+function loadGoogleMaps(): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  if (gmapsReady) return gmapsReady;
+  gmapsReady = new Promise<boolean>((resolve) => {
+    const w = window as any;
+    if (w.google?.maps?.Map) return resolve(true);
+    const timer = window.setTimeout(() => resolve(false), 8000);
+    w.__tuyeniGm = () => { window.clearTimeout(timer); resolve(true); };
+    w.gm_authFailure = () => { w.__tuyeniGmFailed = true; window.dispatchEvent(new Event("tuyeni-gm-failed")); resolve(false); };
+    const sc = document.createElement("script");
+    sc.async = true;
+    sc.src = `https://maps.googleapis.com/maps/api/js?key=${GMAPS_KEY}&v=weekly&loading=async&callback=__tuyeniGm`;
+    sc.onerror = () => { window.clearTimeout(timer); resolve(false); };
+    document.head.appendChild(sc);
+  });
+  return gmapsReady;
+}
+const GMAP_STYLE = [
+  { elementType: "geometry", stylers: [{ color: "#0f1a24" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#8ea0b0" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#071018" }] },
+  { featureType: "poi", stylers: [{ visibility: "off" }] },
+  { featureType: "transit", stylers: [{ visibility: "off" }] },
+  { featureType: "road", elementType: "geometry", stylers: [{ color: "#22384a" }] },
+  { featureType: "road.arterial", elementType: "geometry", stylers: [{ color: "#2c485e" }] },
+  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#3d6079" }] },
+  { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#071018" }] },
+  { featureType: "landscape.man_made", elementType: "geometry", stylers: [{ color: "#111f2b" }] },
+];
+
+function WindhoekMap({ pickup, dest }: { pickup: Pickup; dest: Dest }) {
+  const { a, b, route } = useRoute(pickup, dest);
+  const box = useRef<HTMLDivElement>(null);
+  const gm = useRef<any>(null);
+  const [mode, setMode] = useState<"loading" | "google" | "tiles">("loading");
+
+  useEffect(() => {
+    let live = true;
+    const fail = () => live && setMode("tiles");
+    window.addEventListener("tuyeni-gm-failed", fail);
+    loadGoogleMaps().then((ok) => { if (live) setMode(ok && !(window as any).__tuyeniGmFailed ? "google" : "tiles"); });
+    return () => { live = false; window.removeEventListener("tuyeni-gm-failed", fail); };
+  }, []);
+
+  useEffect(() => {
+    if (mode !== "google" || !box.current) return;
+    const g = (window as any).google.maps;
+    if (!gm.current) {
+      gm.current = { map: new g.Map(box.current, { styles: GMAP_STYLE, backgroundColor: "#0f1a24", disableDefaultUI: true, zoomControl: true, gestureHandling: "cooperative", clickableIcons: false }), items: [] as any[] };
+    }
+    const { map, items } = gm.current;
+    items.forEach((i: any) => i.setMap(null));
+    items.length = 0;
+    const path = (route ?? [a, b]).map(([lat, lng]) => ({ lat, lng }));
+    const dot = (color: string) => ({ path: g.SymbolPath.CIRCLE, scale: 7, fillColor: color, fillOpacity: 1, strokeColor: "#071018", strokeWeight: 2.5 });
+    items.push(new g.Polyline({ map, path, strokeColor: "#071018", strokeOpacity: 0.8, strokeWeight: 8 }));
+    items.push(route
+      ? new g.Polyline({ map, path, strokeColor: "#00b4db", strokeOpacity: 1, strokeWeight: 4 })
+      : new g.Polyline({ map, path, strokeOpacity: 0, icons: [{ icon: { path: "M 0,-1 0,1", strokeColor: "#00b4db", strokeOpacity: 1, scale: 3 }, offset: "0", repeat: "14px" }] }));
+    items.push(new g.Marker({ map, position: path[0], title: pickup.name, icon: dot("#00b4db"), zIndex: 3 }));
+    items.push(new g.Marker({ map, position: path[path.length - 1], title: dest.name, icon: dot("#f4f7fb"), zIndex: 3 }));
+    const bounds = new g.LatLngBounds();
+    path.forEach((p) => bounds.extend(p));
+    map.fitBounds(bounds, { top: 36, right: 36, bottom: 48, left: 36 });
+  }, [mode, route, a, b, pickup.name, dest.name]);
+
+  if (mode === "tiles") return <TileMap pickup={pickup} dest={dest} a={a} b={b} route={route} />;
+  return (
+    <div className="relative overflow-hidden rounded-xl border border-line bg-bg">
+      <div ref={box} className="h-72 w-full sm:h-80" role="img" aria-label={`Map of Windhoek showing the route from ${pickup.name} to ${dest.name}`} />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end bg-gradient-to-t from-[#071018] px-3 pb-2 pt-6 pl-20 text-[11px] text-muted">
+        <span className="inline-flex items-center gap-1">
+          <MapPin className="size-3 text-accent" /> {pickup.name}
+          <Navigation className="ml-2 size-3" /> {dest.name}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function TileMap({ pickup, dest, a, b, route }: { pickup: Pickup; dest: Dest; a: [number, number]; b: [number, number]; route: [number, number][] | null }) {
   const view = useMemo(() => {
     const line = (route ?? [a, b]).map(project);
     const xs = line.map((p) => p[0]);
