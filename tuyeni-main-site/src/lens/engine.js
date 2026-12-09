@@ -84,7 +84,11 @@ export async function loadLens(onProgress) {
   const [bigObj, clsBuf] = await Promise.all([fetchOptional(BETTER_OBJ), fetchOptional(HAND_CLS)]);
   onProgress(0.94, 'Starting runtime');
   const fileset = await FilesetResolver.forVisionTasks(`${BASE}/wasm`);
-  const objOpts = { scoreThreshold: 0.3, maxResults: 12 };
+  // Only things you would expect in an office or shop. The model knows 80 everyday classes;
+  // without this list it sometimes calls a bag or a jacket a cat or a horse.
+  const OFFICE = ['chair', 'couch', 'dining table', 'potted plant', 'tv', 'laptop', 'mouse', 'remote', 'keyboard', 'cell phone',
+    'book', 'clock', 'vase', 'scissors', 'cup', 'bottle', 'backpack', 'handbag', 'suitcase', 'umbrella', 'tie'];
+  const objOpts = { scoreThreshold: 0.35, maxResults: 12, categoryAllowlist: OFFICE };
   const [seg, pose, objLocal, cls] = await Promise.all([
     make(ImageSegmenter, fileset, buffers[0], { outputConfidenceMasks: true, outputCategoryMask: false }),
     make(PoseLandmarker, fileset, buffers[1], { numPoses: 2, minPoseDetectionConfidence: 0.5, minTrackingConfidence: 0.5 }),

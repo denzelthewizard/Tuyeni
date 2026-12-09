@@ -14,7 +14,7 @@ const WINDOW_MS = 1000;
 const BODY_ON = 0.3; const BODY_OFF = 0.16; // torso travel, in shoulder-widths
 const HAND_ON = 0.9; const HAND_OFF = 0.5; // wrist travel relative to the torso
 const SCALE_ON = 0.18; const SCALE_OFF = 0.1; // walking towards or away from the camera
-export const NAMES = { tv: 'tv monitor' };
+export const NAMES = { tv: 'tv monitor', 'dining table': 'table', 'potted plant': 'plant', remote: 'remote control' };
 
 export const STATES = {
   away: 'Nobody in view',

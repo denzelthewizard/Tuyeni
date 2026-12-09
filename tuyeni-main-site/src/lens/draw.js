@@ -1,4 +1,6 @@
 // Lens drawing: cyan→royal masks with a fine outline, hairline skeleton, glowing joints, small mono labels.
+import { NAMES } from './activity.js';
+
 const CY = [61, 212, 245];
 const RO = [26, 95, 232];
 
@@ -86,7 +88,7 @@ export function drawBoxes(ctx, dets, W, H, vw, mirror) {
     ctx.moveTo(x, y + L); ctx.lineTo(x, y); ctx.lineTo(x + L, y);
     ctx.moveTo(x + w - L, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - L);
     ctx.stroke();
-    const text = `${(c.categoryName === 'tv' ? 'tv monitor' : c.categoryName || 'object').toUpperCase()}  ${c.score.toFixed(2)}`;
+    const text = `${(NAMES[c.categoryName] || c.categoryName || 'object').toUpperCase()}  ${c.score.toFixed(2)}`;
     ctx.font = `${10 * s}px "JetBrains Mono Variable", ui-monospace, monospace`;
     const tw = ctx.measureText(text).width + 12 * s;
     const ty = y > 22 * s ? y - 20 * s : y + 4 * s;
