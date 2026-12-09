@@ -9,6 +9,7 @@ const cols = [
   ['Operations systems', [['Overview', '/operations'], ['SiteBook', '/operations#sitebook']]],
   ['E-hailing', [['Overview', EHAILING_URL, true], ['Drive with us', `${EHAILING_URL.replace(/\/$/, '')}/drive`, true], ['FAQs', `${EHAILING_URL.replace(/\/$/, '')}/faq`, true], ['Ride types', '/services']]],
   ['Tuyeni Lens', [['Live demo', '/lens']]],
+  ['AI training', [['Overview', '/ai-training']]],
   ['Tuyeni Lab', [['Visit the lab', LAB_URL, true]]],
   ['Legal', [['Privacy Policy', '/privacy-policy'], ['Terms of Service', '/terms-of-service'], ['Driver Policy', '/driver-policy']]],
 ];

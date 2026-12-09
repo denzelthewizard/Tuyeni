@@ -9,6 +9,7 @@ const nav = [
   { name: 'Operations systems', short: 'Operations', to: '/operations', match: ['/operations'] },
   { name: 'E-hailing', href: EHAILING_URL },
   { name: 'Lens', to: '/lens', match: ['/lens'] },
+  { name: 'AI training', short: 'Training', to: '/ai-training', match: ['/ai-training'] },
   { name: 'Tuyeni Lab', href: LAB_URL },
   { name: 'Company', to: '/about', match: ['/about'] },
 ];

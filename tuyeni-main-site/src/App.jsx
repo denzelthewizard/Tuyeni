@@ -6,6 +6,7 @@ import Home from './pages/Home.jsx';
 import Rides from './pages/Rides.jsx';
 import Operations from './pages/Operations.jsx';
 import Lens from './pages/Lens.jsx';
+import Training from './pages/Training.jsx';
 import About from './pages/About.jsx';
 import Services from './pages/Services.jsx';
 import Contact from './pages/Contact.jsx';
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="/rides" element={<Rides />} />
           <Route path="/operations" element={<Operations />} />
           <Route path="/lens" element={<Lens />} />
+          <Route path="/ai-training" element={<Training />} />
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
           <Route path="/contact" element={<Contact />} />
