@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import usePageTitle from '../components/usePageTitle.js';
 import HeroBackdrop from '../components/HeroBackdrop.jsx';
 import Icon from '../components/Icons.jsx';
-import { drawMask, drawPose, drawBoxes } from '../lens/draw.js';
+import { drawMask, drawPose, drawBoxes, drawTag } from '../lens/draw.js';
+import { createTracker, TASKS, fmtDur } from '../lens/activity.js';
 
 const DEBUG = typeof location !== 'undefined' && /[?&]debug/.test(location.search);
 
@@ -10,7 +11,11 @@ const LAYERS = [
   ['seg', 'Segmentation'],
   ['pose', 'Pose'],
   ['obj', 'Objects'],
+  ['privacy', 'Privacy mode'],
 ];
+
+const EMPTY = { state: 'away', label: 'Nobody in view', held: 0, people: 0, stats: { present: 0, moving: 0, idle: 0, call: 0 }, events: [], done: {}, objects: [] };
+const clockTime = (d) => d.toLocaleTimeString('en-GB', { hour12: false });
 
 const MESSAGES = {
   denied: ['Camera access was blocked.', 'Allow camera access for this site in your browser settings, then try again.'],
@@ -34,7 +39,9 @@ export default function Lens() {
   const engineRef = useRef(null);
   const streamRef = useRef(null);
   const rafRef = useRef(0);
-  const layersRef = useRef({ seg: true, pose: true, obj: true });
+  const layersRef = useRef({ seg: true, pose: true, obj: true, privacy: false });
+  const trackerRef = useRef(null);
+  const [snap, setSnap] = useState(EMPTY);
   const facingRef = useRef('user');
   const [state, setState] = useState(supportState);
   const [progress, setProgress] = useState({ p: 0, phase: '' });
@@ -63,7 +70,9 @@ export default function Lens() {
     if (!video || !canvas || !eng) return;
     const ctx = canvas.getContext('2d');
     let last = performance.now(); let ema = 0; let shown = last; let frame = 0; let lastTs = 0;
-    let conf = null; let mw = 0; let mh = 0; let poses = []; let dets = [];
+    let conf = null; let mw = 0; let mh = 0; let poses = []; let dets = []; let sn = EMPTY; let pushed = 0;
+    if (!trackerRef.current) trackerRef.current = createTracker();
+    const tracker = trackerRef.current;
     const isMirror = facingRef.current === 'user';
     const tick = () => {
       rafRef.current = requestAnimationFrame(tick);
@@ -73,14 +82,15 @@ export default function Lens() {
       let ts = performance.now(); if (ts <= lastTs) ts = lastTs + 1; lastTs = ts;
       const L = layersRef.current;
       try {
-        if (L.seg) {
+        if (L.seg || L.privacy) {
           eng.seg.task.segmentForVideo(video, ts, (r) => {
             const m = r.confidenceMasks?.[0];
             if (m) { conf = m.getAsFloat32Array().slice(); mw = m.width; mh = m.height; }
           });
         }
-        if (L.pose) poses = eng.pose.task.detectForVideo(video, ts).landmarks || [];
-        if (L.obj && frame % 2 === 0) dets = eng.obj.task.detectForVideo(video, ts).detections || [];
+        poses = eng.pose.task.detectForVideo(video, ts).landmarks || [];
+        if (frame % 2 === 0) dets = eng.obj.task.detectForVideo(video, ts).detections || [];
+        sn = tracker.update(poses, dets, ts, W / H);
       } catch { /* skip a bad frame */ }
       if (DEBUG && frame % 30 === 0) console.info('lens frame ms', Math.round(performance.now() - ts));
       frame++;
@@ -89,12 +99,14 @@ export default function Lens() {
       ctx.drawImage(video, 0, 0, W, H);
       ctx.restore();
       ctx.fillStyle = 'rgba(10, 14, 22, 0.18)'; ctx.fillRect(0, 0, W, H);
-      if (L.seg && conf) drawMask(ctx, conf, mw, mh, W, H, isMirror);
+      if ((L.seg || L.privacy) && conf) drawMask(ctx, conf, mw, mh, W, H, isMirror, L.privacy);
       if (L.obj) drawBoxes(ctx, dets, W, H, W, isMirror);
       if (L.pose) drawPose(ctx, poses, eng.connections, W, H, isMirror, !reduced);
+      if (sn.state !== 'away') drawTag(ctx, sn.head, sn.label, sn.held >= 1000 ? fmtDur(sn.held) : '', W, H, isMirror);
       const now = performance.now(); const dt = now - last; last = now;
       ema = ema ? ema * 0.9 + dt * 0.1 : dt;
       if (now - shown > 500) { shown = now; setFps(Math.round(1000 / ema)); }
+      if (now - pushed > 250) { pushed = now; setSnap({ ...sn, stats: { ...sn.stats }, done: { ...sn.done } }); }
     };
     tick();
   }, [reduced]);
@@ -144,6 +156,7 @@ export default function Lens() {
   }, [openCamera, loop, stopStream]);
 
   const stop = () => { stopStream(); setState('idle'); setFps(0); };
+  const reset = () => { trackerRef.current = null; setSnap(EMPTY); if (state === 'running') { cancelAnimationFrame(rafRef.current); loop(); } };
 
   const switchCamera = async () => {
     facingRef.current = facingRef.current === 'user' ? 'environment' : 'user';
@@ -157,6 +170,9 @@ export default function Lens() {
   };
 
   const running = state === 'running';
+  const st = snap.stats;
+  const pct = (v) => (st.present > 0 ? `${Math.round((v / st.present) * 100)}%` : '0%');
+  const doneCount = TASKS.filter(([k]) => snap.done[k]).length;
   const msg = MESSAGES[state];
 
   return (
@@ -169,10 +185,12 @@ export default function Lens() {
             <div>
               <h1 className="display text-[44px] text-white sm:text-[72px]">Tuyeni Lens</h1>
               <p className="lede mt-3">Seeing work more clearly.</p>
+              <p className="body mt-3 max-w-xl">Most camera AI draws boxes. Lens says what is happening: who is there, what they are doing and for how long.</p>
             </div>
           </div>
 
-          <div className="relative mt-10 overflow-hidden rounded-[18px] border border-white/10 bg-[#070A12] shadow-[0_60px_120px_-40px_rgba(0,0,0,0.9)]">
+          <div className="mt-10 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="relative overflow-hidden rounded-[18px] border border-white/10 bg-[#070A12] shadow-[0_60px_120px_-40px_rgba(0,0,0,0.9)]">
             <div className="jewel absolute inset-x-0 top-0 z-10 h-px opacity-70" />
             <div className="relative aspect-[3/4] w-full sm:aspect-auto sm:h-[min(52vw,calc(100svh-330px))] sm:min-h-[420px]">
               <video ref={videoRef} playsInline muted className="absolute inset-0 h-full w-full object-cover opacity-0" aria-hidden="true" />
@@ -228,8 +246,60 @@ export default function Lens() {
             </div>
           </div>
 
+          <aside className="flex flex-col gap-4" aria-label="What Lens sees">
+            <div className="rounded-[14px] border border-white/10 bg-[#070A12] p-4">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-mist">Right now</p>
+              <p className="mt-2 font-display text-[26px] font-medium leading-tight text-white" aria-live="polite">{running ? snap.label : 'Camera is off'}</p>
+              <p className="mt-1 font-mono text-[12px] tabular-nums text-mist">
+                {running && snap.state !== 'away' ? `for ${fmtDur(snap.held)} · ${snap.people} ${snap.people === 1 ? 'person' : 'people'} in view` : running ? 'Step into view to begin' : 'Start the camera, then try the list below'}
+              </p>
+              <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/10 pt-4">
+                {[['In view', fmtDur(st.present)], ['Moving', pct(st.moving)], ['Idle', fmtDur(st.idle)], ['Hand at ear', fmtDur(st.call)]].map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="text-[12px] text-mist">{k}</dt>
+                    <dd className="font-mono text-[15px] tabular-nums text-white">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              {snap.objects.length > 0 && <p className="mt-3 border-t border-white/10 pt-3 text-[12.5px] text-mist">Objects seen: <span className="text-white/85">{snap.objects.slice(0, 6).join(', ')}</span></p>}
+            </div>
+
+            <div className="rounded-[14px] border border-white/10 bg-[#070A12] p-4">
+              <p className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.14em] text-mist"><span>Try this</span><span className="tabular-nums">{doneCount} of {TASKS.length}</span></p>
+              <ul className="mt-3 space-y-2.5">
+                {TASKS.map(([k, label]) => (
+                  <li key={k} className={`flex items-center gap-3 text-[14px] ${snap.done[k] ? 'text-white' : 'text-mist'}`}>
+                    <span className={`flex h-4 w-4 flex-none items-center justify-center rounded-full border ${snap.done[k] ? 'border-[#3DD4F5] bg-[#3DD4F5]' : 'border-white/25'}`} aria-hidden="true">
+                      {snap.done[k] && <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none" stroke="#0A0E16" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5" /></svg>}
+                    </span>
+                    {label}<span className="sr-only">{snap.done[k] ? ' (detected)' : ''}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex min-h-0 flex-1 flex-col rounded-[14px] border border-white/10 bg-[#070A12] p-4">
+              <p className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.14em] text-mist"><span>Event log</span>
+                {snap.events.length > 0 && <button type="button" onClick={reset} className="normal-case tracking-normal text-mist underline-offset-2 hover:text-white hover:underline">Clear</button>}
+              </p>
+              {snap.events.length === 0
+                ? <p className="mt-3 text-[13px] text-mist">Events appear here with the time they happened.</p>
+                : (
+                  <ol className="mt-3 max-h-[220px] space-y-2 overflow-y-auto pr-1 lg:max-h-[260px]">
+                    {snap.events.map((e, i) => (
+                      <li key={`${e.at.getTime()}-${i}`} className="flex gap-3 text-[13px]">
+                        <time className="flex-none font-mono text-[11.5px] tabular-nums text-mist">{clockTime(e.at)}</time>
+                        <span className="text-white/90">{e.text}{e.detail && <span className="text-mist"> · {e.detail}</span>}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+            </div>
+          </aside>
+          </div>
+
           <p className="mt-5 flex items-center gap-2 text-[13px] text-mist">
-            <Icon name="lock" className="h-3.5 w-3.5" />Runs entirely in your browser. No video is uploaded or stored.
+            <Icon name="lock" className="h-3.5 w-3.5" />Runs entirely in your browser. No video is uploaded or stored. Privacy mode paints over the person, so only the activity is shown.
           </p>
           <span className="sr-only">{mirror ? 'Front camera, mirrored' : 'Rear camera'}</span>
         </div>

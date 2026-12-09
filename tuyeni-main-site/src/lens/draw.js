@@ -6,7 +6,8 @@ const T = 0.6;
 let maskCanvas = null;
 let maskImg = null;
 
-export function drawMask(ctx, conf, mw, mh, W, H, mirror) {
+// solid: privacy mode. The person is painted over completely, so no face or clothing is shown.
+export function drawMask(ctx, conf, mw, mh, W, H, mirror, solid = false) {
   if (!maskCanvas || maskCanvas.width !== mw || maskCanvas.height !== mh) {
     maskCanvas = document.createElement('canvas');
     maskCanvas.width = mw; maskCanvas.height = mh;
@@ -25,7 +26,8 @@ export function drawMask(ctx, conf, mw, mh, W, H, mirror) {
       const inside = c > T;
       const edge = inside && (x === 0 || y === 0 || x === mw - 1 || y === mh - 1
         || conf[i - 1] <= T || conf[i + 1] <= T || conf[i - mw] <= T || conf[i + mw] <= T);
-      d[p + 3] = edge ? 235 : inside ? 92 * Math.min(1, (c - T) * 5) : 0;
+      d[p + 3] = edge ? 235 : inside ? (solid ? 255 : 92 * Math.min(1, (c - T) * 5)) : 0;
+      if (solid && inside && !edge) { d[p] = 12 + 14 * t; d[p + 1] = 18 + 30 * t; d[p + 2] = 30 + 60 * t; }
       if (edge) { d[p] = 190; d[p + 1] = 240; d[p + 2] = 255; }
     }
   }
@@ -92,6 +94,36 @@ export function drawBoxes(ctx, dets, W, H, vw, mirror) {
     ctx.fillRect(x, ty, tw, 16 * s);
     ctx.fillStyle = '#CFF6FF';
     ctx.fillText(text, x + 6 * s, ty + 11.5 * s);
+  }
+  ctx.restore();
+}
+
+// A small label above the tracked person: what they are doing and for how long.
+export function drawTag(ctx, head, title, sub, W, H, mirror) {
+  if (!head) return;
+  const s = Math.max(1, W / 960);
+  const x = (mirror ? 1 - head.x : head.x) * W;
+  const y = Math.max(34 * s, head.y * H);
+  ctx.save();
+  ctx.font = `600 ${13 * s}px "Inter Tight Variable", "Inter Variable", system-ui, sans-serif`;
+  const tw = ctx.measureText(title).width;
+  ctx.font = `${10.5 * s}px "JetBrains Mono Variable", ui-monospace, monospace`;
+  const sw = sub ? ctx.measureText(sub).width + 10 * s : 0;
+  const w = tw + sw + 22 * s; const h = 24 * s;
+  const bx = Math.min(W - w - 6 * s, Math.max(6 * s, x - w / 2)); const by = y - h - 8 * s;
+  ctx.fillStyle = 'rgba(10, 14, 22, 0.86)';
+  ctx.fillRect(bx, by, w, h);
+  ctx.fillStyle = '#3DD4F5';
+  ctx.fillRect(bx, by, 2 * s, h);
+  ctx.strokeStyle = 'rgba(61, 212, 245, 0.6)'; ctx.lineWidth = 1 * s;
+  ctx.beginPath(); ctx.moveTo(x, by + h); ctx.lineTo(x, y); ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = `600 ${13 * s}px "Inter Tight Variable", "Inter Variable", system-ui, sans-serif`;
+  ctx.fillText(title, bx + 10 * s, by + 16.5 * s);
+  if (sub) {
+    ctx.fillStyle = '#9FB2C8';
+    ctx.font = `${10.5 * s}px "JetBrains Mono Variable", ui-monospace, monospace`;
+    ctx.fillText(sub, bx + 20 * s + tw, by + 16 * s);
   }
   ctx.restore();
 }
