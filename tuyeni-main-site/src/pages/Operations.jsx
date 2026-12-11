@@ -7,7 +7,7 @@ import SiteBookDashboard from '../mocks/SiteBookDashboard.jsx';
 import Photo from '../components/Photo.jsx';
 import useParallax from '../components/useParallax.js';
 
-const MAIL = 'mailto:info@tuyeni.com?subject=Operations%20systems%20enquiry';
+const MAIL = 'mailto:denzel@tuyeni.app?subject=Operations%20systems%20enquiry';
 
 const problems = [
   ['Fuel that doesn’t add up', 'More fuel drawn than the hours, the kilometres and the tank can explain.'],
@@ -161,7 +161,7 @@ export default function Operations() {
             <p className="lede mt-6">Our operations system for construction. Clock-in at the gate, photo receipts, fuel checked against meters and tank, orders matched to deliveries and invoices, and an owner view that puts the problems first.</p>
           </Reveal>
           <div className="lg:col-span-6 lg:col-start-7 lg:self-end">
-            <a href="mailto:info@tuyeni.com?subject=SiteBook%20enquiry" className="btn-solid">Ask about SiteBook <Icon name="arrow" /></a>
+            <a href="mailto:denzel@tuyeni.app?subject=SiteBook%20enquiry" className="btn-solid">Ask about SiteBook <Icon name="arrow" /></a>
           </div>
         </div>
       </section>

@@ -10,11 +10,11 @@ export default function DriveWithUs() {
   usePageTitle('Drive with us');
   const [f, setF] = useState({ name: '', phone: '', email: '', city: '' });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  // Opens the visitor's own email app addressed to drivers@tuyeni.com. Nothing is sent to a server.
+  // Opens the visitor's own email app addressed to denzel@tuyeni.app. Nothing is sent to a server.
   const onSubmit = (e) => {
     e.preventDefault();
     const body = `Full name: ${f.name}\nPhone: ${f.phone}\nEmail: ${f.email}\nCity of operation: ${f.city}`;
-    window.location.href = `mailto:drivers@tuyeni.com?subject=${encodeURIComponent('Driver application')}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:denzel@tuyeni.app?subject=${encodeURIComponent('Driver application')}&body=${encodeURIComponent(body)}`;
   };
   return (
     <main>
@@ -37,7 +37,7 @@ export default function DriveWithUs() {
           ))}
           <div className="pt-2">
             <button type="submit" className="btn-solid">Submit Application <Icon name="arrow" /></button>
-            <p className="mt-5 text-[13px] text-muted">This opens an email to drivers@tuyeni.com with your details ready to send.</p>
+            <p className="mt-5 text-[13px] text-muted">This opens an email to denzel@tuyeni.app with your details ready to send.</p>
           </div>
         </form>
       </div>

@@ -16,7 +16,7 @@ export default function ClosingBand({
         <div className="mt-12 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <p className="lede max-w-xl">{text}</p>
           <div className="flex flex-wrap gap-3">
-            <a href="mailto:info@tuyeni.com" className="btn-solid">info@tuyeni.com</a>
+            <a href="mailto:denzel@tuyeni.app" className="btn-solid">denzel@tuyeni.app</a>
             <Link to="/contact" className="btn-line">Contact <Icon name="arrow" /></Link>
           </div>
         </div>

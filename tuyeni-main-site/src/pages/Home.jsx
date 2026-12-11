@@ -184,12 +184,12 @@ export default function Home() {
           </div>
           <div className="lg:col-span-3">
             <p className="label">General enquiries</p>
-            <a className="mt-4 block text-[15px] text-white hover:text-mist" href="mailto:info@tuyeni.com">info@tuyeni.com</a>
+            <a className="mt-4 block text-[15px] text-white hover:text-mist" href="mailto:denzel@tuyeni.app">denzel@tuyeni.app</a>
             <Link className="mt-1 inline-block text-[14px] text-mist hover:text-white" to="/contact">Contact</Link>
           </div>
           <div className="lg:col-span-4">
             <p className="label">Operations systems enquiries</p>
-            <a className="mt-4 block text-[15px] text-white hover:text-mist" href="mailto:info@tuyeni.com?subject=Operations%20systems%20enquiry">info@tuyeni.com</a>
+            <a className="mt-4 block text-[15px] text-white hover:text-mist" href="mailto:denzel@tuyeni.app?subject=Operations%20systems%20enquiry">denzel@tuyeni.app</a>
             <p className="mt-1 text-[14px] text-mist">Ask about a system for your business.</p>
           </div>
         </div>

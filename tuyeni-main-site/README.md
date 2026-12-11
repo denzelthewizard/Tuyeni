@@ -28,7 +28,7 @@ If this is deployed later, the host needs an SPA rewrite (all paths to /index.ht
 4. App Store / Google Play buttons are href="#" placeholders, same as live. Download links go to /rides#download.
 5. Live copy kept that implies in-house technology ("We provide the technology", "constantly innovating", "Leveraging modern technology"). Kept verbatim; reword if you do not want that implied.
 6. Restyle (Dec 4, evening): dark ink studio system. Canvas #0A0E16 / ink #0E1420, white type, mist #A3ABB8, muted #6B7380, hairlines. The cyan→royal T (#3DD4F5→#1A5FE8, 135°) is the only colour; the gradient is used only on the mark and as a 1px underline on the active nav item. No photos, no theme toggle, no glass cards, no old teals. The stock phone-and-car picture and the dune photo were dropped. Previous screenshots: screenshots/rejected-spa/.
-7. Dropped from live: footer Facebook/Instagram/Twitter links (all href="#"), the embedded Google map (now an "Open in Google Maps" link), the fake "thank you" driver form (now opens an email to drivers@tuyeni.com), the old footer line naming the wrong entity type.
+7. Dropped from live: footer Facebook/Instagram/Twitter links (all href="#"), the embedded Google map (now an "Open in Google Maps" link), the fake "thank you" driver form (now opens an email to denzel@tuyeni.app), the old footer line naming the wrong entity type.
 8. `<meta name="robots" content="noindex, nofollow">` is in index.html for the draft. Remove it at launch.
 9. "Separate hosting" and "daily backups" are written minimally ("Hosted separately.", "Backed up every day."). Confirm the exact wording you want.
 

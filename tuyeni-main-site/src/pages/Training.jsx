@@ -4,7 +4,7 @@ import HeroBackdrop from '../components/HeroBackdrop.jsx';
 import Reveal from '../components/Reveal.jsx';
 import ClosingBand from '../components/ClosingBand.jsx';
 
-const MAIL = 'mailto:info@tuyeni.com?subject=AI%20training%20enquiry';
+const MAIL = 'mailto:denzel@tuyeni.app?subject=AI%20training%20enquiry';
 
 const outcomes = [
   ['Write and summarise faster', 'Reports, letters, emails and meeting notes drafted in minutes, then checked and finished by you.'],

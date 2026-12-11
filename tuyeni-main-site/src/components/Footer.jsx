@@ -25,7 +25,7 @@ export default function Footer() {
             <p className="mt-8 text-[13px] leading-relaxed text-mist">
               116 Andimba Toivo Ya Toivo Street<br />Windhoek, Namibia
             </p>
-            <a className="mt-3 inline-block text-[13px] text-white hover:text-mist" href="mailto:info@tuyeni.com">info@tuyeni.com</a>
+            <a className="mt-3 inline-block text-[13px] text-white hover:text-mist" href="mailto:denzel@tuyeni.app">denzel@tuyeni.app</a>
           </div>
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-9 lg:grid-cols-6 lg:gap-8">
             {cols.map(([h, items]) => (

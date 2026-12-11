@@ -4,9 +4,9 @@ import HeroBackdrop from '../components/HeroBackdrop.jsx';
 import Photo from '../components/Photo.jsx';
 
 const rows = [
-  ['General Inquiries', 'info@tuyeni.com', 'mailto:info@tuyeni.com'],
-  ['Operations systems', 'info@tuyeni.com', 'mailto:info@tuyeni.com?subject=Operations%20systems%20enquiry'],
-  ['Driver Support', 'drivers@tuyeni.com', 'mailto:drivers@tuyeni.com'],
+  ['General Inquiries', 'denzel@tuyeni.app', 'mailto:denzel@tuyeni.app'],
+  ['Operations systems', 'denzel@tuyeni.app', 'mailto:denzel@tuyeni.app?subject=Operations%20systems%20enquiry'],
+  ['Driver Support', 'denzel@tuyeni.app', 'mailto:denzel@tuyeni.app'],
 ];
 
 export default function Contact() {
