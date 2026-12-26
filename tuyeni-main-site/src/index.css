@@ -96,3 +96,8 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 32px; border: 0; bo
 
 .tnum { font-variant-numeric: tabular-nums; }
 .brand-field { background: linear-gradient(118deg, #1874DB 0%, #1A5FE8 42%, #0F45B8 100%); }
+input[type='range'].on-navy::-webkit-slider-runnable-track { background: linear-gradient(90deg, #3DD4F5 var(--v, 50%), rgba(255, 255, 255, 0.25) var(--v, 50%)); }
+input[type='range'].on-navy::-webkit-slider-thumb { background: #fff; }
+input[type='range'].on-navy::-moz-range-track { background: rgba(255, 255, 255, 0.25); }
+input[type='range'].on-navy::-moz-range-progress { background: #3DD4F5; }
+input[type='range'].on-navy::-moz-range-thumb { background: #fff; }

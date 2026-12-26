@@ -18,6 +18,11 @@ npm run preview
 - `noindex` stays in `index.html` until launch is approved.
 - Older notes below describe earlier versions; where they disagree with this section, this section is right.
 
+## Lens, second pass (26 Dec 2026)
+- `src/lens/watch.js`: zone (drawn by the visitor), alert rules, timeline. `src/lens/report.js`: the session report as a PNG, made on the device, shared from a phone or downloaded. Alert stills are kept in memory only and follow privacy mode.
+- `src/lens/forecourt.js` + `src/components/ForecourtScene.jsx`: seeded queue simulation of a station. Invented numbers, labelled as a simulation on the page.
+- Object detection still covers person, cellphone, chair and desk only.
+
 ## Older notes
 
 Internal note for Pico. Not a public page. Nothing here has been deployed, pushed or published.

@@ -109,7 +109,7 @@ export default function Home() {
             <p className="lede">Most camera AI draws boxes. Tuyeni Lens says what is happening: who is there, what they are doing and for how long.</p>
           </div>
           <div className="mt-10 sm:mt-14"><LensCompare /></div>
-          <Link to="/lens" className="btn mt-8">Try it with your camera</Link>
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4"><Link to="/lens" className="btn">Try it with your camera</Link><Link to="/lens#forecourt" className="link">See it on a forecourt</Link></div>
         </div>
       </section>
 

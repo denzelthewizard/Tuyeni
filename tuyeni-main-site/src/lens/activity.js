@@ -31,6 +31,7 @@ export const TASKS = [
   ['idle', 'Stand still for 8 seconds'],
   ['object', 'Hold up your cellphone'],
   ['leave', 'Step out of view and come back'],
+  ['zone', 'Draw a zone and step into it'],
 ];
 
 const vis = (p) => p && (p.visibility ?? 1) > 0.5;
@@ -56,7 +57,7 @@ function pickPrimary(poses, aspect) {
 export function createTracker(clock = () => new Date()) {
   let state = 'away'; let since = 0; let started = false;
   let cand = 'away'; let candSince = 0;
-  let lastSeen = -Infinity; let enteredAt = 0; let stillSince = 0; let earSince = 0;
+  let lastSeen = -Infinity; let enteredAt = 0; let stillSince = 0; let earSince = 0; let idleFrom = 0;
   let hist = []; let sm = null; let lastT = 0;
   let leftOnce = false;
   const stats = { present: 0, moving: 0, idle: 0, call: 0 };
@@ -65,12 +66,12 @@ export function createTracker(clock = () => new Date()) {
   let events = [];
   let head = null;
 
-  const log = (text, detail) => { events = [{ at: clock(), text, detail: detail || '' }, ...events].slice(0, 40); };
+  const log = (text, detail) => { events = [{ at: clock(), text, detail: detail || '' }, ...events].slice(0, 300); };
   const tick = (k) => { if (!done[k]) done[k] = true; };
 
   function enter(next, now) {
     const held = now - since;
-    if (state === 'idle') log('Idle ended', `still for ${fmtDur(now - stillSince)}`);
+    if (state === 'idle') log('Idle ended', `still for ${fmtDur((next === 'away' ? lastSeen : now) - idleFrom)}`);
     if (state === 'call') log('Hand left the ear', `held for ${fmtDur(held)}`);
     if (state === 'away' && next !== 'away') {
       enteredAt = now; log(started ? 'Person back in view' : 'Person in view');
@@ -78,7 +79,7 @@ export function createTracker(clock = () => new Date()) {
       started = true;
     }
     if (next === 'away') { log('Left the view', `present for ${fmtDur(lastSeen - enteredAt)}`); leftOnce = true; }
-    if (next === 'idle') { log('Idle', `no movement for ${fmtDur(now - stillSince)}`); tick('idle'); }
+    if (next === 'idle') { log('Idle', `no movement for ${fmtDur(now - stillSince)}`); tick('idle'); idleFrom = stillSince; }
     if (next === 'raised') { log('Hand raised'); tick('raise'); }
     if (next === 'call') { log('Hand at ear', 'likely a phone call'); tick('call'); }
     if (next === 'moving' && state !== 'away') log('Moving');
@@ -164,7 +165,7 @@ export function createTracker(clock = () => new Date()) {
     return {
       state,
       label: STATES[state],
-      held: state === 'idle' ? now - stillSince : now - since,
+      held: state === 'idle' ? now - idleFrom : now - since,
       people: (poses || []).length,
       head,
       stats,
@@ -174,5 +175,5 @@ export function createTracker(clock = () => new Date()) {
     };
   }
 
-  return { update };
+  return { update, note: log };
 }

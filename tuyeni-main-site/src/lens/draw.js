@@ -101,18 +101,18 @@ export function drawBoxes(ctx, dets, W, H, vw, mirror) {
 }
 
 // A small label above the tracked person: what they are doing and for how long.
-export function drawTag(ctx, head, title, sub, W, H, mirror) {
+export function drawTag(ctx, head, title, sub, W, H, mirror, view = { x: 0, y: 0, w: W, h: H }) {
   if (!head) return;
   const s = Math.max(1, W / 960);
   const x = (mirror ? 1 - head.x : head.x) * W;
-  const y = Math.max(34 * s, head.y * H);
+  const y = Math.max(view.y + 42 * s, head.y * H); // stay inside the part of the frame that is on screen
   ctx.save();
   ctx.font = `600 ${13 * s}px "Archivo Variable", system-ui, sans-serif`;
   const tw = ctx.measureText(title).width;
   ctx.font = `${10.5 * s}px "Archivo Variable", sans-serif`;
   const sw = sub ? ctx.measureText(sub).width + 10 * s : 0;
   const w = tw + sw + 22 * s; const h = 24 * s;
-  const bx = Math.min(W - w - 6 * s, Math.max(6 * s, x - w / 2)); const by = y - h - 8 * s;
+  const bx = Math.min(view.x + view.w - w - 6 * s, Math.max(view.x + 6 * s, x - w / 2)); const by = y - h - 8 * s;
   ctx.fillStyle = 'rgba(10, 14, 22, 0.86)';
   ctx.fillRect(bx, by, w, h);
   ctx.fillStyle = '#3DD4F5';
@@ -126,6 +126,30 @@ export function drawTag(ctx, head, title, sub, W, H, mirror) {
     ctx.fillStyle = '#9FB2C8';
     ctx.font = `${10.5 * s}px "Archivo Variable", sans-serif`;
     ctx.fillText(sub, bx + 20 * s + tw, by + 16 * s);
+  }
+  ctx.restore();
+}
+
+// The zone the visitor drew, with how long it has been occupied or empty. Red once an alert is due.
+export function drawZone(ctx, zone, title, sub, hot, W, H) {
+  if (!zone) return;
+  const s = Math.max(1, W / 960);
+  const x = zone.x * W; const y = zone.y * H; const w = zone.w * W; const h = zone.h * H;
+  const col = hot ? '#FF6A3D' : '#3DD4F5';
+  ctx.save();
+  ctx.fillStyle = hot ? 'rgba(201, 58, 22, 0.20)' : 'rgba(61, 212, 245, 0.10)';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = col; ctx.lineWidth = 2 * s; ctx.setLineDash([10 * s, 6 * s]);
+  ctx.strokeRect(x, y, w, h);
+  ctx.setLineDash([]);
+  if (title) {
+    ctx.font = `600 ${13 * s}px "Archivo Variable", sans-serif`;
+    const text = sub ? `${title}, ${sub}` : title;
+    const tw = ctx.measureText(text).width + 16 * s;
+    ctx.fillStyle = hot ? '#C93A16' : 'rgba(10, 31, 74, 0.88)';
+    ctx.fillRect(x, y + h - 24 * s, tw, 24 * s);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(text, x + 8 * s, y + h - 7.5 * s);
   }
   ctx.restore();
 }
