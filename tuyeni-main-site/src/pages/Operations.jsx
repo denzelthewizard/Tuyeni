@@ -1,13 +1,11 @@
-import Icon from '../components/Icons.jsx';
 import usePageTitle from '../components/usePageTitle.js';
-import HeroBackdrop from '../components/HeroBackdrop.jsx';
-import Reveal from '../components/Reveal.jsx';
+import PageHead from '../components/PageHead.jsx';
 import ClosingBand from '../components/ClosingBand.jsx';
-import SiteBookDashboard from '../mocks/SiteBookDashboard.jsx';
+import FuelCheck from '../components/FuelCheck.jsx';
 import Photo from '../components/Photo.jsx';
-import useParallax from '../components/useParallax.js';
+import SiteBookDashboard from '../mocks/SiteBookDashboard.jsx';
 
-const MAIL = 'mailto:denzel@tuyeni.app?subject=Operations%20systems%20enquiry';
+const mail = (s) => `mailto:denzel@tuyeni.app?subject=${encodeURIComponent(s)}`;
 
 const problems = [
   ['Fuel that doesn’t add up', 'More fuel drawn than the hours, the kilometres and the tank can explain.'],
@@ -15,162 +13,94 @@ const problems = [
   ['Hours that don’t line up', 'Time on the clock that doesn’t line up with a project, or with pay.'],
   ['Spend with no receipt', 'Money gone out with no photo of the receipt behind it.'],
 ];
-const pillars = [
-  ['Recorded as it happens', 'Clock-in at the gate, photo of the receipt, fuel as it is drawn. The record is made on the day, not rebuilt afterwards.'],
-  ['Checked against itself', 'Fuel against meters and tank. Orders against deliveries and invoices. Hours against pay. When two records disagree, you find out.'],
-  ['Problems first', 'The owner view opens on what needs your attention, not on a wall of figures.'],
+const day = [
+  ['At the gate', 'Workers clock in, even when there is no signal.'],
+  ['At the pump', 'Fuel is recorded as it is drawn, against the machine that takes it.'],
+  ['At the counter', 'The receipt is photographed and kept with the spend it belongs to.'],
+  ['At delivery', 'What arrived is matched to what was ordered, then to the invoice.'],
+  ['On the owner’s phone', 'Where two records disagree, that is what they see first.'],
 ];
 const caps = [
   ['Logins, roles and an audit trail', 'Everyone has their own login and a role. Changes leave a trail of who did what.'],
   ['Projects', 'Each job is its own project, so hours, spend and orders land where they belong.'],
-  ['Clock-in that works at the gate', 'Workers clock in at the gate, even when there is no signal.'],
   ['Hours and pay', 'Recorded hours flow into pay, so the two are always talking about the same time.'],
-  ['Photo receipts', 'Take a photo of the receipt and keep it with the spend it belongs to.'],
   ['Fuel, checked', 'Fuel is checked against the hour meter, the odometer and the tank.'],
-  ['Orders matched', 'Orders are matched to what was delivered and to what was invoiced.'],
   ['Budget and a short cash plan', 'A budget per project and a short cash plan, so you know what is coming and going.'],
   ['Client claims', 'Keep client claims tied to the work that was recorded on the project.'],
-  ['Owner view', 'One screen that puts the problems first.'],
   ['Exports', 'Take your records out as files whenever you need them.'],
+  ['Hosting and backups', 'Hosted separately. Backed up every day.'],
 ];
-const records = [
-  ['You own your data', 'It is yours, and you can export it.'],
-  ['Licensed software', 'The software stays Tuyeni’s and is provided to you under a licence.'],
-  ['Separate hosting', 'Hosted separately.'],
-  ['Daily backups', 'Backed up every day.'],
-];
-
-function Head({ label, title, lede }) {
-  return (
-    <Reveal className="grid gap-6 pb-14 lg:grid-cols-12">
-      <p className="label lg:col-span-3 lg:pt-4">{label}</p>
-      <div className="lg:col-span-9">
-        <h2 className="h2">{title}</h2>
-        {lede && <p className="lede mt-6 max-w-2xl">{lede}</p>}
-      </div>
-    </Reveal>
-  );
-}
-
-function DashboardStage() {
-  const ref = useParallax(0.06);
-  return (
-    <section className="relative isolate overflow-hidden border-t border-line">
-      <Photo photo="aerial" strength={0.12} position="50% 40%" className="[filter:brightness(1.1)]" />
-      <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(180deg, #0A0E16 0%, rgba(10,14,22,0.35) 35%, rgba(10,14,22,0.55) 70%, #0E1420 100%)' }} />
-      <div className="wrap relative pb-20 pt-10 sm:pb-28 sm:pt-14">
-        <div ref={ref} style={{ transform: 'translate3d(0, var(--p, 0px), 0)' }}>
-          <Reveal><SiteBookDashboard className="mx-auto max-w-[1120px]" brand="OPERATIONS" /></Reveal>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export default function Operations() {
   usePageTitle('Operations systems');
   return (
-    <main className="pt-[72px]">
-      <section className="relative overflow-hidden">
-        <HeroBackdrop intensity="soft" />
-        <div className="wrap relative z-10 pb-12 pt-12 sm:pt-20">
-          <p className="label flex items-center gap-3"><span className="jewel h-px w-8" />Operations systems</p>
-          <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-end">
-            <h1 className="display text-[40px] text-white sm:text-[64px] lg:col-span-8 lg:text-[68px] xl:text-[76px]">
-              See what went wrong, where the money is leaking, <span className="text-white/45">and whether the numbers can be trusted.</span>
-            </h1>
-            <div className="lg:col-span-4 lg:pb-3">
-              <p className="lede">Our systems record the work as it happens, so the picture you get is the one that actually took place.</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a href={MAIL} className="btn-solid">Ask about a system <Icon name="arrow" /></a>
-                <a href="#what-it-does" className="btn-line">What it does</a>
-              </div>
+    <main id="main">
+      <PageHead wide title="See what went wrong, and where the money is leaking." lede="Our systems record the work as it happens, then check one record against another. So the picture you get is the one that actually took place.">
+        <a href={mail('Operations systems enquiry')} className="btn">Ask about a system</a>
+      </PageHead>
+
+      <section className="relative">
+        <Photo photo="aerial" eager position="50% 30%" className="absolute inset-x-0 top-[12%] h-[76%] w-full sm:top-[18%] sm:h-[64%]" />
+        <div className="wrap relative"><SiteBookDashboard className="mx-auto max-w-[1120px]" brand="Operations" /></div>
+      </section>
+
+      <section className="section wrap">
+        <h2 className="t2 max-w-[18ch]">What an owner is usually left to chase</h2>
+        <div className="mt-12 grid gap-x-16 gap-y-10 sm:grid-cols-2">
+          {problems.map(([t, d]) => (
+            <div key={t}><h3 className="t3">{t}</h3><p className="copy mt-3">{d}</p></div>
+          ))}
+        </div>
+      </section>
+
+      <section className="wrap pb-20 sm:pb-28 lg:pb-36">
+        <h2 className="t2 max-w-[18ch]">Try the first check yourself</h2>
+        <p className="lede mt-6">Fuel against hours. If they don’t agree, someone should ask why before the month ends.</p>
+        <div className="mt-10"><FuelCheck /></div>
+      </section>
+
+      <section className="on-blue bg-navy text-white/85">
+        <div className="section wrap grid gap-12 lg:grid-cols-[1fr_1.3fr]">
+          <div>
+            <h2 className="t2 !text-white">One day on site, recorded once</h2>
+            <p className="mt-6 max-w-[42ch] text-[19px]">The record is made on the day, by the person doing the work. Nobody rebuilds it afterwards.</p>
+          </div>
+          <ol>
+            {day.map(([t, d]) => (
+              <li key={t} className="grid gap-1 border-t border-white/25 py-6 sm:grid-cols-[210px_1fr] sm:gap-6">
+                <h3 className="text-[20px] font-semibold text-white">{t}</h3><p>{d}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section id="what-it-does" className="section wrap">
+        <h2 className="t2">What is inside</h2>
+        <dl className="mt-12 grid gap-x-16 lg:grid-cols-2">
+          {caps.map(([t, d]) => (
+            <div key={t} className="grid gap-1 border-t border-line py-6 sm:grid-cols-[200px_1fr] sm:gap-6">
+              <dt className="font-semibold text-navy">{t}</dt><dd>{d}</dd>
             </div>
-          </div>
-        </div>
+          ))}
+        </dl>
       </section>
 
-      <DashboardStage />
-
-      <section className="border-t border-line bg-ink py-24 sm:py-32">
-        <div className="wrap">
-          <Head label="The problems come first" title="What an owner is usually left to chase." lede="Our systems put these in front of you, before anything else." />
-          <div className="grid border-t border-line sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-line">
-            {problems.map(([t, d], i) => (
-              <Reveal key={t} delay={i * 70} className="group border-b border-line py-10 transition-colors lg:border-b-0 lg:px-8 lg:first:pl-0 lg:last:pr-0">
-                <span className="flex items-center gap-3 font-mono text-[11px] text-white/45">0{i + 1}<span className="h-1.5 w-1.5 rounded-full bg-[#E5484D]/80" /></span>
-                <h3 className="mt-10 font-display text-[21px] font-semibold tracking-[-0.015em] text-white">{t}</h3>
-                <p className="body mt-3">{d}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t border-line py-24 sm:py-32">
-        <div className="wrap">
-          <Head label="Why it holds up" title="Why you can trust the numbers" lede="Because the work is recorded as it happens, and then checked against everything else that was recorded." />
-          <div className="grid border-t border-line md:grid-cols-3 md:divide-x md:divide-line">
-            {pillars.map(([t, d], i) => (
-              <Reveal key={t} delay={i * 80} className="border-b border-line py-12 md:border-b-0 md:px-10 md:first:pl-0 md:last:pr-0">
-                <h3 className="font-display text-[26px] font-medium tracking-[-0.02em] text-white">{t}</h3>
-                <p className="body mt-5">{d}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="what-it-does" className="scroll-mt-[72px] border-t border-line bg-ink py-24 sm:py-32">
-        <div className="wrap">
-          <Head label="What our systems do" title="In plain language" />
-          <dl className="grid gap-x-16 border-t border-line lg:grid-cols-2">
-            {caps.map(([t, d]) => (
-              <div key={t} className="grid gap-2 border-b border-line py-6 sm:grid-cols-5 sm:gap-6">
-                <dt className="text-[15px] font-medium text-white sm:col-span-2">{t}</dt>
-                <dd className="body sm:col-span-3">{d}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <section className="border-t border-line py-24 sm:py-32">
-        <div className="wrap grid gap-16 lg:grid-cols-12">
-          <Reveal className="lg:col-span-5">
-            <p className="label">Your records</p>
-            <h2 className="h2 mt-6">Your records stay yours.</h2>
-            <p className="lede mt-6">The business that uses our system owns its data and can export it. The software remains Tuyeni's, provided under a licence.</p>
-          </Reveal>
-          <dl className="border-t border-line lg:col-span-6 lg:col-start-7">
-            {records.map(([t, d]) => (
-              <div key={t} className="grid gap-2 border-b border-line py-6 sm:grid-cols-2">
-                <dt className="text-[15px] font-medium text-white">{t}</dt>
-                <dd className="body">{d}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <section id="sitebook" className="scroll-mt-[72px] border-t border-line bg-ink py-24 sm:py-32">
-        <div className="wrap grid gap-16 lg:grid-cols-12">
-          <Reveal className="lg:col-span-5">
-            <p className="label">What we’ve built</p>
-            <h2 className="h2 mt-6">SiteBook</h2>
+      <section id="sitebook" className="bg-wash">
+        <div className="section wrap grid gap-14 lg:grid-cols-2">
+          <div>
+            <h2 className="t2">SiteBook</h2>
             <p className="lede mt-6">Our operations system for construction. Clock-in at the gate, photo receipts, fuel checked against meters and tank, orders matched to deliveries and invoices, and an owner view that puts the problems first.</p>
-          </Reveal>
-          <div className="lg:col-span-6 lg:col-start-7 lg:self-end">
-            <a href="mailto:denzel@tuyeni.app?subject=SiteBook%20enquiry" className="btn-solid">Ask about SiteBook <Icon name="arrow" /></a>
+            <a href={mail('SiteBook enquiry')} className="btn mt-8">Ask about SiteBook</a>
+          </div>
+          <div>
+            <h2 className="t2">Your records stay yours</h2>
+            <p className="lede mt-6">The business that uses our system owns its data and can export it at any time. The software remains Tuyeni’s, provided to you under a licence.</p>
           </div>
         </div>
       </section>
 
-      <ClosingBand
-        label="Operations systems"
-        title="Want to see one?"
-        text="Tell us how your business runs and we can walk you through what a system would look like for you."
-      />
+      <ClosingBand title="Want to see one?" text="Tell us how your business runs and we can walk you through what a system would look like for you." cta="Ask about a system" subject="Operations systems enquiry" />
     </main>
   );
 }

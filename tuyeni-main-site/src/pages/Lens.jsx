@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import usePageTitle from '../components/usePageTitle.js';
-import HeroBackdrop from '../components/HeroBackdrop.jsx';
 import Icon from '../components/Icons.jsx';
+import ClosingBand from '../components/ClosingBand.jsx';
 import { drawMask, drawPose, drawBoxes, drawTag } from '../lens/draw.js';
 import { createTracker, TASKS, fmtDur } from '../lens/activity.js';
 
@@ -207,135 +207,135 @@ export default function Lens() {
   const doneCount = TASKS.filter(([k]) => snap.done[k]).length;
   const msg = MESSAGES[state];
 
+  // Saves the event log on the visitor's own device as a spreadsheet file.
+  const download = () => {
+    const q = (t) => `"${String(t).replace(/"/g, '""')}"`;
+    const csv = ['Time,Event,Detail', ...[...snap.events].reverse().map((e) => [clockTime(e.at), e.text, e.detail || ''].map(q).join(','))].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([`\ufeff${csv}`], { type: 'text/csv' }));
+    a.download = `tuyeni-lens-log-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
   return (
-    <main className="pt-[72px]">
-      <section className="relative overflow-hidden">
-        <HeroBackdrop intensity="soft" />
-        <div className="wrap relative z-10 pb-10 pt-12 sm:pt-16">
-          <p className="label flex items-center gap-3"><span className="jewel h-px w-8" />Tuyeni Lens<span className="text-white/25">/</span>Live demo</p>
-          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="display text-[44px] text-white sm:text-[72px]">Tuyeni Lens</h1>
-              <p className="lede mt-3">Seeing work more clearly.</p>
-              <p className="body mt-3 max-w-xl">Most camera AI draws boxes. Lens says what is happening: who is there, what they are doing and for how long.</p>
-            </div>
-          </div>
+    <main id="main">
+      <div className="wrap pb-20 pt-10 sm:pb-28 sm:pt-14">
+        <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-16">
+          <h1 className="t1 !text-[clamp(42px,5.6vw,84px)]">Seeing work more clearly.</h1>
+          <p className="lede">Tuyeni Lens says what is happening: who is there, what they are doing and for how long. Start your camera and try it.</p>
+        </div>
 
-          <div className="mt-10 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="relative overflow-hidden rounded-[18px] border border-white/10 bg-[#070A12] shadow-[0_60px_120px_-40px_rgba(0,0,0,0.9)]">
-            <div className="jewel absolute inset-x-0 top-0 z-10 h-px opacity-70" />
-            <div className="relative aspect-[3/4] w-full sm:aspect-auto sm:h-[min(52vw,calc(100svh-330px))] sm:min-h-[420px]">
-              <video ref={videoRef} playsInline muted className="absolute inset-0 h-full w-full object-cover opacity-0" aria-hidden="true" />
-              <canvas ref={canvasRef} className={`absolute inset-0 h-full w-full object-cover transition-opacity ${running ? 'opacity-100' : 'opacity-0'}`} aria-label="Camera view with Lens overlay" />
+        <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div>
+            <div className="on-blue overflow-hidden rounded-[6px] bg-navy text-white">
+              <div className="relative aspect-[3/4] w-full sm:aspect-auto sm:h-[min(56vw,calc(100svh-230px))] sm:min-h-[420px]">
+                <video ref={videoRef} playsInline muted className="absolute inset-0 h-full w-full object-cover opacity-0" aria-hidden="true" />
+                <canvas ref={canvasRef} className={`absolute inset-0 h-full w-full object-cover transition-opacity ${running ? 'opacity-100' : 'opacity-0'}`} aria-label="Camera view with Lens overlay" />
 
-              {!running && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center" style={{ background: 'radial-gradient(60% 60% at 50% 45%, rgba(26,95,232,0.18), transparent 70%)' }}>
-                  <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.6) 1px, transparent 1px)', backgroundSize: '48px 48px' }} />
-                  {(state === 'idle') && (
-                    <>
-                      <span className="relative flex h-16 w-16 items-center justify-center rounded-full border border-white/15">
-                        <span className="jewel h-2.5 w-2.5 rounded-full" />
-                      </span>
-                      <button type="button" onClick={start} className="btn-solid relative mt-8">Start camera</button>
-                    </>
-                  )}
-                  {(state === 'starting' || state === 'loading') && (
-                    <div className="relative w-full max-w-xs" role="status" aria-live="polite">
-                      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-mist">{state === 'starting' ? 'Opening camera' : progress.phase || 'Loading models'}</p>
-                      <div className="mt-4 h-px w-full bg-white/10"><div className="jewel h-px transition-[width] duration-200" style={{ width: `${Math.round((state === 'starting' ? 0.02 : progress.p) * 100)}%` }} /></div>
-                      <p className="mt-3 font-mono text-[11px] tabular-nums text-white/60">{state === 'starting' ? '' : `${Math.round(progress.p * 100)}%`}</p>
-                    </div>
-                  )}
-                  {msg && (
-                    <div className="relative max-w-sm" role="alert">
-                      <p className="font-display text-[22px] font-medium text-white">{msg[0]}</p>
-                      <p className="body mt-3">{msg[1]}</p>
-                      {state !== 'unsupported' && state !== 'insecure' && <button type="button" onClick={start} className="btn-line mt-6">Try again</button>}
-                    </div>
-                  )}
-                </div>
-              )}
+                {!running && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+                    {state === 'idle' && (
+                      <>
+                        <button type="button" onClick={start} className="btn btn-white">Start camera</button>
+                        <p className="mt-6 max-w-[34ch] text-white/85">Your browser will ask for permission. The video stays on this device.</p>
+                      </>
+                    )}
+                    {(state === 'starting' || state === 'loading') && (
+                      <div className="w-full max-w-xs" role="status" aria-live="polite">
+                        <p className="font-semibold">{state === 'starting' ? 'Opening camera' : progress.phase || 'Loading models'}</p>
+                        <div className="mt-4 h-2 w-full overflow-hidden rounded-[3px] bg-white/20"><div className="h-full bg-sky transition-[width] duration-200" style={{ width: `${Math.round((state === 'starting' ? 0.02 : progress.p) * 100)}%` }} /></div>
+                        <p className="tnum mt-3 text-white/85">{state === 'starting' ? '' : `${Math.round(progress.p * 100)}%`}</p>
+                      </div>
+                    )}
+                    {msg && (
+                      <div className="max-w-sm" role="alert">
+                        <p className="t3 !text-white">{msg[0]}</p>
+                        <p className="mt-3 text-white/85">{msg[1]}</p>
+                        {state !== 'unsupported' && state !== 'insecure' && <button type="button" onClick={start} className="btn btn-white btn-sm mt-6">Try again</button>}
+                      </div>
+                    )}
+                  </div>
+                )}
 
-              {running && (
-                <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-full bg-[#0A0E16]/70 px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/80 backdrop-blur sm:left-4 sm:top-4">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#3DD4F5]" />Live<span className="text-white/30">·</span><span className="tabular-nums" data-testid="fps">{fps} fps</span>
-                  {delegate && <><span className="text-white/30">·</span>{delegate}</>}
-                </div>
-              )}
+                {running && (
+                  <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-[4px] bg-navy/80 px-3 py-1.5 text-[14px] font-semibold sm:left-4 sm:top-4">
+                    <span className="h-2 w-2 rounded-full bg-sky" />Live<span className="tnum font-normal text-white/80" data-testid="fps">{fps} fps</span>
+                    {DEBUG && delegate && <span className="font-normal text-white/80">{delegate}</span>}
+                  </div>
+                )}
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-white/10 px-3 py-3 sm:px-4">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               {LAYERS.map(([k, label]) => (
                 <button key={k} type="button" aria-pressed={layers[k]} onClick={() => toggle(k)}
-                  className={`rounded-full border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors ${layers[k] ? 'border-[#3DD4F5]/60 bg-[#3DD4F5]/10 text-white' : 'border-white/12 text-mist hover:text-white'}`}>
+                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-[5px] px-4 text-[16px] font-medium transition-colors ${layers[k] ? 'bg-royal text-white' : 'bg-wash text-navy hover:bg-[#DCEBFF]'}`}>
                   {label}
                 </button>
               ))}
-              <span className="ml-auto flex items-center gap-2">
-                {running && canSwitch && <button type="button" onClick={switchCamera} className="btn-line !h-9 !px-3.5 text-[13px]">Switch camera</button>}
-                {running && <button type="button" onClick={stop} className="btn-line !h-9 !px-3.5 text-[13px]">Stop</button>}
+              <span className="ml-auto flex items-center gap-3">
+                {running && canSwitch && <button type="button" onClick={switchCamera} className="btn btn-line btn-sm">Switch camera</button>}
+                {running && <button type="button" onClick={stop} className="btn btn-line btn-sm">Stop</button>}
               </span>
             </div>
+            <p className="small mt-4 flex items-start gap-2">
+              <Icon name="lock" className="mt-0.5 h-4 w-4 flex-none" />Runs entirely in your browser. No video is uploaded or stored. Privacy mode paints over the person, so only the activity is shown.
+            </p>
           </div>
 
-          <aside className="flex flex-col gap-4" aria-label="What Lens sees">
-            <div className="rounded-[14px] border border-white/10 bg-[#070A12] p-4">
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-mist">Right now</p>
-              <p className="mt-2 font-display text-[26px] font-medium leading-tight text-white" aria-live="polite">{running ? snap.label : 'Camera is off'}</p>
-              <p className="mt-1 font-mono text-[12px] tabular-nums text-mist">
-                {running && snap.state !== 'away' ? `for ${fmtDur(snap.held)} · ${snap.people} ${snap.people === 1 ? 'person' : 'people'} in view` : running ? 'Step into view to begin' : 'Start the camera, then try the list below'}
-              </p>
-              <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/10 pt-4">
-                {[['In view', fmtDur(st.present)], ['Moving', pct(st.moving)], ['Idle', fmtDur(st.idle)], ['Hand at ear', fmtDur(st.call)]].map(([k, v]) => (
-                  <div key={k}>
-                    <dt className="text-[12px] text-mist">{k}</dt>
-                    <dd className="font-mono text-[15px] tabular-nums text-white">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              {snap.objects.length > 0 && <p className="mt-3 border-t border-white/10 pt-3 text-[12.5px] text-mist">Objects seen: <span className="text-white/85">{snap.objects.slice(0, 6).join(', ')}</span></p>}
-            </div>
+          <aside aria-label="What Lens sees">
+            <h2 className="font-semibold text-navy">Right now</h2>
+            <p className="t3 mt-1 !text-[30px]" aria-live="polite">{running ? snap.label : 'Camera is off'}</p>
+            <p className="small tnum mt-1">
+              {running && snap.state !== 'away' ? `for ${fmtDur(snap.held)}, ${snap.people} ${snap.people === 1 ? 'person' : 'people'} in view` : running ? 'Step into view to begin' : 'Start the camera, then try the list below'}
+            </p>
+            <dl className="mt-5 grid grid-cols-2 gap-x-6 border-t border-line">
+              {[['In view', fmtDur(st.present)], ['Moving', pct(st.moving)], ['Idle', fmtDur(st.idle)], ['Hand at ear', fmtDur(st.call)]].map(([k, v]) => (
+                <div key={k} className="border-b border-line py-3">
+                  <dt className="small">{k}</dt><dd className="tnum text-[20px] font-semibold text-navy">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {snap.objects.length > 0 && <p className="small mt-3">Objects seen: <span className="font-semibold text-navy">{snap.objects.slice(0, 6).join(', ')}</span></p>}
 
-            <div className="rounded-[14px] border border-white/10 bg-[#070A12] p-4">
-              <p className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.14em] text-mist"><span>Try this</span><span className="tabular-nums">{doneCount} of {TASKS.length}</span></p>
-              <ul className="mt-3 space-y-2.5">
-                {TASKS.map(([k, label]) => (
-                  <li key={k} className={`flex items-center gap-3 text-[14px] ${snap.done[k] ? 'text-white' : 'text-mist'}`}>
-                    <span className={`flex h-4 w-4 flex-none items-center justify-center rounded-full border ${snap.done[k] ? 'border-[#3DD4F5] bg-[#3DD4F5]' : 'border-white/25'}`} aria-hidden="true">
-                      {snap.done[k] && <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none" stroke="#0A0E16" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5" /></svg>}
-                    </span>
-                    {label}<span className="sr-only">{snap.done[k] ? ' (detected)' : ''}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <h2 className="mt-8 flex justify-between font-semibold text-navy"><span>Try this</span><span className="tnum font-normal text-muted">{doneCount} of {TASKS.length}</span></h2>
+            <ul className="mt-3 space-y-2.5">
+              {TASKS.map(([k, label]) => (
+                <li key={k} className={`flex items-center gap-3 text-[16px] ${snap.done[k] ? 'text-navy' : ''}`}>
+                  <span className={`flex h-5 w-5 flex-none items-center justify-center rounded-[4px] border-2 ${snap.done[k] ? 'border-ok bg-ok' : 'border-line'}`} aria-hidden="true">
+                    {snap.done[k] && <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.2 5 8.6l4.5-5" /></svg>}
+                  </span>
+                  {label}<span className="sr-only">{snap.done[k] ? ' (detected)' : ''}</span>
+                </li>
+              ))}
+            </ul>
 
-            <div className="flex min-h-0 flex-1 flex-col rounded-[14px] border border-white/10 bg-[#070A12] p-4">
-              <p className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.14em] text-mist"><span>Event log</span>
-                {snap.events.length > 0 && <button type="button" onClick={reset} className="normal-case tracking-normal text-mist underline-offset-2 hover:text-white hover:underline">Clear</button>}
-              </p>
-              {snap.events.length === 0
-                ? <p className="mt-3 text-[13px] text-mist">Events appear here with the time they happened.</p>
-                : (
-                  <ol className="mt-3 max-h-[220px] space-y-2 overflow-y-auto pr-1 lg:max-h-[260px]">
-                    {snap.events.map((e, i) => (
-                      <li key={`${e.at.getTime()}-${i}`} className="flex gap-3 text-[13px]">
-                        <time className="flex-none font-mono text-[11.5px] tabular-nums text-mist">{clockTime(e.at)}</time>
-                        <span className="text-white/90">{e.text}{e.detail && <span className="text-mist"> · {e.detail}</span>}</span>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-            </div>
+            <h2 className="mt-8 flex items-center justify-between font-semibold text-navy"><span>Event log</span>
+              {snap.events.length > 0 && (
+                <span className="flex gap-4 text-[15px]">
+                  <button type="button" onClick={download} className="link">Download</button>
+                  <button type="button" onClick={reset} className="link">Clear</button>
+                </span>
+              )}
+            </h2>
+            {snap.events.length === 0
+              ? <p className="small mt-2">Events appear here with the time they happened. You can download them as a spreadsheet.</p>
+              : (
+                <ol className="mt-3 max-h-[240px] space-y-2 overflow-y-auto pr-1" tabIndex={0} aria-label="Events">
+                  {snap.events.map((e, i) => (
+                    <li key={`${e.at.getTime()}-${i}`} className="flex gap-3 text-[15px]">
+                      <time className="tnum flex-none text-muted">{clockTime(e.at)}</time>
+                      <span className="text-navy">{e.text}{e.detail && <span className="text-muted">, {e.detail}</span>}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
           </aside>
-          </div>
-
-          <p className="mt-5 flex items-center gap-2 text-[13px] text-mist">
-            <Icon name="lock" className="h-3.5 w-3.5" />Runs entirely in your browser. No video is uploaded or stored. Privacy mode paints over the person, so only the activity is shown.
-          </p>
-          <span className="sr-only">{mirror ? 'Front camera, mirrored' : 'Rear camera'}</span>
         </div>
-      </section>
+        <span className="sr-only">{mirror ? 'Front camera, mirrored' : 'Rear camera'}</span>
+      </div>
+      <ClosingBand title="Picture it at your site." text="A counter, a workshop, a forecourt. Tell us what you would want a camera to notice, and we can talk about a trial." cta="Ask about Lens" subject="Tuyeni Lens enquiry" />
     </main>
   );
 }

@@ -1,26 +1,23 @@
-import { Link } from 'react-router-dom';
-import Icon from './Icons.jsx';
-import Reveal from './Reveal.jsx';
+import mark from '../assets/t-mark.png';
 
+/** Closing block on the brand blue, with the T cropped large behind it. */
 export default function ClosingBand({
-  label = 'Contact',
   title = 'Talk to us.',
-  text = 'Whether you want to know about operations systems, e-hailing, or work from the lab, write to us in Windhoek.',
+  text = 'Tell us what you are trying to run, fix or build. You will be writing to the people who do the work, in Windhoek.',
+  cta = 'Write to us',
+  subject = '',
 }) {
   return (
-    <section className="relative overflow-hidden border-t border-line bg-ink">
-      <div className="pointer-events-none absolute -left-20 top-0 h-full w-1/2 opacity-40" style={{ background: 'radial-gradient(circle at 0% 50%, rgba(26,95,232,0.18), transparent 60%)' }} />
-      <Reveal className="wrap py-24 sm:py-36">
-        <p className="label">{label}</p>
-        <h2 className="display mt-8 text-[52px] text-white sm:text-[96px]">{title}</h2>
-        <div className="mt-12 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <p className="lede max-w-xl">{text}</p>
-          <div className="flex flex-wrap gap-3">
-            <a href="mailto:denzel@tuyeni.app" className="btn-solid">denzel@tuyeni.app</a>
-            <Link to="/contact" className="btn-line">Contact <Icon name="arrow" /></Link>
-          </div>
+    <section className="on-blue brand-field relative overflow-hidden text-white">
+      <img src={mark} alt="" loading="lazy" className="pointer-events-none absolute -bottom-[18%] right-[-6%] hidden h-[135%] w-auto max-w-none opacity-[0.13] brightness-0 invert md:block" />
+      <div className="wrap relative py-24 sm:py-32">
+        <h2 className="t1 max-w-[14ch] !text-white">{title}</h2>
+        <p className="mt-7 max-w-[46ch] text-[19px] leading-[1.6] text-white sm:text-[21px]">{text}</p>
+        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+          <a href={`mailto:denzel@tuyeni.app${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`} className="btn btn-white">{cta}</a>
+          <span className="text-[18px] font-medium">denzel@tuyeni.app</span>
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }

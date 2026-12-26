@@ -89,7 +89,7 @@ export function drawBoxes(ctx, dets, W, H, vw, mirror) {
     ctx.moveTo(x + w - L, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - L);
     ctx.stroke();
     const text = `${(NAMES[c.categoryName] || c.categoryName || 'object').toUpperCase()}  ${c.score.toFixed(2)}`;
-    ctx.font = `${10 * s}px "JetBrains Mono Variable", ui-monospace, monospace`;
+    ctx.font = `${10 * s}px "Archivo Variable", sans-serif`;
     const tw = ctx.measureText(text).width + 12 * s;
     const ty = y > 22 * s ? y - 20 * s : y + 4 * s;
     ctx.fillStyle = 'rgba(10, 14, 22, 0.78)';
@@ -107,9 +107,9 @@ export function drawTag(ctx, head, title, sub, W, H, mirror) {
   const x = (mirror ? 1 - head.x : head.x) * W;
   const y = Math.max(34 * s, head.y * H);
   ctx.save();
-  ctx.font = `600 ${13 * s}px "Inter Tight Variable", "Inter Variable", system-ui, sans-serif`;
+  ctx.font = `600 ${13 * s}px "Archivo Variable", system-ui, sans-serif`;
   const tw = ctx.measureText(title).width;
-  ctx.font = `${10.5 * s}px "JetBrains Mono Variable", ui-monospace, monospace`;
+  ctx.font = `${10.5 * s}px "Archivo Variable", sans-serif`;
   const sw = sub ? ctx.measureText(sub).width + 10 * s : 0;
   const w = tw + sw + 22 * s; const h = 24 * s;
   const bx = Math.min(W - w - 6 * s, Math.max(6 * s, x - w / 2)); const by = y - h - 8 * s;
@@ -120,11 +120,11 @@ export function drawTag(ctx, head, title, sub, W, H, mirror) {
   ctx.strokeStyle = 'rgba(61, 212, 245, 0.6)'; ctx.lineWidth = 1 * s;
   ctx.beginPath(); ctx.moveTo(x, by + h); ctx.lineTo(x, y); ctx.stroke();
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = `600 ${13 * s}px "Inter Tight Variable", "Inter Variable", system-ui, sans-serif`;
+  ctx.font = `600 ${13 * s}px "Archivo Variable", system-ui, sans-serif`;
   ctx.fillText(title, bx + 10 * s, by + 16.5 * s);
   if (sub) {
     ctx.fillStyle = '#9FB2C8';
-    ctx.font = `${10.5 * s}px "JetBrains Mono Variable", ui-monospace, monospace`;
+    ctx.font = `${10.5 * s}px "Archivo Variable", sans-serif`;
     ctx.fillText(sub, bx + 20 * s + tw, by + 16 * s);
   }
   ctx.restore();

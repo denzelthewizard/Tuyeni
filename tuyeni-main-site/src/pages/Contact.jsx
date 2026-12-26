@@ -1,52 +1,57 @@
+import { useState } from 'react';
 import usePageTitle from '../components/usePageTitle.js';
-import Icon from '../components/Icons.jsx';
-import HeroBackdrop from '../components/HeroBackdrop.jsx';
 import Photo from '../components/Photo.jsx';
 
-const rows = [
-  ['General Inquiries', 'denzel@tuyeni.app', 'mailto:denzel@tuyeni.app'],
-  ['Operations systems', 'denzel@tuyeni.app', 'mailto:denzel@tuyeni.app?subject=Operations%20systems%20enquiry'],
-  ['Driver Support', 'denzel@tuyeni.app', 'mailto:denzel@tuyeni.app'],
-];
+const topics = ['General enquiry', 'Operations systems', 'Tuyeni Lens', 'AI training', 'Custom software', 'Driver support'];
 
 export default function Contact() {
   usePageTitle('Contact');
+  const [topic, setTopic] = useState(topics[0]);
+  const [msg, setMsg] = useState('');
+  const [copied, setCopied] = useState(false);
+  // Opens the visitor's own email app. Nothing is sent to a server.
+  const href = `mailto:denzel@tuyeni.app?subject=${encodeURIComponent(topic)}${msg ? `&body=${encodeURIComponent(msg)}` : ''}`;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText('denzel@tuyeni.app'); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* the address is on the page */ }
+  };
   return (
-    <main className="pt-[72px]">
-      <section className="relative overflow-hidden">
-        <HeroBackdrop intensity="soft" />
-        <div className="wrap relative z-10 grid gap-12 pb-16 pt-16 sm:pt-24 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <p className="label flex items-center gap-3"><span className="jewel h-px w-8" />Contact<span className="text-white/25">/</span>Windhoek</p>
-            <h1 className="display mt-8 text-[56px] text-white sm:text-[104px] lg:text-[120px]">Get in Touch</h1>
-            <p className="lede mt-10 max-w-xl">We're here to help. Contact our local Namibian team for any support or inquiries.</p>
-          </div>
-          <figure className="lg:col-span-4 lg:col-start-9">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[4px] border border-line shadow-[0_40px_80px_-40px_rgba(0,0,0,0.9)] lg:aspect-[4/5]"><Photo photo="aerial" strength={0.05} position="40% 50%" /></div>
-            <figcaption className="mt-3 flex justify-between text-[11px] text-muted"><span>Windhoek, Namibia</span></figcaption>
-          </figure>
-        </div>
-      </section>
-      <section className="wrap pb-28">
-        <div className="border-t border-line">
-          {rows.map(([l, v, href]) => (
-            <a key={l} href={href} className="group grid items-baseline gap-2 border-b border-line py-8 sm:grid-cols-12">
-              <span className="label sm:col-span-4">{l}</span>
-              <span className="font-display text-[26px] font-medium tracking-[-0.02em] text-white sm:col-span-7 sm:text-[36px]">{v}</span>
-              <Icon name="arrow" className="hidden h-5 w-5 justify-self-end text-muted transition-colors group-hover:text-white sm:block" />
-            </a>
-          ))}
-          <div className="grid items-baseline gap-2 border-b border-line py-8 sm:grid-cols-12">
-            <span className="label sm:col-span-4">Address</span>
-            <div className="sm:col-span-8">
-              <div>
-              <p className="font-display text-[22px] font-medium tracking-[-0.01em] text-white sm:text-[28px]">116 Andimba Toivo Ya Toivo Street, Windhoek, Namibia</p>
-              <a className="mt-4 inline-block text-[13px] text-mist underline decoration-white/20 underline-offset-4 hover:text-white" href="https://www.google.com/maps/search/?api=1&query=116+Andimba+Toivo+Ya+Toivo+Street+Windhoek+Namibia" target="_blank" rel="noreferrer">Open in Google Maps</a>
+    <main id="main">
+      <div className="wrap grid gap-14 pb-20 pt-12 sm:pb-28 sm:pt-20 lg:grid-cols-2 lg:gap-24">
+        <div>
+          <h1 className="t1">Get in touch.</h1>
+          <p className="lede mt-8">We’re a small team in Windhoek. Tell us what you need and it goes straight to the people who do the work.</p>
+          <div className="rows mt-12">
+            <div>
+              <h2 className="font-semibold text-navy">Email</h2>
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+                <a href="mailto:denzel@tuyeni.app" className="link text-[20px]">denzel@tuyeni.app</a>
+                <button type="button" onClick={copy} className="min-h-[44px] font-semibold text-navy hover:text-royal" aria-live="polite">{copied ? 'Copied' : 'Copy address'}</button>
               </div>
+            </div>
+            <div>
+              <h2 className="font-semibold text-navy">Address</h2>
+              <p className="mt-1">116 Andimba Toivo Ya Toivo Street, Windhoek, Namibia</p>
+              <a className="link mt-2" href="https://www.google.com/maps/search/?api=1&query=116+Andimba+Toivo+Ya+Toivo+Street+Windhoek+Namibia" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
             </div>
           </div>
         </div>
-      </section>
+        <div className="rounded-[6px] bg-wash p-6 sm:p-10">
+          <fieldset>
+            <legend className="font-semibold text-navy">What is it about?</legend>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {topics.map((t) => (
+                <button key={t} type="button" aria-pressed={t === topic} onClick={() => setTopic(t)}
+                  className={`min-h-[44px] rounded-[5px] px-4 text-[16px] font-medium transition-colors ${t === topic ? 'bg-royal text-white' : 'bg-white text-navy hover:bg-[#DCEBFF]'}`}>{t}</button>
+              ))}
+            </div>
+          </fieldset>
+          <label htmlFor="msg" className="mt-8 block font-semibold text-navy">Your message</label>
+          <textarea id="msg" rows="7" value={msg} onChange={(e) => setMsg(e.target.value)} className="field" />
+          <a href={href} className="btn mt-6">Write the email</a>
+          <p className="small mt-5">This opens your email app with everything filled in. Press send there to finish.</p>
+        </div>
+      </div>
+      <Photo photo="aerial" position="50% 35%" className="h-[38vh] min-h-[260px] w-full sm:h-[52vh]" />
     </main>
   );
 }

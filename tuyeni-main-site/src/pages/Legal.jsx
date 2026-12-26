@@ -1,24 +1,25 @@
+import { NavLink } from 'react-router-dom';
 import usePageTitle from '../components/usePageTitle.js';
-import HeroBackdrop from '../components/HeroBackdrop.jsx';
 import privacy from '../content/privacy-policy.html?raw';
 import terms from '../content/terms-of-service.html?raw';
 import driver from '../content/driver-policy.html?raw';
+
+const all = [['Privacy Policy', '/privacy-policy'], ['Terms of Service', '/terms-of-service'], ['Driver Policy', '/driver-policy']];
 
 // Legal text is the published tuyeni.app text, unchanged.
 function Legal({ title, html }) {
   usePageTitle(title);
   return (
-    <main className="pt-[72px]">
-      <div className="relative overflow-hidden">
-        <HeroBackdrop intensity="soft" />
-        <div className="wrap relative z-10 grid gap-12 pb-28 pt-20 sm:pt-28 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <p className="label">Legal</p>
-            <h1 className="display mt-6 text-[44px] text-white sm:text-[60px]">{title}</h1>
-          </div>
-          <div className="legal max-w-[68ch] lg:col-span-7 lg:col-start-6 lg:-mt-14" dangerouslySetInnerHTML={{ __html: html }} />
+    <main id="main" className="wrap grid gap-12 pb-28 pt-12 sm:pt-20 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+      <div>
+        <div className="lg:sticky lg:top-[112px]">
+          <h1 className="t2">{title}</h1>
+          <nav aria-label="Legal pages" className="mt-8 flex flex-wrap gap-x-6 gap-y-1 lg:flex-col">
+            {all.map(([n, to]) => <NavLink key={to} to={to} className={({ isActive }) => `inline-flex min-h-[40px] items-center font-medium ${isActive ? 'text-royal' : 'text-navy hover:text-royal'}`}>{n}</NavLink>)}
+          </nav>
         </div>
       </div>
+      <div className="legal max-w-[68ch]" dangerouslySetInnerHTML={{ __html: html }} />
     </main>
   );
 }

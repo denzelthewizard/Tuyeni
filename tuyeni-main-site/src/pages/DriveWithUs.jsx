@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import BranchBar from '../components/BranchBar.jsx';
-import Icon from '../components/Icons.jsx';
 import usePageTitle from '../components/usePageTitle.js';
-import HeroBackdrop from '../components/HeroBackdrop.jsx';
+import { RideNav } from '../components/RidePieces.jsx';
 
-const field = 'mt-3 block w-full border-0 border-b border-line-strong bg-transparent px-0 py-3 text-[16px] text-white placeholder-muted focus:border-white focus:outline-none focus:ring-0';
+const fields = [['name', 'Full name', 'text', 'name'], ['phone', 'Phone number', 'tel', 'tel'], ['email', 'Email address', 'email', 'email'], ['city', 'Town you would drive in', 'text', 'address-level2']];
 
 export default function DriveWithUs() {
   usePageTitle('Drive with us');
@@ -17,31 +15,23 @@ export default function DriveWithUs() {
     window.location.href = `mailto:denzel@tuyeni.app?subject=${encodeURIComponent('Driver application')}&body=${encodeURIComponent(body)}`;
   };
   return (
-    <main>
-      <div className="relative overflow-hidden">
-        <HeroBackdrop intensity="soft" />
-        <div className="relative z-10">
-      <BranchBar />
-      <div className="wrap grid gap-16 pb-28 pt-20 sm:pt-28 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <p className="label">Drivers</p>
-          <h1 className="display mt-6 text-[44px] text-white sm:text-[64px]">Become a Tuyeni Driver</h1>
-          <p className="body mt-8 max-w-sm">Join our community and start earning on your own schedule. Fill out the form below to begin your journey.</p>
+    <main id="main">
+      <RideNav />
+      <div className="wrap grid gap-14 pb-28 pt-12 sm:pt-20 lg:grid-cols-2 lg:gap-24">
+        <div>
+          <h1 className="t1 !text-[clamp(42px,5.4vw,78px)]">Become a Tuyeni driver.</h1>
+          <p className="lede mt-8">Join our community and start earning on your own schedule. Fill in your details and send them to us.</p>
         </div>
-        <form onSubmit={onSubmit} className="space-y-10 lg:col-span-6 lg:col-start-7">
-          {[['name', 'Full Name', 'text'], ['phone', 'Phone Number', 'tel'], ['email', 'Email Address', 'email'], ['city', 'City of Operation', 'text']].map(([k, label, type]) => (
+        <form onSubmit={onSubmit} className="space-y-6 lg:pt-3">
+          {fields.map(([k, label, type, ac]) => (
             <div key={k}>
-              <label htmlFor={k} className="label">{label}</label>
-              <input id={k} type={type} required value={f[k]} onChange={set(k)} className={field} />
+              <label htmlFor={k} className="font-semibold text-navy">{label}</label>
+              <input id={k} type={type} autoComplete={ac} required value={f[k]} onChange={set(k)} className="field" />
             </div>
           ))}
-          <div className="pt-2">
-            <button type="submit" className="btn-solid">Submit Application <Icon name="arrow" /></button>
-            <p className="mt-5 text-[13px] text-muted">This opens an email to denzel@tuyeni.app with your details ready to send.</p>
-          </div>
+          <button type="submit" className="btn">Write my application</button>
+          <p className="small">This opens an email to denzel@tuyeni.app with your details filled in. Press send there to finish.</p>
         </form>
-      </div>
-        </div>
       </div>
     </main>
   );

@@ -3,9 +3,9 @@ import tMark from '../assets/t-mark.png';
 
 // Illustration of the SiteBook owner view. Every figure here is made up for the picture.
 const issues = [
-  { area: 'Fuel', title: 'More fuel drawn than the meter explains', where: 'Excavator 02 · Tue', figure: '46 L', note: 'over meter' },
+  { area: 'Fuel', title: 'More fuel drawn than the meter explains', where: 'Excavator 02, Tuesday', figure: '46 L', note: 'over meter' },
   { area: 'Orders', title: 'Invoice is higher than what was delivered', where: 'Cement order 1042', figure: 'N$ 3 180', note: 'difference' },
-  { area: 'Hours', title: 'Clock-ins with no project attached', where: '4 workers · Mon–Wed', figure: '11.5 h', note: 'unassigned' },
+  { area: 'Hours', title: 'Clock-ins with no project attached', where: '4 workers, Monday to Wednesday', figure: '11.5 h', note: 'unassigned' },
 ];
 const hours = [168, 182, 176, 190, 171, 94, 0];
 const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -17,9 +17,9 @@ const orders = [
 
 function Card({ title, aside, children, className = '' }) {
   return (
-    <div className={`rounded-[14px] border border-[#E7EDF4] bg-white p-5 ${className}`}>
+    <div className={`rounded-[8px] border border-[#E7EDF4] bg-white p-5 ${className}`}>
       <div className="flex items-baseline justify-between">
-        <p className="text-[12px] font-semibold text-[#0E1420]">{title}</p>
+        <p className="text-[12px] font-semibold text-[#0A1F4A]">{title}</p>
         {aside && <p className="text-[11px] text-[#6B7380]">{aside}</p>}
       </div>
       {children}
@@ -27,23 +27,23 @@ function Card({ title, aside, children, className = '' }) {
   );
 }
 
-function Board({ compact = false, brand = 'SITEBOOK' }) {
+function Board({ compact = false, brand = 'SiteBook' }) {
   const max = 200;
   return (
-    <div className="flex h-full w-full overflow-hidden rounded-[18px] bg-[#F4F7FB] font-sans text-[#0E1420]" style={{ fontVariantNumeric: 'tabular-nums' }}>
+    <div className="flex h-full w-full overflow-hidden rounded-[8px] bg-[#F4F7FB] font-sans text-[#0A1F4A]" style={{ fontVariantNumeric: 'tabular-nums' }}>
       {/* Sidebar */}
       {!compact && <aside className="flex w-[188px] shrink-0 flex-col border-r border-[#E7EDF4] bg-white px-4 py-5">
         <div className="flex items-center gap-2.5 px-2">
           <img src={tMark} alt="" className="h-5 w-5" />
-          <span className="text-[13px] font-bold tracking-[0.18em]">{brand}</span>
+          <span className="text-[13px] font-bold tracking-[-0.01em]">{brand}</span>
         </div>
         <div className="mt-6 rounded-[10px] bg-[#F4F7FB] px-3 py-2.5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6B7380]">Project</p>
+          <p className="text-[11px] font-semibold text-[#6B7380]">Project</p>
           <p className="mt-0.5 text-[12.5px] font-semibold">Example site</p>
         </div>
         <nav className="mt-5 space-y-0.5 text-[12.5px]">
           {['Owner view', 'Hours and pay', 'Fuel', 'Orders', 'Receipts', 'Budget', 'Exports'].map((n, i) => (
-            <div key={n} className={`flex items-center justify-between rounded-[8px] px-3 py-2 ${i === 0 ? 'bg-[#0E1420] font-semibold text-white' : 'text-[#4A5263]'}`}>
+            <div key={n} className={`flex items-center justify-between rounded-[8px] px-3 py-2 ${i === 0 ? 'bg-[#0A1F4A] font-semibold text-white' : 'text-[#4A5263]'}`}>
               <span>{n}</span>
               {i === 0 && <span className="rounded-full bg-white/15 px-1.5 text-[10px]">3</span>}
             </div>
@@ -56,20 +56,20 @@ function Board({ compact = false, brand = 'SITEBOOK' }) {
       <div className={`flex-1 ${compact ? 'px-5 py-5' : 'px-7 py-6'}`}>
         <div className="flex items-end justify-between">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B7380]">Owner view · This week</p>
-            <h4 className={`mt-1.5 font-display font-semibold tracking-[-0.02em] ${compact ? 'text-[22px]' : 'text-[26px]'}`}>3 things need your attention</h4>
+            <p className="text-[11px] font-semibold text-[#6B7380]">Owner view, this week</p>
+            <h4 className={`mt-1.5 font-semibold tracking-[-0.02em] ${compact ? 'text-[22px]' : 'text-[26px]'}`}>3 things need your attention</h4>
           </div>
           <div className={`flex gap-2 text-[11.5px] ${compact ? 'hidden' : ''}`}>
             <span className="rounded-full border border-[#E7EDF4] bg-white px-3 py-1.5 text-[#4A5263]">This week</span>
-            <span className="rounded-full bg-[#0E1420] px-3 py-1.5 font-medium text-white">Export</span>
+            <span className="rounded-full bg-[#0A1F4A] px-3 py-1.5 font-medium text-white">Export</span>
           </div>
         </div>
 
-        <div className="mt-5 overflow-hidden rounded-[14px] border border-[#E7EDF4] bg-white">
+        <div className="mt-5 overflow-hidden rounded-[8px] border border-[#E7EDF4] bg-white">
           {issues.map((it, i) => (
             <div key={it.title} className={`grid grid-cols-[86px_1fr_auto] items-center gap-4 px-5 py-3.5 ${i ? 'border-t border-[#EEF2F7]' : ''}`}>
               <span className="inline-flex items-center gap-2 text-[11.5px] font-semibold">
-                <span className="h-2 w-2 rounded-full bg-[#E5484D]" />{it.area}
+                <span className="h-2 w-2 rounded-full bg-[#C93A16]" />{it.area}
               </span>
               <div>
                 <p className="text-[13px] font-semibold">{it.title}</p>
@@ -88,7 +88,7 @@ function Board({ compact = false, brand = 'SITEBOOK' }) {
             <div className="mt-4 flex h-[78px] items-end gap-2">
               {hours.map((h, i) => (
                 <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
-                  <div className={`w-full rounded-[3px] ${i === 2 ? 'jewel' : 'bg-[#DCE4EE]'}`} style={{ height: `${Math.max(3, (h / max) * 64)}px` }} />
+                  <div className={`w-full rounded-[3px] ${i === 2 ? 'bg-royal' : 'bg-[#DCE4EE]'}`} style={{ height: `${Math.max(3, (h / max) * 64)}px` }} />
                   <span className="text-[9.5px] text-[#6B7380]">{days[i]}</span>
                 </div>
               ))}
@@ -98,14 +98,14 @@ function Board({ compact = false, brand = 'SITEBOOK' }) {
 
           <Card title="Fuel vs meter" aside="Litres">
             <div className="mt-4 space-y-3 text-[11.5px]">
-              {[['Drawn', 3412, '100%', '#0E1420'], ['Meter explains', 3366, '98.6%', '#9AA6B6']].map(([n, v, w, c]) => (
+              {[['Drawn', 3412, '100%', '#0A1F4A'], ['Meter explains', 3366, '98.6%', '#9AA6B6']].map(([n, v, w, c]) => (
                 <div key={n}>
                   <div className="flex justify-between"><span className="text-[#4A5263]">{n}</span><span className="font-semibold">{v.toLocaleString('en-ZA').replace(',', ' ')}</span></div>
                   <div className="mt-1 h-1.5 rounded-full bg-[#EEF2F7]"><div className="h-full rounded-full" style={{ width: w, background: c }} /></div>
                 </div>
               ))}
               <div className="flex items-center justify-between border-t border-[#EEF2F7] pt-2.5">
-                <span className="font-semibold text-[#E5484D]">Gap</span><span className="font-semibold text-[#E5484D]">46 L</span>
+                <span className="font-semibold text-[#C93A16]">Gap</span><span className="font-semibold text-[#C93A16]">46 L</span>
               </div>
             </div>
           </Card>
@@ -113,7 +113,7 @@ function Board({ compact = false, brand = 'SITEBOOK' }) {
           <Card title="Orders vs invoices" className={compact ? 'col-span-2' : ''}>
             <table className="mt-3 w-full text-[11px]">
               <thead>
-                <tr className="text-left text-[9.5px] uppercase tracking-[0.06em] text-[#6B7380]">
+                <tr className="text-left text-[9.5px] text-[#6B7380]">
                   <th className="pb-1.5 font-semibold">Item</th>
                   <th className="pb-1.5 text-right font-semibold">Ordered</th>
                   <th className="pb-1.5 text-right font-semibold">Delivered</th>
@@ -126,7 +126,7 @@ function Board({ compact = false, brand = 'SITEBOOK' }) {
                     <td className="whitespace-nowrap py-2 pr-2">{n}</td>
                     <td className="whitespace-nowrap py-2 text-right">{o}</td>
                     <td className="whitespace-nowrap py-2 text-right">{d}</td>
-                    <td className={`whitespace-nowrap py-2 text-right font-semibold ${bad ? 'text-[#E5484D]' : ''}`}>{inv}</td>
+                    <td className={`whitespace-nowrap py-2 text-right font-semibold ${bad ? 'text-[#C93A16]' : ''}`}>{inv}</td>
                   </tr>
                 ))}
               </tbody>
@@ -138,10 +138,10 @@ function Board({ compact = false, brand = 'SITEBOOK' }) {
   );
 }
 
-export default function SiteBookDashboard({ caption = true, className = '', brand = 'SITEBOOK' }) {
+export default function SiteBookDashboard({ caption = true, className = '', brand = 'SiteBook' }) {
   return (
     <figure className={className}>
-      <div className="rounded-[22px] bg-white/[0.04] p-1.5 shadow-[0_60px_120px_-40px_rgba(0,0,0,0.85),0_0_0_1px_rgba(231,237,244,0.10)]">
+      <div className="rounded-[8px] ring-1 ring-line shadow-[0_30px_70px_-30px_rgba(10,31,74,0.45)]">
         <div className="hidden sm:block">
           <Scaled width={1000} height={580} max={1.25}><Board brand={brand} /></Scaled>
         </div>
@@ -149,7 +149,7 @@ export default function SiteBookDashboard({ caption = true, className = '', bran
           <Scaled width={520} height={760}><Board compact brand={brand} /></Scaled>
         </div>
       </div>
-      {caption && <figcaption className="mt-4 text-[11px] tracking-[0.04em] text-muted">Owner view. Illustration, not real data.</figcaption>}
+      {caption && <figcaption className="small mt-4">Owner view. Illustration, not real data.</figcaption>}
     </figure>
   );
 }

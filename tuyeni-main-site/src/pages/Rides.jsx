@@ -1,107 +1,71 @@
-import BranchBar from '../components/BranchBar.jsx';
+import { Link } from 'react-router-dom';
 import usePageTitle from '../components/usePageTitle.js';
-import {
-  RideLink, Kicker, ClassBrowser, ClassList, HowItWorks, TownMap, WhyGrid, DriveBlock, FaqList, StoreBadges, nightImg,
-} from '../components/ride/RideParts.jsx';
-
-const Section = ({ id, tone = 'bg', children }) => (
-  <section id={id} className={`scroll-mt-20 border-t border-ride-line py-20 sm:py-28 ${tone === 'surface' ? 'bg-ride-surface' : ''}`}>
-    <div className="mx-auto max-w-6xl px-4 sm:px-6">{children}</div>
-  </section>
-);
-
-const H2 = ({ children }) => <h2 className="mt-3 max-w-xl text-3xl font-semibold sm:text-4xl">{children}</h2>;
+import PageHead from '../components/PageHead.jsx';
+import { RideNav, RideLink, ClassPicker, TownMap, FaqList, FaqMore, StoreBadges } from '../components/RidePieces.jsx';
+import { STEPS, WHY, DRIVER_PERKS } from '../data/ride.js';
+import driver from '../assets/ride/driver.webp';
 
 export default function Rides() {
   usePageTitle('E-hailing');
   return (
-    <main className="bg-canvas">
-      <BranchBar />
-      <div className="ride-skin">
-        {/* Hero */}
-        <section className="relative overflow-hidden">
-          <img src={nightImg} alt="" loading="eager" decoding="sync" className="absolute inset-0 h-full w-full object-cover opacity-45" />
-          <div className="absolute inset-0 bg-gradient-to-b from-ride-bg/70 via-ride-bg/60 to-ride-bg" />
-          <div className="absolute inset-0 bg-gradient-to-r from-ride-bg via-ride-bg/60 to-transparent" />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1.1fr_0.9fr]">
-            <div>
-              <Kicker>E-hailing · operated by Tuyeni</Kicker>
-              <h1 className="mt-5 text-4xl font-semibold leading-[1.05] sm:text-6xl">
-                Ride Namibia<br /><span className="text-ride-accent">on your terms.</span>
-              </h1>
-              <p className="mt-6 max-w-lg text-base leading-relaxed text-ride-muted sm:text-lg">
-                Request a ride, see the fare before you confirm, and track your driver in real time. Pay cash at the end, or in the app.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <RideLink className="ride-btn ride-btn-solid">Get a ride</RideLink>
-                <RideLink path="/drive" className="ride-btn ride-btn-line">Drive with Tuyeni</RideLink>
-              </div>
-              <dl className="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-ride-line pt-6">
-                <div><dt className="text-xs text-ride-faint">Towns</dt><dd className="mt-1 font-rdisplay text-2xl">8</dd></div>
-                <div><dt className="text-xs text-ride-faint">Ride classes</dt><dd className="mt-1 font-rdisplay text-2xl">7</dd></div>
-                <div><dt className="text-xs text-ride-faint">Support</dt><dd className="mt-1 font-rdisplay text-2xl">24/7</dd></div>
-              </dl>
-            </div>
-            <div className="mx-auto w-full max-w-md lg:max-w-none"><ClassList /></div>
+    <main id="main">
+      <RideNav />
+      <PageHead title="Ride Namibia on your terms." lede="Request a ride, see the fare before you confirm, and track your driver in real time. Pay cash at the end, or in the app.">
+        <RideLink className="btn">Get a ride</RideLink>
+        <RideLink path="/drive">Drive with Tuyeni</RideLink>
+      </PageHead>
+
+      <section id="rides" className="wrap pb-20 sm:pb-28 lg:pb-36"><ClassPicker calculator /></section>
+
+      <section id="how" className="on-blue brand-field text-white">
+        <div className="section wrap">
+          <h2 className="t2 !text-white">Three taps. You’re moving.</h2>
+          <ol className="mt-12 grid gap-10 md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <li key={s.n}><span className="title tnum block text-[56px] !text-white">{i + 1}</span><h3 className="t3 mt-4 !text-white">{s.title}</h3><p className="mt-3 max-w-[40ch] text-white">{s.body}</p></li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section id="cities" className="section wrap">
+        <h2 className="t2">Eight towns. One network.</h2>
+        <p className="lede mt-6">The coast, the capital, the north and the south.</p>
+        <div className="mt-12"><TownMap /></div>
+      </section>
+
+      <section id="safety" className="bg-wash">
+        <div className="section wrap">
+          <h2 className="t2 max-w-[18ch]">Built for how Namibia actually rides</h2>
+          <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {WHY.map((w) => <div key={w.title}><h3 className="t3">{w.title}</h3><p className="mt-3">{w.body}</p></div>)}
           </div>
-        </section>
+        </div>
+      </section>
 
-        <HowItWorks />
-
-        <Section id="rides" tone="surface">
-          <Kicker>Ride types</Kicker>
-          <H2>A ride for every occasion.</H2>
-          <div className="mt-8"><ClassBrowser /></div>
-        </Section>
-
-        <Section id="cities">
-          <Kicker>Coverage</Kicker>
-          <H2>Eight towns. One network.</H2>
-          <p className="mt-3 max-w-xl text-base text-ride-muted">Namibia as it actually is — coast, capital, Caprivi. Tap a pin.</p>
-          <div className="mt-10"><TownMap /></div>
-        </Section>
-
-        <Section id="safety" tone="surface">
-          <Kicker>Why Tuyeni</Kicker>
-          <H2>Built for how Namibia actually rides.</H2>
-          <p className="mt-3 max-w-xl text-base text-ride-muted">Safety, cash, and a local team.</p>
-          <div className="mt-12"><WhyGrid /></div>
-        </Section>
-
-        <Section id="drive"><DriveBlock /></Section>
-
-        <Section id="download" tone="surface">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <div>
-              <Kicker>The app</Kicker>
-              <h2 className="mt-3 text-3xl font-semibold sm:text-5xl">Let’s go.</h2>
-              <p className="mt-4 max-w-md text-base leading-relaxed text-ride-muted">
-                Download Tuyeni for the most accurate pickup, live navigation, trip sharing, and exclusive ride options. Available for iOS and Android. E-hailing is operated by Tuyeni.
-              </p>
-              <div className="mt-7"><StoreBadges /></div>
-              <div className="mt-6"><RideLink className="ride-btn ride-btn-solid">Get a ride</RideLink></div>
-            </div>
-            <div className="relative overflow-hidden rounded-2xl border border-ride-line">
-              <img src={nightImg} alt="A Tuyeni ride waiting on a Windhoek street at night" loading="lazy" className="h-[380px] w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ride-bg via-transparent to-transparent" />
-              <p className="absolute bottom-5 left-5 right-5 font-rdisplay text-lg font-medium">Ready to ride? Open Tuyeni.</p>
-            </div>
+      <section id="drive" className="section wrap grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+        <img src={driver} alt="A Tuyeni driver standing beside a sedan at dusk" width="900" height="1200" loading="lazy" className="aspect-[4/5] w-full rounded-[6px] object-cover object-top" />
+        <div>
+          <h2 className="t2">Drive with Tuyeni</h2>
+          <p className="lede mt-5">Choose your hours. Pick your town.</p>
+          <div className="rows mt-8">
+            {DRIVER_PERKS.map((p) => <div key={p.title}><h3 className="text-[20px] font-semibold text-navy">{p.title}</h3><p className="mt-1">{p.body}</p></div>)}
           </div>
-        </Section>
+          <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4"><Link to="/drive-with-us" className="btn">Apply to drive</Link><RideLink path="/drive">More on the ride site</RideLink></div>
+        </div>
+      </section>
 
-        <Section id="faq">
-          <div className="mx-auto max-w-3xl">
-            <div className="text-center">
-              <Kicker>FAQ</Kicker>
-              <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">Questions, answered.</h2>
-            </div>
-            <FaqList className="mt-10" />
-            <p className="mt-8 text-center text-sm text-ride-muted">
-              More answers on the ride site: <RideLink path="/faq" className="inline-flex items-center gap-1 text-ride-accent hover:underline">Read the FAQ</RideLink>
-            </p>
-          </div>
-        </Section>
-      </div>
+      <section id="download" className="bg-sky text-navy">
+        <div className="wrap flex flex-col gap-10 py-16 sm:py-24 lg:flex-row lg:items-end lg:justify-between">
+          <div><h2 className="t1">Let’s go.</h2><p className="mt-5 max-w-[48ch] text-[18px]">Download Tuyeni for the most accurate pickup, live navigation, trip sharing, and exclusive ride options. Available for iOS and Android. E-hailing is operated by Tuyeni.</p></div>
+          <StoreBadges />
+        </div>
+      </section>
+
+      <section id="faq" className="section wrap grid gap-12 lg:grid-cols-[1fr_1.7fr]">
+        <h2 className="t2">Questions, answered</h2>
+        <div><FaqList /><FaqMore /></div>
+      </section>
     </main>
   );
 }

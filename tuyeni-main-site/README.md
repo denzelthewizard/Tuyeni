@@ -1,4 +1,24 @@
-# Tuyeni parent site: REVIEW DRAFT (not live)
+# Tuyeni main site (tuyeni.app)
+
+Vite + React + React Router + Tailwind 3. Deployed by Vercel from `main`, root directory `tuyeni-main-site`. `VITE_EHAILING_URL` is set in Vercel and points at the ride site.
+
+```
+npm install
+VITE_EHAILING_URL=https://tuyeni-ride.vercel.app npm run build
+npm run preview
+```
+
+## Daylight redesign (26 Dec 2026)
+- White ground, navy ink, the mark's sky and royal blues. One typeface: Archivo variable (self-hosted), headlines at 114% width.
+- The 12 degree slant comes from the stem of the T. It is used for the home doors, the buttons, the slider thumbs and the Lens divider, and nowhere else.
+- Pages load on demand; photos are WebP/AVIF. Ember red is reserved for "needs attention", green for "agrees".
+- `/lab` replaces the links to `tuyeni-lab-site.vercel.app`, which returned 404.
+- Interactive pieces: `FuelCheck` (sample machine, 14 L/h, 5% tolerance), `LensCompare`, `ClassPicker` (fare from the published rates in `src/data/ride.js`), Lens event log download (CSV, made in the browser).
+- Every address is denzel@tuyeni.app. Forms open the visitor's email app; nothing is sent to a server.
+- `noindex` stays in `index.html` until launch is approved.
+- Older notes below describe earlier versions; where they disagree with this section, this section is right.
+
+## Older notes
 
 Internal note for Pico. Not a public page. Nothing here has been deployed, pushed or published.
 
